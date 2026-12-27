@@ -22,6 +22,8 @@ import { analyseStructure } from './modules/structure.js';
 import { scoreSubstitution } from './modules/esm.js';
 import * as alphamissense from './data/alphamissense.js';
 import { curatedVariants, searchLinks } from './modules/literature.js';
+import * as cbio from './data/cbioportal.js';
+import * as gnomad from './data/gnomad.js';
 
 export class Pipeline {
   constructor({ onStep = () => {} } = {}) {
@@ -363,6 +365,51 @@ export class Pipeline {
         cv.reason || `${cv.value.length} record(s), ${cv.detail.totalCitations} citation(s)`);
     } else {
       report.stages.curatedVariants = unavailable('no UniProt entry loaded');
+    }
+
+    // ---------- How often is this site actually mutated? ----------
+    if (change?.position) {
+      try {
+        this.step('somatic recurrence', 'running', geneSymbol || tx.gene);
+        const { mutations, cohort } = await cbio.geneMutations(geneSymbol || tx.gene);
+        const n = await cbio.cohortSize(cohort);
+        const t = cbio.tally(mutations);
+        report.stages.recurrence = cbio.recurrence(t, change, cohort, n);
+        report.stages.hotspots = cbio.hotspots(t);
+        const rec = report.stages.recurrence;
+        this.step('somatic recurrence', rec.reason ? 'warning' : 'ok',
+          rec.reason || `${rec.value.residueSamples} sample(s) at residue ${change.position}` +
+          (rec.value.residueRank ? `, rank ${rec.value.residueRank} in this gene` : ''));
+      } catch (e) {
+        report.stages.recurrence = unavailable(`cBioPortal lookup failed: ${e.message}`);
+        this.step('somatic recurrence', 'failed', e.message);
+      }
+    } else {
+      report.stages.recurrence = unavailable('no protein position to count');
+    }
+
+    // ---------- Population frequency and gene constraint ----------
+    if (variant && report.transcriptMeta?.chrom) {
+      try {
+        this.step('population frequency', 'running', 'gnomAD');
+        const v = await gnomad.fetchVariant(
+          report.transcriptMeta.chrom, variant.pos, variant.ref, variant.alt);
+        report.stages.population = gnomad.variantEvidence(v);
+        const pop = report.stages.population;
+        this.step('population frequency', 'ok',
+          pop.value.observed
+            ? `AF ${pop.value.af.toExponential(2)} (${pop.value.ac}/${pop.value.an}) — ${pop.value.band}`
+            : 'not observed in gnomAD');
+      } catch (e) {
+        report.stages.population = unavailable(`gnomAD lookup failed: ${e.message}`);
+        this.step('population frequency', 'warning', e.message);
+      }
+      try {
+        const con = await gnomad.fetchConstraint(geneSymbol || tx.gene);
+        report.stages.constraint = gnomad.constraintEvidence(con, geneSymbol || tx.gene);
+      } catch (e) {
+        report.stages.constraint = unavailable(`gnomAD constraint lookup failed: ${e.message}`);
+      }
     }
 
     // ---------- Optional: protein language model ----------

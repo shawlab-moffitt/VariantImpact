@@ -353,6 +353,52 @@ function renderReport(r) {
 
   p5a.push(evidenceRow('Predicted mutant structure', r.stages.predictedMutantStructure));
 
+  p5a.push(evidenceRow('Recurrence in sequenced tumours', r.stages.recurrence, (v, e) =>
+    el('div', {},
+      el('span', { class: `val ${v.residueSamples > 0 ? 'neg' : ''}` },
+        v.cohortSize
+          ? `${v.residueSamples} of ${v.cohortSize.toLocaleString()} samples ` +
+            `(${v.percentOfCohort.toFixed(2)}%) mutated at residue ` +
+            `${v.exactChange.replace(/^[A-Z]|[A-Z]$/g, '')}`
+          : `${v.residueSamples} sample(s) at this residue`),
+      el('div', { class: 'method' }, e.detail.interpretation),
+      el('div', { class: 'reason' }, e.detail.warning),
+      el('div', { class: 'method' }, `Cohort: ${e.detail.cohortCaveat}`),
+      v.otherChangesHere.length
+        ? el('div', { class: 'method' },
+            'Other changes at this residue in the cohort: ' +
+            v.otherChangesHere.map((c) => `${c.change} (${c.samples})`).join(', '))
+        : null)));
+
+  const hs = r.stages.hotspots;
+  if (hs && !isUnavailable(hs) && Array.isArray(hs.value) && hs.value.length) {
+    p5a.push(el('div', { class: 'row' },
+      el('div', { class: 'row-label' }, 'Most mutated residues'),
+      el('div', { class: 'row-value' },
+        el('div', { class: 'method' }, hs.method),
+        el('table', { class: 'data' },
+          el('thead', {}, el('tr', {}, ['Residue', 'Samples'].map((h) => el('th', {}, h)))),
+          el('tbody', {}, hs.value.map((x) => el('tr',
+            { class: x.position === r.stages.consequence?.proteinChange?.detail?.position ? null : 'muted' },
+            el('td', {}, x.position), el('td', {}, x.samples))))),
+        provenanceChip(hs))));
+  }
+
+  p5a.push(evidenceRow('Population frequency (gnomAD)', r.stages.population, (v, e) =>
+    el('div', {},
+      el('span', { class: `val ${v.band === 'common' ? 'pos' : ''}` },
+        v.observed
+          ? `${v.af.toExponential(2)} — ${v.band} (${v.ac} of ${v.an.toLocaleString()} alleles)`
+          : 'not observed in gnomAD'),
+      v.rsids?.length ? el('div', { class: 'method' }, `dbSNP: ${v.rsids.join(', ')}`) : null,
+      el('div', { class: 'method' }, e.detail.interpretation),
+      el('div', { class: 'reason' }, e.detail.asymmetry))));
+
+  p5a.push(evidenceRow('Gene-level constraint', r.stages.constraint, (v, e) =>
+    el('div', {},
+      el('span', { class: 'val' }, e.detail.interpretation),
+      el('div', { class: 'method' }, e.detail.scope))));
+
   p5a.push(evidenceRow('Curated variants at this residue', r.stages.curatedVariants, (v, e) =>
     el('div', {},
       el('div', { class: 'method' }, e.detail.interpretation),
