@@ -24,9 +24,7 @@ set -euo pipefail
 # the cached sequence. The cache is used for the exon model and coordinates.
 
 REPO="${REPO:-$PWD}"
-REF="${REF:?set REF to an indexed GRCh38 FASTA}"
 ANNO="${ANNO:-grch38}"
-MODELS="${MODELS:?set MODELS to the OpenSpliceAI weights directory}"
 SCOPE="${SCOPE:-locus}"           # locus | exons | junctions
 THRESHOLD="${THRESHOLD:-0.01}"
 WORK="${WORK:-$REPO/.spliceai-work}"
@@ -37,11 +35,16 @@ cd "$REPO"
 mapfile -t GENES < <(python3 -c "
 import json;print('\n'.join(sorted(json.load(open('data/genes/index.json'))['genes'])))
 ")
+# Listing the cached genes only reads the repository, so it must work before
+# REF and MODELS are set -- it is the first thing the README asks you to run.
 if [ "${1:-}" = "check-genes" ]; then
   echo "${#GENES[@]} gene(s) cached; set --array=1-${#GENES[@]}"
   printf '%s\n' "${GENES[@]}"
   exit 0
 fi
+
+REF="${REF:?set REF to an indexed GRCh38 FASTA}"
+MODELS="${MODELS:?set MODELS to the OpenSpliceAI weights directory}"
 
 SYM="${GENES[$((SLURM_ARRAY_TASK_ID-1))]:-}"
 if [ -z "$SYM" ]; then
