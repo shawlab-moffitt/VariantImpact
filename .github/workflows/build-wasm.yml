@@ -46,7 +46,37 @@ jobs:
           # Used only to raise the API rate limit when looking up the release
           # asset; the download itself is public.
           GITHUB_TOKEN: ${{ github.token }}
-        run: bash tools/wasm/build-vienna-wasm.sh
+        run: |
+          set -o pipefail
+          bash tools/wasm/build-vienna-wasm.sh 2>&1 | tee /tmp/build.log
+
+      # Two failed runs produced nothing but "Process completed with exit
+      # code 1". Step logs need an authenticated download, but ANNOTATIONS
+      # appear on the run summary -- so on failure the tail of the log is
+      # re-emitted as annotations and the failure becomes readable without
+      # fetching anything.
+      - name: Put the failure where it can be read
+        if: failure()
+        run: |
+          echo "::group::build log (last 120 lines)"
+          tail -120 /tmp/build.log 2>/dev/null || echo "(no log was written)"
+          echo "::endgroup::"
+          if [ -s /tmp/build.log ]; then
+            tail -20 /tmp/build.log | while IFS= read -r line; do
+              printf '::error::%s\n' "${line//$'\r'/}"
+            done
+          else
+            echo "::error::the build script produced no output at all, so it failed before its first phase header"
+          fi
+
+      - name: Keep the log whatever happened
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: /tmp/build.log
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Show what was produced
         run: |

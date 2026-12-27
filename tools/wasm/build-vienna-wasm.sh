@@ -30,8 +30,14 @@ WORK="${WORK_DIR:-$(pwd)/.wasm-build}"
 step() { printf '\n=== %s ===\n' "$*"; }
 
 step "toolchain"
-command -v emcc >/dev/null || { echo "emcc not found: activate emsdk first" >&2; exit 1; }
+if ! command -v emcc >/dev/null; then
+  echo "emcc is not on PATH. emsdk did not activate." >&2
+  echo "PATH=$PATH" >&2
+  exit 1
+fi
 emcc --version | head -1
+python3 --version
+curl --version | head -1
 
 mkdir -p "$WORK" "$OUT"
 cd "$WORK"
@@ -39,11 +45,24 @@ cd "$WORK"
 step "locate ViennaRNA $VERSION source"
 if [ ! -d "ViennaRNA-$VERSION" ]; then
   API="https://api.github.com/repos/ViennaRNA/ViennaRNA/releases/tags/v$VERSION"
-  AUTH=()
-  [ -n "${GITHUB_TOKEN:-}" ] && AUTH=(-H "Authorization: Bearer $GITHUB_TOKEN")
   echo "asking $API"
-  REL="$(curl -fsSL "${AUTH[@]}" -H 'Accept: application/vnd.github+json' "$API")" || {
-    echo "could not read the release metadata for v$VERSION" >&2; exit 1; }
+  # Written without an array: "${AUTH[@]}" on an empty array trips `set -u`
+  # on some bash versions, which would fail here for a reason that has
+  # nothing to do with the request.
+  if [ -n "${GITHUB_TOKEN:-}" ]; then
+    REL="$(curl -sSL -w '\n%{http_code}' -H "Authorization: Bearer $GITHUB_TOKEN" \
+             -H 'Accept: application/vnd.github+json' "$API")" || true
+  else
+    REL="$(curl -sSL -w '\n%{http_code}' -H 'Accept: application/vnd.github+json' "$API")" || true
+  fi
+  CODE="$(printf '%s' "$REL" | tail -1)"
+  REL="$(printf '%s' "$REL" | sed '$d')"
+  echo "release API returned HTTP $CODE"
+  if [ "$CODE" != "200" ]; then
+    echo "could not read release metadata for v$VERSION" >&2
+    printf '%s\n' "$REL" | head -5 >&2
+    exit 1
+  fi
 
   URL="$(printf '%s' "$REL" | python3 -c '
 import json,sys,re
