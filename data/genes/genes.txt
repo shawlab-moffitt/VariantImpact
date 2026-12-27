@@ -1,0 +1,33 @@
+# Genes cached into the repository by tools/build-cache.mjs.
+# One symbol per line; '#' starts a comment.
+# Anything not listed here still works, by falling back to a live Ensembl
+# lookup at page load.
+
+# Benchmark set used by the validation tests
+BRAF
+PTEN
+TP53
+LDLR
+FGD1
+
+# Commonly requested cancer genes
+EGFR
+KRAS
+NRAS
+PIK3CA
+AKT1
+MYC
+RB1
+CDKN2A
+APC
+SMAD4
+VHL
+MET
+ALK
+ERBB2
+BRCA1
+BRCA2
+ATM
+NF1
+IDH1
+IDH2

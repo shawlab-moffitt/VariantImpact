@@ -9,6 +9,8 @@ const suites = [
   './evidence.test.mjs',
   './apishape.test.mjs',
   './http.test.mjs',
+  './genecache.test.mjs',
+  './buildcache.test.mjs',
   './structure.test.mjs',
   './esm.test.mjs',
 ];

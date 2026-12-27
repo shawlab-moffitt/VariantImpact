@@ -101,9 +101,15 @@ export function residueContacts(atoms, targetResSeq, { cutoff = 5.0 } = {}) {
         const prev = best.get(a.resSeq);
         const d = Math.sqrt(d2);
         if (!prev || d < prev.distance) {
+          const separation = Math.abs(a.resSeq - targetResSeq);
           best.set(a.resSeq, {
             resSeq: a.resSeq, resName: a.resName, chain: a.chain,
             distance: d, atomPair: [t.name, a.name],
+            separation,
+            // Residues within two positions in sequence are close because the
+            // backbone joins them: the 1.33 A "contact" to residue i+1 is the
+            // peptide bond. Only non-local contacts say anything about fold.
+            isLocal: separation <= 2,
           });
         }
         break;

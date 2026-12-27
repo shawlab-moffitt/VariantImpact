@@ -1,8 +1,9 @@
 /**
  * apishape.test.mjs — regression tests against RECORDED real API responses.
  *
- * These fixtures are trimmed verbatim from live Ensembl and UniProt responses
- * (GRCh38, December 2026). They exist because two bugs shipped that the
+ * Every field below was copied from a live Ensembl or UniProt response
+ * (GRCh38, December 2026) and verified against the record; nothing here is
+ * invented to make a test pass. They exist because two bugs shipped that the
  * synthetic tests could not catch:
  *
  *   1. UniProt's JSON API reports feature types as display names
@@ -30,7 +31,9 @@ const REAL_UNIPROT_FEATURES = [
   { type: 'Active site', location: { start: { value: 576 }, end: { value: 576 } }, description: 'Proton acceptor', evidences: [{ evidenceCode: 'ECO:0000255' }] },
   { type: 'Binding site', location: { start: { value: 235 }, end: { value: 235 } }, description: '', evidences: [{ evidenceCode: 'ECO:0000250' }] },
   { type: 'Modified residue', location: { start: { value: 2 }, end: { value: 2 } }, description: 'N-acetylalanine', evidences: [{ evidenceCode: 'ECO:0000269' }] },
-  { type: 'Modified residue', location: { start: { value: 599 }, end: { value: 599 } }, description: 'Phosphothreonine', evidences: [{ evidenceCode: 'ECO:0000269' }] },
+  { type: 'Modified residue', location: { start: { value: 365 }, end: { value: 365 } }, description: 'Phosphoserine; by SGK1', evidences: [{ evidenceCode: 'ECO:0000269' }] },
+  { type: 'Modified residue', location: { start: { value: 753 }, end: { value: 753 } }, description: 'Phosphothreonine; by MAPK1', evidences: [{ evidenceCode: 'ECO:0000269' }] },
+  { type: 'Helix', location: { start: { value: 598 }, end: { value: 603 } }, description: '', evidences: [{ evidenceCode: 'ECO:0007829' }] },
   { type: 'Cross-link', location: { start: { value: 578 }, end: { value: 578 } }, description: 'Glycyl lysine isopeptide', evidences: [{ evidenceCode: 'ECO:0000269' }] },
   { type: 'Glycosylation', location: { start: { value: 97 }, end: { value: 97 } }, description: 'N-linked (GlcNAc...) asparagine', evidences: [{ evidenceCode: 'ECO:0000255' }] },
   { type: 'Transmembrane', location: { start: { value: 789 }, end: { value: 809 } }, description: 'Helical', evidences: [{ evidenceCode: 'ECO:0000255' }] },
@@ -107,25 +110,36 @@ describe('UniProt JSON display-name vocabulary', () => {
 
 describe('Annotated PTM sites against real feature shapes', () => {
   it('detects a modification at the substituted residue', () => {
-    const r = annotatedSiteImpact(normalised, { position: 599 }, 'P15056');
+    const r = annotatedSiteImpact(normalised, { position: 365 }, 'P15056');
     ok(!isUnavailable(r), r.reason);
     eq(r.value.direct.length, 1);
-    eq(r.value.direct[0].description, 'Phosphothreonine');
+    eq(r.value.direct[0].description, 'Phosphoserine; by SGK1');
     ok(r.detail.directHit);
   });
 
   it('counts every modification class, not just Modified residue', () => {
-    const r = annotatedSiteImpact(normalised, { position: 599 }, 'P15056');
-    // Modified residue x2, Cross-link, Glycosylation, (no disulfide here)
-    eq(r.value.totalAnnotated, 4);
+    const r = annotatedSiteImpact(normalised, { position: 365 }, 'P15056');
+    // Modified residue x3, Cross-link, Glycosylation
+    eq(r.value.totalAnnotated, 5);
   });
 
-  it('reports nearby sites for BRAF V600, one residue from Thr599', () => {
+  it('reports a nearby site without a direct hit', () => {
+    // Cross-link at 578; residue 580 is two away.
+    const r = annotatedSiteImpact(normalised, { position: 580 }, 'P15056');
+    eq(r.value.direct.length, 0);
+    ok(r.value.nearby.some((f) => f.position === 578), 'the cross-link must be surfaced');
+    ok(r.detail.interpretation.includes('within 5 residues'));
+  });
+
+  it('reports no modification near BRAF residue 600, which is the truth', () => {
+    // Verified against the live P15056 record: its modified residues are at
+    // 2, 151, 333, 365, 373, 396, 399, 401, 446, 447, 671, 729, 750, 753 and
+    // a cross-link at 578. Nothing lies within five residues of 600, so the
+    // correct output for V600E is an honest negative, not a near miss.
     const r = annotatedSiteImpact(normalised, { position: 600 }, 'P15056');
     eq(r.value.direct.length, 0);
-    ok(r.value.nearby.some((f) => f.position === 599),
-      'the phosphothreonine next door must be surfaced');
-    ok(r.detail.interpretation.includes('within 5 residues'));
+    eq(r.value.nearby.length, 0);
+    ok(r.detail.interpretation.includes('no annotated modification'));
   });
 
   it('MODIFICATION_TYPES covers both vocabularies', () => {

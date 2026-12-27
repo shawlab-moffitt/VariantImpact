@@ -9,6 +9,7 @@ import { parseVariant, VariantKind, formatProteinChange } from './core/hgvs.js';
 import { peptide } from './core/seq.js';
 import { computed, annotated, unavailable, collectSources } from './core/evidence.js';
 import * as ensembl from './data/ensembl.js';
+import * as genecache from './data/genecache.js';
 import * as uniprot from './data/uniprot.js';
 import * as structureData from './data/structure.js';
 import { analyseConsequence, resolveProteinInput } from './modules/consequence.js';
@@ -72,35 +73,79 @@ export class Pipeline {
       return report;
     }
 
-    let gene = null, txBundle = null;
-    try {
-      if (geneSymbol) {
-        this.step('gene lookup', 'running', geneSymbol);
-        gene = await ensembl.lookupGene(geneSymbol);
-        report.gene = gene;
-        this.step('gene lookup', 'ok',
-          `${gene.symbol} ${gene.chrom}:${gene.start}-${gene.end} (${gene.transcripts.length} transcripts)`);
+    // ---- repository cache first ----
+    // The live service is slow and intermittently 5xx, so the committed copy
+    // is the normal path and a live lookup is the fallback, not the reverse.
+    let gene = null, txBundle = null, cacheRecord = null, usedCache = false;
+    if (geneSymbol && !opts.forceLive) {
+      try {
+        cacheRecord = await genecache.loadGeneRecord(geneSymbol);
+        if (cacheRecord) {
+          const wanted = opts.transcriptId || parsed.transcript || null;
+          const built = genecache.transcriptFromRecord(cacheRecord, { transcriptId: wanted });
+          if (built) {
+            gene = genecache.geneFromRecord(cacheRecord);
+            txBundle = built;
+            usedCache = true;
+            report.gene = gene;
+            report.dataSource = built.provenance;
+            const age = built.provenance.value.ageDays;
+            this.step('reference data', 'ok',
+              `repository cache — ${cacheRecord.symbol} ${built.meta.id}, ` +
+              `snapshot ${cacheRecord.provenance.retrievedAt.slice(0, 10)}` +
+              (age !== null ? ` (${age} day${age === 1 ? '' : 's'} old)` : '') +
+              `; no live request needed`);
+          } else if (wanted && wanted !== cacheRecord.model.id) {
+            this.step('reference data', 'warning',
+              `${wanted} is not the cached transcript for ${geneSymbol} ` +
+              `(${cacheRecord.model.id}); falling back to a live lookup`);
+          } else {
+            this.step('reference data', 'warning',
+              cacheRecord.model.locusOmittedBecause || 'cached record unusable; using a live lookup');
+          }
+        }
+      } catch (e) {
+        this.step('reference data', 'warning', `cache unavailable: ${e.message}`);
       }
-      const txId = opts.transcriptId || parsed.transcript ||
-        gene?.transcripts.find((t) => t.hasTranslation)?.id;
-      if (!txId) throw new Error('no protein-coding transcript available for this gene');
-      this.step('transcript', 'running', txId);
-      txBundle = await ensembl.buildTranscript(txId);
-      report.transcriptMeta = txBundle.meta;
-      this.step('transcript', 'ok',
-        `${txBundle.meta.id}: ${txBundle.tx.exonsTx.length} exons, ` +
-        `${txBundle.tx.cdnaLength} nt spliced, strand ${txBundle.tx.strand}`);
-    } catch (e) {
-      report.fatal = e.message;
-      this.step('transcript', 'failed', e.message);
-      return report;
     }
+
+    if (!txBundle) {
+      report.dataSource = genecache.notCached(geneSymbol || 'this gene');
+      try {
+        if (geneSymbol) {
+          this.step('gene lookup', 'running', `${geneSymbol} (live Ensembl)`);
+          gene = await ensembl.lookupGene(geneSymbol);
+          report.gene = gene;
+          this.step('gene lookup', 'ok',
+            `${gene.symbol} ${gene.chrom}:${gene.start}-${gene.end} (${gene.transcripts.length} transcripts)`);
+        }
+        const txId = opts.transcriptId || parsed.transcript ||
+          gene?.transcripts.find((t) => t.hasTranslation)?.id;
+        if (!txId) throw new Error('no protein-coding transcript available for this gene');
+        this.step('transcript', 'running', txId);
+        txBundle = await ensembl.buildTranscript(txId);
+        this.step('transcript', 'ok',
+          `${txBundle.meta.id}: ${txBundle.tx.exonsTx.length} exons, ` +
+          `${txBundle.tx.cdnaLength} nt spliced, strand ${txBundle.tx.strand}`);
+      } catch (e) {
+        report.fatal = e.message;
+        this.step('transcript', 'failed', e.message);
+        return report;
+      }
+    }
+    report.transcriptMeta = txBundle.meta;
+    report.usedCache = usedCache;
     const tx = txBundle.tx;
 
     // ---------- independent verification of our own translation ----------
     if (txBundle.meta.translation?.id) {
       try {
-        const v = await ensembl.verifyTranslation(tx, txBundle.meta.translation.id);
+        // Against the cache this check is offline, and still meaningful: the
+        // stored reference translation was fetched independently of the exon
+        // model and sequence, so a coordinate error still shows up.
+        const v = usedCache
+          ? genecache.verifyAgainstRecord(cacheRecord, tx)
+          : await ensembl.verifyTranslation(tx, txBundle.meta.translation.id);
         report.translationCheck = v.ok
           ? computed(`matches Ensembl ${v.reference} (${v.length} aa)`, {
               source: `Ensembl translation ${v.reference}`,

@@ -209,6 +209,41 @@ tests/                offline suite (no network) + live suite (network)
 | Reference sequence, annotations, structures | fetched from public APIs |
 | Large protein language models, structure prediction | not attempted here |
 
+## The independent reference layer
+
+The application originally fetched every reference record from Ensembl REST at
+page load. Measured against the live service in December 2026, cold gene
+lookups took **10–21 seconds** and roughly **half of all requests returned 500
+or 503** from the load balancer — with rate-limit headroom completely untouched
+(54,976 of 55,000 remaining), so this was the service, not the client. A static
+site whose every query depends on that is not usable.
+
+So the repository carries its own copy. `tools/build-cache.mjs` fetches each
+gene once and writes it to `data/genes/<SYMBOL>.json`; the deployed site reads
+from its own origin and never touches a third party on the common path.
+
+```bash
+node tools/build-cache.mjs                 # every gene in data/genes/genes.txt
+node tools/build-cache.mjs BRAF PTEN TP53  # specific genes
+```
+
+A scheduled GitHub Action (`.github/workflows/refresh-cache.yml`) rebuilds it
+monthly and commits any changes. GitHub Actions reaches Ensembl reliably, so
+the website does not have to.
+
+**This is a cache, not a second authority.** Every record stores the endpoints
+it came from, the assembly and a retrieval timestamp, and the application
+reports it as *Annotated — Ensembl GRCh38, retrieved <date>* with the
+snapshot's age, flagging anything older than 180 days. Nothing is synthesised:
+if a fetch fails the gene is skipped and reported, never written with partial
+content. A gene that is not cached still works — it falls back to a live
+lookup, and says so.
+
+The build script verifies each record before writing it: exons must not
+overlap, the locus must cover every exon and be pure ACGTN of exactly the
+requested length, and the stored protein length must match. Loci above
+600 kb are cached without sequence and fall back to a live fetch.
+
 Reference data is fetched from [Ensembl REST](https://rest.ensembl.org),
 [UniProt](https://rest.uniprot.org) and
 [AlphaFold DB](https://alphafold.ebi.ac.uk) — all public, CORS-enabled and

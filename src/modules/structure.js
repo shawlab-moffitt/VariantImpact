@@ -92,13 +92,30 @@ export function analyseStructure(pdbText, change, meta = {}) {
 
   // --- geometry ---
   const contacts = residueContacts(atoms, pos, { cutoff: 5.0 });
-  out.contacts = contacts === null
-    ? unavailable('no heavy atoms found for this residue')
-    : computed(contacts, {
-        source: meta.source || 'loaded structure file',
-        method: 'residues with any heavy atom within 5.0 \u00c5 of any heavy atom of the target residue',
-        detail: { cutoffAngstrom: 5.0, count: contacts.length },
-      });
+  if (contacts === null) {
+    out.contacts = unavailable('no heavy atoms found for this residue');
+  } else {
+    const nonLocal = contacts.filter((c) => !c.isLocal);
+    out.contacts = computed(contacts, {
+      source: meta.source || 'loaded structure file',
+      method:
+        'residues with any heavy atom within 5.0 \u00c5 of any heavy atom of the ' +
+        'target residue',
+      detail: {
+        cutoffAngstrom: 5.0, count: contacts.length,
+        localCount: contacts.length - nonLocal.length, nonLocalCount: nonLocal.length,
+      },
+    });
+    out.nonLocalContacts = computed(nonLocal, {
+      source: meta.source || 'loaded structure file',
+      method:
+        'contacts more than two residues away in sequence. Neighbours at ' +
+        'i\u00b11 and i\u00b12 are close because the backbone joins them \u2014 the ' +
+        'contact to i+1 is the peptide bond itself \u2014 so only these say ' +
+        'anything about the fold',
+      detail: { cutoffAngstrom: 5.0, count: nonLocal.length },
+    });
+  }
 
   const nb = neighbourCount(atoms, pos, { radius: 10 });
   out.neighbourCount = nb === null

@@ -130,6 +130,16 @@ function renderReport(r) {
         el('span', { class: 'val' },
           `${r.transcriptMeta?.chrom}:g.${r.variant.pos}${r.variant.ref}>${r.variant.alt}`))));
   }
+  if (r.dataSource) {
+    overview.push(evidenceRow('Reference data', r.dataSource, (v, e) =>
+      el('div', {},
+        el('span', { class: 'val' },
+          `${v.mode} — ${v.assembly}, snapshot ${String(v.retrievedAt).slice(0, 10)}` +
+          (v.ageDays !== null && v.ageDays !== undefined
+            ? ` (${v.ageDays} day${v.ageDays === 1 ? '' : 's'} old)` : '')),
+        e.detail?.staleNote
+          ? el('div', { class: 'reason' }, e.detail.staleNote) : null)));
+  }
   if (r.translationCheck) overview.push(evidenceRow('Translation cross-check', r.translationCheck));
   if (r.sequenceReconciliation) overview.push(evidenceRow('UniProt agreement', r.sequenceReconciliation));
   out.append(section('Overview', r.gene ? `${r.gene.symbol} — ${r.gene.description || ''}` : null, overview));
@@ -177,14 +187,23 @@ function renderReport(r) {
     v.experimental ? `experimental structure (B-factor ${round(v.bFactor, 1)})`
                    : `pLDDT ${round(v.plddt, 1)} — ${v.band}`));
   if (st.contacts && !isUnavailable(st.contacts)) {
-    p2.push(evidenceRow('Contacts within 5 \u00c5', st.contacts, (v) => `${v.length} residues`));
+    p2.push(evidenceRow('Contacts within 5 \u00c5', st.contacts, (v, e) =>
+      `${v.length} residues (${e.detail.nonLocalCount} non-local, ` +
+      `${e.detail.localCount} backbone-adjacent)`));
+    if (st.nonLocalContacts) {
+      p2.push(evidenceRow('Non-local contacts', st.nonLocalContacts, (v) =>
+        v.length ? `${v.length} residues more than two positions away in sequence`
+                 : 'none \u2014 every contact at this residue is a sequence neighbour'));
+    }
     if (v2(st.contacts).length) {
       p2.push(el('table', { class: 'data' },
-        el('thead', {}, el('tr', {}, ['Residue', 'Distance (\u00c5)', 'Atom pair'].map((h) => el('th', {}, h)))),
+        el('thead', {}, el('tr', {},
+          ['Residue', 'Distance (\u00c5)', 'Sequence gap', 'Atom pair'].map((h) => el('th', {}, h)))),
         el('tbody', {}, v2(st.contacts).slice(0, 12).map((ct) =>
-          el('tr', {},
+          el('tr', { class: ct.isLocal ? 'muted' : null },
             el('td', {}, `${ct.resName}${ct.resSeq}`),
             el('td', {}, round(ct.distance, 2)),
+            el('td', {}, ct.isLocal ? `${ct.separation} (adjacent)` : String(ct.separation)),
             el('td', {}, ct.atomPair.join(' \u2013 ')))))));
     }
   }

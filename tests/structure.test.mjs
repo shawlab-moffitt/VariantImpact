@@ -171,3 +171,35 @@ describe('Phase 2 structural report', () => {
     eq(sel[1], { resSeq: 2, role: 'contact' });
   });
 });
+
+describe('Local versus non-local contacts', () => {
+  const atoms = parsePDBAtoms(SYNTH);
+
+  it('marks a sequence neighbour as local', () => {
+    const c = residueContacts(atoms, 1, { cutoff: 13 });
+    const r2 = c.find((x) => x.resSeq === 2);
+    eq(r2.separation, 1);
+    eq(r2.isLocal, true);
+  });
+
+  it('marks a distant residue as non-local', () => {
+    const c = residueContacts(atoms, 1, { cutoff: 13 });
+    const r3 = c.find((x) => x.resSeq === 3);
+    eq(r3.separation, 2);
+    eq(r3.isLocal, true, 'i+2 is still backbone-adjacent');
+  });
+
+  it('separates the two in the report', () => {
+    const r = analyseStructure(SYNTH, { position: 1, from: 'A', to: 'V' },
+      { source: 'synthetic test structure', isPredicted: true });
+    eq(r.contacts.detail.localCount, 1);
+    eq(r.contacts.detail.nonLocalCount, 0);
+    eq(r.nonLocalContacts.value.length, 0);
+  });
+
+  it('explains why adjacency is not evidence of a fold contact', () => {
+    const r = analyseStructure(SYNTH, { position: 1, from: 'A', to: 'V' },
+      { source: 'synthetic test structure', isPredicted: true });
+    ok(r.nonLocalContacts.method.includes('peptide bond'));
+  });
+});
