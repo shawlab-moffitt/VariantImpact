@@ -25,13 +25,36 @@ export async function findAccession(geneSymbol) {
   }));
 }
 
-const FEATURE_GROUPS = Object.freeze({
-  modification: ['MOD_RES', 'CARBOHYD', 'LIPID', 'CROSSLNK', 'DISULFID'],
-  domain: ['DOMAIN', 'REGION', 'REPEAT', 'ZN_FING', 'COILED', 'MOTIF', 'COMPBIAS'],
-  topology: ['TRANSMEM', 'INTRAMEM', 'TOPO_DOM', 'SIGNAL', 'TRANSIT', 'PROPEP'],
-  site: ['ACT_SITE', 'BINDING', 'SITE', 'METAL', 'CA_BIND', 'NP_BIND', 'DNA_BIND'],
-  structure: ['HELIX', 'STRAND', 'TURN'],
-  variant: ['VARIANT', 'MUTAGEN'],
+/**
+ * UniProt's JSON API reports feature types as human-readable strings
+ * ("Modified residue"), NOT the short codes of the flat-file format
+ * ("MOD_RES"). Both vocabularies are listed here: matching only the short
+ * codes silently yields zero features, which is a failure mode that looks
+ * exactly like a protein having no annotation.
+ */
+export const FEATURE_GROUPS = Object.freeze({
+  modification: [
+    'Modified residue', 'Glycosylation', 'Lipidation', 'Cross-link', 'Disulfide bond',
+    'MOD_RES', 'CARBOHYD', 'LIPID', 'CROSSLNK', 'DISULFID',
+  ],
+  domain: [
+    'Domain', 'Region', 'Repeat', 'Zinc finger', 'Coiled coil', 'Motif',
+    'Compositional bias',
+    'DOMAIN', 'REGION', 'REPEAT', 'ZN_FING', 'COILED', 'MOTIF', 'COMPBIAS',
+  ],
+  topology: [
+    'Transmembrane', 'Intramembrane', 'Topological domain', 'Signal',
+    'Transit peptide', 'Propeptide',
+    'TRANSMEM', 'INTRAMEM', 'TOPO_DOM', 'SIGNAL', 'TRANSIT', 'PROPEP',
+  ],
+  site: [
+    'Active site', 'Binding site', 'Site', 'DNA binding', 'Calcium binding',
+    'Nucleotide binding', 'Metal binding',
+    'ACT_SITE', 'BINDING', 'SITE', 'METAL', 'CA_BIND', 'NP_BIND', 'DNA_BIND',
+  ],
+  structure: ['Helix', 'Beta strand', 'Turn', 'HELIX', 'STRAND', 'TURN'],
+  variant: ['Natural variant', 'Mutagenesis', 'VARIANT', 'MUTAGEN'],
+  chain: ['Chain', 'Peptide', 'Initiator methionine', 'CHAIN', 'PEPTIDE', 'INIT_MET'],
 });
 
 export function featureGroupOf(type) {

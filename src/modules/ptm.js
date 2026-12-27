@@ -21,6 +21,17 @@
 import { annotated, motifMatch, computed, unavailable } from '../core/evidence.js';
 import { AA1_TO_3 } from '../core/seq.js';
 
+/**
+ * Modified-residue feature types, in both UniProt vocabularies: the JSON API
+ * returns display names ("Modified residue"), the flat-file format returns
+ * short codes ("MOD_RES"). Matching only one of them returns nothing and
+ * looks indistinguishable from an unannotated protein.
+ */
+export const MODIFICATION_TYPES = new Set([
+  'Modified residue', 'Glycosylation', 'Lipidation', 'Cross-link', 'Disulfide bond',
+  'MOD_RES', 'CARBOHYD', 'LIPID', 'CROSSLNK', 'DISULFID',
+]);
+
 /** Load and validate a rule set; refuses any enabled rule lacking a citation. */
 export function loadMotifRules(json) {
   if (!json || !Array.isArray(json.rules)) throw new Error('motif rules: missing `rules` array');
@@ -110,8 +121,8 @@ export function annotatedSiteImpact(features, change, accession) {
   if (!Array.isArray(features)) {
     return unavailable('no annotated feature set was loaded for this protein');
   }
-  const mods = features.filter((f) =>
-    ['MOD_RES', 'CARBOHYD', 'LIPID', 'CROSSLNK', 'DISULFID'].includes(f.type)
+  const mods = features.filter(
+    (f) => f.group === 'modification' || MODIFICATION_TYPES.has(f.type)
   );
   if (!mods.length) {
     return unavailable(

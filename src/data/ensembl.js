@@ -17,22 +17,37 @@ const j = '?content-type=application/json';
 
 /** All transcripts of a gene symbol, with MANE/canonical flags where present. */
 export async function lookupGene(symbol, { species = 'homo_sapiens' } = {}) {
-  const url = `${ENSEMBL_BASE}/lookup/symbol/${species}/${encodeURIComponent(symbol)}${j}&expand=1`;
+  // mane=1 is required: without it the response carries no MANE field at all,
+  // so every transcript silently looks non-MANE.
+  const url =
+    `${ENSEMBL_BASE}/lookup/symbol/${species}/${encodeURIComponent(symbol)}${j}&expand=1&mane=1`;
   const { data, fromCache } = await getURL(url);
   if (!data || !data.id) throw new FetchError(`no gene record returned for "${symbol}"`, { url });
-  const transcripts = (data.Transcript || []).map((t) => ({
-    id: t.id,
-    displayName: t.display_name,
-    biotype: t.biotype,
-    isCanonical: t.is_canonical === 1 || t.is_canonical === true,
-    isMane: Array.isArray(t.MANE) ? t.MANE.length > 0 : false,
-    length: t.length,
-    hasTranslation: !!t.Translation,
-    start: t.start, end: t.end,
-  }));
-  // Protein-coding first, MANE/canonical at the top.
+  // The gene record names its canonical transcript, with a version suffix the
+  // transcript ids themselves do not carry.
+  const canonicalId = String(data.canonical_transcript || '').split('.')[0];
+  const transcripts = (data.Transcript || []).map((t) => {
+    const mane = Array.isArray(t.MANE) ? t.MANE : [];
+    // Two MANE flavours exist; MANE Select is the one to prefer, and
+    // MANE Plus Clinical must not outrank it.
+    const maneSelect = mane.some((m) => m.type === 'MANE_Select');
+    return {
+      id: t.id,
+      displayName: t.display_name,
+      biotype: t.biotype,
+      isCanonical: t.is_canonical === 1 || t.is_canonical === true || t.id === canonicalId,
+      isMane: mane.length > 0,
+      isManeSelect: maneSelect,
+      maneTypes: mane.map((m) => m.type),
+      refseqMatch: mane.map((m) => m.refseq_match).filter(Boolean)[0] || null,
+      length: t.length,
+      hasTranslation: !!t.Translation,
+      start: t.start, end: t.end,
+    };
+  });
   transcripts.sort((a, b) =>
-    (b.isMane - a.isMane) || (b.isCanonical - a.isCanonical) ||
+    (b.isManeSelect - a.isManeSelect) || (b.isCanonical - a.isCanonical) ||
+    (b.isMane - a.isMane) ||
     ((b.biotype === 'protein_coding') - (a.biotype === 'protein_coding')) ||
     (b.length - a.length)
   );
@@ -41,6 +56,7 @@ export async function lookupGene(symbol, { species = 'homo_sapiens' } = {}) {
     chrom: normalizeChrom(data.seq_region_name),
     start: data.start, end: data.end, strand: data.strand,
     description: data.description, assembly: data.assembly_name || ASSEMBLY,
+    canonicalTranscript: canonicalId || null,
     transcripts, fromCache,
     source: `Ensembl ${data.assembly_name || ASSEMBLY} gene ${data.id}`,
   };

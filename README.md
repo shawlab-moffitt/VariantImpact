@@ -254,10 +254,21 @@ checks such as the GRCh38 coordinate of BRAF V600E. A known-value mismatch may
 mean the assembly or MANE transcript changed rather than that the code broke,
 and is reported separately so it is not misread.
 
-> **Note on validation status:** the offline suite is fully green. The live
-> suite was authored but could not be executed in the environment where this was
-> built, which has no egress to Ensembl or UniProt. Run it once after cloning;
-> it is the check that confirms the API schema assumptions in `src/data/`.
+> **Note on validation status:** the offline suite is fully green. The API
+> response schemas in `src/data/` **have** been checked against live Ensembl,
+> UniProt and AlphaFold DB responses, and that check found two real bugs, both
+> of which failed silently (see `tests/apishape.test.mjs`):
+>
+> - UniProt’s JSON API reports feature types as display names
+>   (`Modified residue`), not flat-file short codes (`MOD_RES`). The original
+>   filter matched nothing, so Phase 3 reported every protein as having no
+>   annotated modification sites.
+> - Ensembl’s `lookup/symbol` omits the MANE field entirely unless
+>   `mane=1` is passed, so no transcript was ever recognised as MANE.
+>
+> Both are fixed and pinned by regression tests built from the recorded
+> responses. `tests/live.mjs` itself has still not been executed end to end;
+> run it once after cloning.
 
 ### Deploying to GitHub Pages
 
