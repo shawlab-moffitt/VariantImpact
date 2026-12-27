@@ -336,7 +336,26 @@ function renderReport(r) {
               el('td', {}, round(h.mutScore, 2)),
               el('td', { class: 'pos' }, `+${round(h.gain, 2)}`))))))));
   }
-  if (r.stages.spliceOnnx) p4.push(evidenceRow('Calibrated splice model', r.stages.spliceOnnx));
+  if (r.stages.spliceDeepModel) {
+    p4.push(evidenceRow('Deep-learning splice score', r.stages.spliceDeepModel, (v, e) =>
+      el('div', {},
+        e.detail.belowThreshold
+          ? el('div', {},
+              el('span', { class: 'val pos' }, 'scored \u2014 no appreciable effect predicted'),
+              el('div', { class: 'method' }, e.detail.interpretation))
+          : el('div', {},
+              el('span', { class: `val ${v >= 0.5 ? 'neg' : ''}` },
+                `${v.toFixed(2)} — ${e.detail.top.kind} (${e.detail.band})`),
+              el('div', { class: 'method' }, e.detail.interpretation),
+              el('table', { class: 'data' },
+                el('thead', {}, el('tr', {}, ['Event', 'Delta', 'Offset (nt)'].map((h) => el('th', {}, h)))),
+                el('tbody', {}, e.detail.all.map((x) => el('tr',
+                  { class: x.delta >= 0.2 ? null : 'muted' },
+                  el('td', {}, x.kind), el('td', {}, x.delta.toFixed(2)),
+                  el('td', {}, x.offset)))))),
+        el('div', { class: 'reason' }, e.detail.caveat))));
+  }
+  if (r.stages.spliceOnnx) p4.push(evidenceRow('In-browser splice model', r.stages.spliceOnnx));
 
   out.append(section('Phase 4 — Splicing',
     'A position weight matrix fitted here from real annotated splice sites, with its training set size and matrix shown. This is a consensus model, not SpliceAI: it reports whether a motif got weaker, never whether an exon is skipped.',

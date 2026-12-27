@@ -25,6 +25,7 @@ import { curatedVariants, searchLinks } from './modules/literature.js';
 import * as cbio from './data/cbioportal.js';
 import * as gnomad from './data/gnomad.js';
 import { spliceProximity, proteinPredictorCaveat } from './modules/spliceproximity.js';
+import * as splicetable from './data/splicetable.js';
 
 export class Pipeline {
   constructor({ onStep = () => {} } = {}) {
@@ -281,6 +282,21 @@ export class Pipeline {
       report.stages.spliceModels = models;
       report.stages.spliceAuthentic = compareAuthenticSites(tx, mutTx, variant, models);
       report.stages.spliceCryptic = scanCrypticSites(tx, mutTx, variant, models, { flank: 150 });
+      // Precomputed deep-learning scores, where the cluster job has produced
+      // them. This is the only part of the splicing section that can return a
+      // real negative rather than an absence.
+      try {
+        const st = await splicetable.loadTable(geneSymbol || tx.gene);
+        report.stages.spliceDeepModel = splicetable.lookup(st, variant);
+        const sd = report.stages.spliceDeepModel;
+        this.step('splice model', sd.reason ? 'warning' : 'ok',
+          sd.reason ? sd.reason.slice(0, 110)
+            : (sd.detail.belowThreshold
+                ? 'scored; all delta scores below threshold'
+                : `delta ${sd.value.toFixed(2)} (${sd.detail.top.kind}) — ${sd.detail.band}`));
+      } catch (e) {
+        report.stages.spliceDeepModel = unavailable(`splice table lookup failed: ${e.message}`);
+      }
       report.stages.spliceOnnx = await scoreWithOnnxModel(null);
       const n = models.donor.value?.n ?? 0;
       this.step('phase 4: splicing', n ? 'ok' : 'warning',

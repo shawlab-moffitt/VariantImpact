@@ -1,0 +1,60 @@
+#!/bin/bash
+#SBATCH --job-name=variantimpact-spliceai
+#SBATCH --array=1-25
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=16G
+#SBATCH --gres=gpu:1
+#SBATCH --time=08:00:00
+#SBATCH --output=logs/spliceai_%A_%a.out
+set -euo pipefail
+
+# Precompute splice delta scores for the genes this repository caches.
+# One array task per gene, so a failure costs one gene rather than the run.
+#
+#   sbatch tools/cluster/slurm-spliceai.sh
+#
+# Expects, in the environment or edited below:
+#   REPO    checkout of VariantImpact (so data/genes/*.json is readable)
+#   REF     GRCh38 reference FASTA, indexed (.fai alongside)
+#   ANNO    annotation the model expects (GENCODE/MANE), or 'grch38'
+#   MODELS  directory of OpenSpliceAI .pth weights for the 10000 nt context
+#
+# The locus sequence in the gene cache carries only 300 nt of flank, while the
+# model needs 5,000 either side, so scoring reads from REF rather than from
+# the cached sequence. The cache is used for the exon model and coordinates.
+
+REPO="${REPO:-$PWD}"
+REF="${REF:?set REF to an indexed GRCh38 FASTA}"
+ANNO="${ANNO:-grch38}"
+MODELS="${MODELS:?set MODELS to the OpenSpliceAI weights directory}"
+SCOPE="${SCOPE:-locus}"           # locus | exons | junctions
+THRESHOLD="${THRESHOLD:-0.01}"
+WORK="${WORK:-$REPO/.spliceai-work}"
+
+mkdir -p "$WORK" logs "$REPO/data/splice"
+cd "$REPO"
+
+mapfile -t GENES < <(python3 -c "
+import json;print('\n'.join(sorted(json.load(open('data/genes/index.json'))['genes'])))
+")
+SYM="${GENES[$((SLURM_ARRAY_TASK_ID-1))]}"
+[ -n "$SYM" ] || { echo "no gene for task $SLURM_ARRAY_TASK_ID"; exit 0; }
+echo "=== $SYM (task $SLURM_ARRAY_TASK_ID) ==="
+
+python3 tools/cluster/make-splice-vcf.py "$SYM" --scope "$SCOPE" --out "$WORK/$SYM.vcf"
+
+# OpenSpliceAI mirrors SpliceAI's CLI. -f 10000 selects the full-context model,
+# which is the one comparable to published SpliceAI scores.
+openspliceai variant \
+  -R "$REF" -A "$ANNO" \
+  -I "$WORK/$SYM.vcf" -O "$WORK/$SYM.scored.vcf" \
+  -m "$MODELS" -f 10000 -D 50
+
+python3 tools/cluster/vcf-to-splice-table.py \
+  --vcf "$WORK/$SYM.scored.vcf" --meta "$WORK/$SYM.vcf.meta.json" \
+  --model "OpenSpliceAI 10000nt $(basename "$MODELS")" \
+  --computed-on "${CLUSTER_NAME:-$(hostname -s)}" \
+  --threshold "$THRESHOLD" \
+  --out "data/splice/$SYM.json"
+
+echo "=== $SYM done ==="

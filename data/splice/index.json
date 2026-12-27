@@ -1,0 +1,5 @@
+{
+ "schemaVersion": 1,
+ "note": "Precomputed splice delta-score tables, one file per gene. Generated off-line by tools/cluster/ and committed. An empty genes object means no gene has been processed yet, and the application reports splice scores as unavailable rather than as negative.",
+ "genes": {}
+}

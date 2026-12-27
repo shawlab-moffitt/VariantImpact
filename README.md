@@ -209,6 +209,23 @@ tests/                offline suite (no network) + live suite (network)
 | Reference sequence, annotations, structures | fetched from public APIs |
 | Large protein language models, structure prediction | not attempted here |
 
+## Precomputed splice scores
+
+The consensus matrix in Phase 4 covers only the core donor and acceptor
+windows. Anything outside them -- exonic enhancers, branch points, deep
+intronic sites -- it cannot assess, and an unassessed variant must never read
+as an unaffected one.
+
+A deep-learning splice model closes that gap but cannot run in a browser, so
+scores are precomputed on a cluster and committed as a sparse table. The
+whole locus of every cached gene comes to roughly 1.8 MB. See
+[docs/SPLICEAI-FEASIBILITY.md](docs/SPLICEAI-FEASIBILITY.md) for the measured
+costs and the runbook.
+
+With a table present the application distinguishes **scored and flagged**,
+**scored and cleared** (a real negative) and **not assessed**. Without one it
+reports the last of those, which is what it does today.
+
 ## The independent reference layer
 
 The application originally fetched every reference record from Ensembl REST at
