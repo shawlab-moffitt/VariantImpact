@@ -9,6 +9,7 @@ const suites = [
   './splicetable.test.mjs',
   './cd33.test.mjs',
   './gaps.test.mjs',
+  './rnafold.test.mjs',
   './ptm.test.mjs',
   './evidence.test.mjs',
   './apishape.test.mjs',

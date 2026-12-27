@@ -1,0 +1,220 @@
+/**
+ * rnafold.js — RNA secondary structure, from ViennaRNA compiled to WebAssembly.
+ *
+ * WHAT THIS IS, AND WHAT IT IS NOT
+ * A minimum free energy is a thermodynamic calculation over measured
+ * nearest-neighbour parameters. That is why it is reported as COMPUTED and
+ * not as a model inference: unlike a protein stability predictor, nothing
+ * here is a trained guess.
+ *
+ * The inference from a folding change to a splicing change is an entirely
+ * different claim, and this module never makes it. It returns energies,
+ * structures and their differences. Whether a hairpin's destabilisation
+ * alters exon recognition depends on what binds there, in which tissue, at
+ * what concentration -- none of which a folding energy knows. The caller
+ * gets numbers and the caveat; it does not get a verdict.
+ *
+ * WINDOW DEPENDENCE
+ * MFE folding has no natural boundary: a sequence folds differently
+ * depending on how much of its neighbourhood you give it. A delta computed
+ * over 100 nt and one computed over 400 nt are different quantities, and
+ * they can disagree in sign. So every result states its window, several
+ * windows are computed by default, and disagreement between them is
+ * reported rather than averaged away.
+ *
+ * LICENCE
+ * ViennaRNA is not under this repository's licence. Its terms permit free
+ * use and modification but no redistribution for a fee beyond media costs,
+ * and require credit to the authors and to the Institute for Theoretical
+ * Chemistry, University of Vienna. That credit travels in the `source` of
+ * every value this module produces, which is also where it is most useful.
+ */
+
+import { computed, unavailable } from '../core/evidence.js';
+
+export const MODULE_URL = new URL('../../public/wasm/vienna.mjs', import.meta.url).href;
+
+export const ATTRIBUTION =
+  'ViennaRNA Package (Lorenz et al. 2011), Institute for Theoretical ' +
+  'Chemistry, University of Vienna';
+
+/** Windows, in nt either side of the variant. The document this feature
+ *  was specified from asks for exactly these three. */
+export const WINDOWS = Object.freeze([50, 100, 200]);
+
+let modulePromise = null;
+let engineId = null;
+
+/**
+ * Load the engine. 764 kB, so it is fetched on first use rather than on
+ * page load: a user who never asks about folding never pays for it.
+ */
+export async function loadEngine({ url = MODULE_URL } = {}) {
+  if (modulePromise) return modulePromise;
+  modulePromise = (async () => {
+    const mod = await import(/* webpackIgnore: true */ url);
+    const M = await mod.default();
+    engineId = M.UTF8ToString(M.ccall('vi_params_id', 'number', [], []));
+    return M;
+  })().catch((e) => { modulePromise = null; throw e; });
+  return modulePromise;
+}
+
+export const engineIdentity = () => engineId;
+
+/** True if the engine has been loaded; lets callers avoid a needless fetch. */
+export const isLoaded = () => modulePromise !== null && engineId !== null;
+
+const RNA_OK = /^[ACGU]+$/;
+
+/** DNA to RNA, uppercased. Anything ambiguous is rejected rather than guessed. */
+export function toRNA(seq) {
+  const s = String(seq || '').toUpperCase().replace(/T/g, 'U');
+  return RNA_OK.test(s) ? s : null;
+}
+
+/**
+ * Fold one sequence. Returns { structure, mfe } or null when the sequence
+ * cannot be folded. N is not a base: a window containing one is refused
+ * rather than silently folded as though the unknown position were absent.
+ */
+export async function fold(sequence) {
+  const seq = toRNA(sequence);
+  if (!seq) return null;
+  const M = await loadEngine();
+  const n = seq.length;
+  const sp = M._malloc(n + 1);
+  const st = M._malloc(n + 1);
+  try {
+    M.stringToUTF8(seq, sp, n + 1);
+    const mfe = M.ccall('vi_fold', 'number', ['number', 'number'], [sp, st]);
+    return { structure: M.UTF8ToString(st), mfe, length: n };
+  } finally {
+    M._free(sp);
+    M._free(st);
+  }
+}
+
+/** Paired/unpaired string comparison: which positions changed partner state. */
+export function pairingDelta(refStruct, altStruct) {
+  if (!refStruct || !altStruct || refStruct.length !== altStruct.length) return null;
+  const gained = [], lost = [];
+  for (let i = 0; i < refStruct.length; i++) {
+    const r = refStruct[i] !== '.', a = altStruct[i] !== '.';
+    if (!r && a) gained.push(i);
+    else if (r && !a) lost.push(i);
+  }
+  return { gained, lost, changed: gained.length + lost.length };
+}
+
+/**
+ * Fold the reference and alternate sequences over one window around a
+ * variant and report the signed difference.
+ *
+ * @param {string} context   reference sequence containing the variant
+ * @param {number} index     0-based index of the variant within `context`
+ * @param {string} alt       alternate base
+ * @param {number} flank     nt either side
+ */
+export async function foldPair(context, index, alt, flank) {
+  const full = toRNA(context);
+  const altBase = toRNA(alt);
+  if (!full || !altBase || altBase.length !== 1) return null;
+  if (index < 0 || index >= full.length) return null;
+
+  const lo = Math.max(0, index - flank);
+  const hi = Math.min(full.length, index + flank + 1);
+  const refWin = full.slice(lo, hi);
+  const i = index - lo;
+  const altWin = refWin.slice(0, i) + altBase + refWin.slice(i + 1);
+
+  const [r, a] = await Promise.all([fold(refWin), fold(altWin)]);
+  if (!r || !a) return null;
+
+  return {
+    flank,
+    window: { start: lo, end: hi - 1, length: refWin.length },
+    truncated: (index - flank) < 0 || (index + flank + 1) > full.length,
+    reference: r,
+    alternate: a,
+    ddG: a.mfe - r.mfe,
+    pairing: pairingDelta(r.structure, a.structure),
+  };
+}
+
+/**
+ * The reportable result: the same variant folded over every window.
+ *
+ * Returns Evidence. The value is the ddG at the middle window, because a
+ * single number is what a report will quote -- but `detail.windows` carries
+ * all of them, and `detail.consistent` says whether they agree in sign. A
+ * ddG that flips sign between windows is not a weaker result; it is a
+ * different result, and quoting one window of it would be a choice
+ * presented as a measurement.
+ */
+export async function foldingChange(context, index, alt, { windows = WINDOWS } = {}) {
+  let results;
+  try {
+    results = await Promise.all(windows.map((f) => foldPair(context, index, alt, f)));
+  } catch (e) {
+    return unavailable(`the folding engine could not be run: ${e.message}`);
+  }
+  const ok = results.filter(Boolean);
+  if (!ok.length) {
+    return unavailable(
+      'the sequence around this position could not be folded. Either it is ' +
+      'not stored in the reference cache, or it contains positions that are ' +
+      'not A, C, G or U.');
+  }
+
+  const signs = new Set(ok.map((w) => (w.ddG > 0.01 ? '+' : w.ddG < -0.01 ? '-' : '0')));
+  const consistent = signs.size === 1;
+  const mid = ok.find((w) => w.flank === 100) || ok[Math.floor(ok.length / 2)];
+  const truncated = ok.filter((w) => w.truncated).map((w) => w.flank);
+
+  return computed(Number(mid.ddG.toFixed(2)), {
+    units: 'kcal/mol',
+    source: `${engineId || 'ViennaRNA'} — ${ATTRIBUTION}`,
+    method:
+      `minimum free energy of the alternate sequence minus the reference, ` +
+      `folded over \u00b1${mid.flank} nt`,
+    detail: {
+      windows: ok.map((w) => ({
+        flank: w.flank,
+        length: w.window.length,
+        referenceMfe: Number(w.reference.mfe.toFixed(2)),
+        alternateMfe: Number(w.alternate.mfe.toFixed(2)),
+        ddG: Number(w.ddG.toFixed(2)),
+        referenceStructure: w.reference.structure,
+        alternateStructure: w.alternate.structure,
+        pairsChanged: w.pairing ? w.pairing.changed : null,
+        truncated: w.truncated,
+      })),
+      quotedWindow: mid.flank,
+      consistent,
+      ...(consistent ? {} : {
+        windowWarning:
+          'the sign of the change is not the same at every window. MFE folding ' +
+          'has no natural boundary, so these are different quantities rather ' +
+          'than better and worse estimates of one. No single value here should ' +
+          'be quoted on its own.',
+      }),
+      ...(truncated.length ? {
+        truncatedWindows: truncated,
+        truncationNote:
+          `windows \u00b1${truncated.join(', \u00b1')} nt ran past the stored ` +
+          `sequence and were folded short, so they cover less context than ` +
+          `their label suggests`,
+      } : {}),
+      interpretation:
+        'A negative value means the alternate sequence folds more stably. ' +
+        'That is all it means.',
+      caveat:
+        'This is a folding energy, not a splicing prediction. Whether a ' +
+        'structural change alters exon recognition depends on which factors ' +
+        'bind, in which tissue, at what concentration \u2014 none of which a ' +
+        'free energy knows. Treat agreement with a published splicing ' +
+        'direction as consistent with a mechanism, never as evidence of one.',
+    },
+  });
+}

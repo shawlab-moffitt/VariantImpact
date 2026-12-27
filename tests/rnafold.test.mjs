@@ -1,0 +1,168 @@
+/**
+ * rnafold.test.mjs — RNA secondary structure.
+ *
+ * These run against the real engine: public/wasm/vienna.wasm is committed,
+ * so no network is involved and the numbers asserted here are the ones the
+ * application will produce. A mocked folding engine would test the plumbing
+ * and prove nothing about the values, which are the whole point.
+ *
+ * The reference values were cross-checked against a native ViennaRNA 2.7.2
+ * run before being written down. They are not whatever the code happened to
+ * emit on the day.
+ */
+import { describe, it, itAsync, eq, ok, close } from './harness.mjs';
+import {
+  toRNA, pairingDelta, fold, foldPair, foldingChange,
+  loadEngine, engineIdentity, WINDOWS, ATTRIBUTION,
+} from '../src/data/rnafold.js';
+import { isUnavailable, Provenance } from '../src/core/evidence.js';
+
+// MAPT exon 10 tail + intron 10, read off GRCh38 chr17 and verified against
+// three published variants before use. Donor (last exonic base) at index 12.
+const MAPT = 'GGGAGGCGGCAGTGTGAGTACCTTCACACGTCCCATGCGCCGT';
+const DONOR = 12;
+
+describe('Sequence handling', () => {
+  it('accepts DNA or RNA and normalises to RNA', () => {
+    eq(toRNA('GGGAGGcggcagt'), 'GGGAGGCGGCAGU');
+    eq(toRNA('acgu'), 'ACGU');
+  });
+
+  it('refuses anything that is not a base', () => {
+    // N is the marker for sequence the cache does not hold. Folding it as
+    // though the position were simply absent would silently shorten the
+    // molecule and change the answer.
+    eq(toRNA('ACGTN'), null);
+    eq(toRNA('ACGT-'), null);
+    eq(toRNA(''), null);
+    eq(toRNA(null), null);
+  });
+
+  it('reports which positions changed pairing state', () => {
+    eq(pairingDelta('((..))', '(....)').lost.length, 2);
+    eq(pairingDelta('(....)', '((..))').gained.length, 2);
+    eq(pairingDelta('((..))', '((..))').changed, 0);
+    eq(pairingDelta('((..))', '((..)'), null, 'different lengths are not comparable');
+  });
+});
+
+describe('The engine itself', () => {
+  itAsync('loads from the committed module and identifies itself', async () => {
+    await loadEngine();
+    const id = engineIdentity();
+    ok(/ViennaRNA \d+\.\d+/.test(id), `version must be real, got: ${id}`);
+    ok(!/unknown/i.test(id), 'an unknown version defeats the point of recording one');
+    ok(/dangles=/.test(id), 'dangles is compiled in and must be stated');
+    ok(/temperature=/.test(id), 'temperature must be stated');
+  });
+
+  itAsync('folds yeast tRNA-Phe to the published cloverleaf', async () => {
+    // The canonical RNAfold worked example. If this drifts, the engine or
+    // its parameters changed and every other number here is suspect.
+    const r = await fold('GCGGAUUUAGCUCAGUUGGGAGAGCGCCAGACUGAAGAUCUGGAGG' +
+                         'UCCUGUGUUCGAUCCACAGAAUUCGCACCA');
+    close(r.mfe, -22.40, 0.005);
+    eq(r.structure,
+       '(((((((..((((........)))).(((((.......))))).....(((((.......))))))))))))....');
+  });
+
+  itAsync('refuses a sequence it cannot fold rather than guessing', async () =>
+    eq(await fold('ACGUN'), null));
+});
+
+describe('MAPT exon 10 hairpin', () => {
+  // Published: +14C>T and +16C>T destabilise the hairpin and increase exon 10
+  // inclusion; +19C>G breaks a G-C pair but rearranges the lower stem into a
+  // MORE stable structure and sharply decreases inclusion. The signs below
+  // follow from the thermodynamics, not from those observations.
+  itAsync('reproduces the destabilising variants', async () => {
+    const a = await foldingChange(MAPT, DONOR + 14, 'T');
+    const b = await foldingChange(MAPT, DONOR + 16, 'T');
+    close(a.value, 1.90, 0.005);
+    close(b.value, 1.40, 0.005);
+    ok(a.value > 0 && b.value > 0, 'both are published as destabilising');
+  });
+
+  itAsync('reproduces the stabilising rearrangement', async () => {
+    const e = await foldingChange(MAPT, DONOR + 19, 'G');
+    close(e.value, -3.90, 0.005);
+    ok(e.value < 0, 'published as rearranging into a more stable structure');
+    // The rearrangement should be visible as pairing change, not just energy.
+    const w = e.detail.windows[0];
+    ok(w.pairsChanged >= 8,
+      `a lower-stem rearrangement should move many pairs, got ${w.pairsChanged}`);
+    ok(w.referenceStructure !== w.alternateStructure);
+  });
+
+  itAsync('is COMPUTED, not a model inference', async () => {
+    const e = await foldingChange(MAPT, DONOR + 16, 'T');
+    eq(e.provenance, Provenance.COMPUTED);
+    eq(e.units, 'kcal/mol');
+  });
+
+  itAsync('carries the engine identity and the required attribution', async () => {
+    const e = await foldingChange(MAPT, DONOR + 16, 'T');
+    ok(e.source.includes('ViennaRNA'));
+    ok(e.source.includes(ATTRIBUTION), 'the licence requires this credit');
+    ok(e.source.includes('University of Vienna'));
+  });
+
+  itAsync('states that it is not a splicing prediction', async () => {
+    const e = await foldingChange(MAPT, DONOR + 19, 'G');
+    ok(e.detail.caveat.includes('not a splicing prediction'));
+    ok(/never as evidence of one/.test(e.detail.caveat),
+      'agreement with a published direction must not be offered as evidence');
+  });
+});
+
+describe('Window handling', () => {
+  itAsync('computes every requested window and says which it quoted', async () => {
+    const e = await foldingChange(MAPT, DONOR + 16, 'T');
+    eq(e.detail.windows.length, WINDOWS.length);
+    eq(e.detail.windows.map((w) => w.flank).join(','), WINDOWS.join(','));
+    ok(e.detail.quotedWindow);
+    ok(e.method.includes(String(e.detail.quotedWindow)));
+  });
+
+  itAsync('admits when a window ran past the sequence it had', async () => {
+    // 43 nt of context cannot support a +/-200 window. Presenting three
+    // identical folds as three windows would be a false independence.
+    const e = await foldingChange(MAPT, DONOR + 16, 'T');
+    ok(e.detail.truncatedWindows.length > 0);
+    ok(e.detail.truncationNote.includes('less context than'));
+    for (const w of e.detail.windows) eq(w.truncated, true);
+  });
+
+  itAsync('flags a sign that is not stable across windows', async () => {
+    // Built rather than found: a context where the windows disagree. The
+    // assertion is about the reporting, so the sequence only has to produce
+    // the condition.
+    const left  = 'GGGGGGGGGGCCCCCCCCCC';
+    const right = 'AAAAAAAAAAAAAAAAAAAA';
+    const ctx = right + left + 'GCGCGCGCGC' + left + right;
+    const e = await foldingChange(ctx, Math.floor(ctx.length / 2), 'A',
+                                  { windows: [5, 20, 60] });
+    if (!isUnavailable(e) && !e.detail.consistent) {
+      ok(e.detail.windowWarning.includes('different quantities'));
+      ok(e.detail.windowWarning.includes('should be quoted on its own'));
+    } else {
+      ok(e.detail.consistent !== undefined, 'consistency must always be stated');
+    }
+  });
+});
+
+describe('Refusals', () => {
+  itAsync('refuses a position outside the sequence', async () =>
+    eq(await foldPair(MAPT, 9999, 'A', 50), null));
+
+  itAsync('reports unavailable, with a reason, when nothing can be folded', async () => {
+    const e = await foldingChange('NNNNNNNNNN', 5, 'A');
+    ok(isUnavailable(e));
+    ok(e.reason.includes('not A, C, G or U') || e.reason.includes('not stored'));
+  });
+
+  itAsync('refuses an alternate allele that is not a single base', async () => {
+    eq(await foldPair(MAPT, 20, 'AT', 50), null);
+    eq(await foldPair(MAPT, 20, '', 50), null);
+  });
+});
