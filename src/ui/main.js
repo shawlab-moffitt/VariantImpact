@@ -23,6 +23,11 @@ const EXAMPLES = [
   { label: 'chr7:g.140753336A>T', variant: 'chr7:g.140753336A>T', gene: 'BRAF' },
   { label: 'LDLR c.1A>G (start lost)', variant: 'c.1A>G', gene: 'LDLR' },
   { label: 'FGD1 R443H', variant: 'FGD1 R443H', gene: 'FGD1' },
+  // A variant whose published effect is on splicing, not on the protein
+  // change it also causes. It sits 3 nt inside exon 2, outside the
+  // consensus window, so the splicing section says it cannot assess it
+  // rather than staying silent.
+  { label: 'CD33 rs12459419 (splicing)', variant: 'chr19:g.51225221C>T', gene: 'CD33' },
 ];
 
 let pipeline = null;

@@ -10,6 +10,9 @@ TP53
 LDLR
 FGD1
 
+# Splicing example used on the landing page
+CD33
+
 # Commonly requested cancer genes
 EGFR
 KRAS
