@@ -7,7 +7,7 @@
  * below match live Ensembl responses observed in December 2026.
  */
 import { describe, it, itAsync, eq, ok } from './harness.mjs';
-import { buildGene, verify, setRetryPolicy, retryPolicy } from '../tools/build-cache.mjs';
+import { buildGene, verify, setRetryPolicy, retryPolicy, shouldSkip } from '../tools/build-cache.mjs';
 
 // Exercise the failure paths without sleeping through the real backoff.
 setRetryPolicy({ attempts: 2, baseDelayMs: 0, maxDelayMs: 0, politeDelayMs: 0 });
@@ -243,5 +243,55 @@ describe('Time budgets', () => {
     // 25 genes x the per-gene budget must not exceed the job budget by much,
     // or the later genes would never be attempted on a bad night.
     ok(retryPolicy.totalBudgetMs >= 10 * 60_000, 'job budget should allow a real run');
+  });
+});
+
+describe('Deciding what to leave alone', () => {
+  const DAY = 86400000;
+  const now = Date.parse('2026-12-27T00:00:00Z');
+  const index = { genes: {
+    BRAF: { retrievedAt: new Date(now - 2 * DAY).toISOString() },
+    PTEN: { retrievedAt: new Date(now - 90 * DAY).toISOString() },
+    ODD:  { retrievedAt: 'not a date' },
+  } };
+
+  it('rebuilds everything by default', () => {
+    for (const g of ['BRAF', 'PTEN', 'NEW']) {
+      eq(shouldSkip(g, index, { now }).skip, false, g);
+    }
+  });
+
+  it('always builds a gene that has never been cached', () => {
+    eq(shouldSkip('NEW', index, { onlyMissing: true, now }).skip, false);
+    eq(shouldSkip('NEW', index, { maxAgeDays: 365, now }).skip, false);
+  });
+
+  it('--only-missing leaves any cached gene alone, however old', () => {
+    eq(shouldSkip('BRAF', index, { onlyMissing: true, now }).skip, true);
+    eq(shouldSkip('PTEN', index, { onlyMissing: true, now }).skip, true);
+    ok(shouldSkip('BRAF', index, { onlyMissing: true, now }).reason.includes('already cached'));
+  });
+
+  it('--max-age leaves fresh records alone but rebuilds stale ones', () => {
+    eq(shouldSkip('BRAF', index, { maxAgeDays: 30, now }).skip, true, 'BRAF is 2 days old');
+    eq(shouldSkip('PTEN', index, { maxAgeDays: 30, now }).skip, false, 'PTEN is 90 days old');
+  });
+
+  it('reports how old a skipped record is', () => {
+    const r = shouldSkip('BRAF', index, { maxAgeDays: 30, now });
+    ok(r.reason.includes('2 day'), r.reason);
+  });
+
+  it('rebuilds a record whose timestamp cannot be read', () => {
+    eq(shouldSkip('ODD', index, { maxAgeDays: 30, now }).skip, false);
+  });
+
+  it('is case-insensitive about the symbol', () => {
+    eq(shouldSkip('braf', index, { onlyMissing: true, now }).skip, true);
+  });
+
+  it('copes with no previous index at all', () => {
+    eq(shouldSkip('BRAF', {}, { onlyMissing: true, now }).skip, false);
+    eq(shouldSkip('BRAF', null, { onlyMissing: true, now }).skip, false);
   });
 });

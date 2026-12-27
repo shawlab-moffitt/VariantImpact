@@ -5,6 +5,8 @@
  *   node tools/build-cache.mjs                 # genes listed in data/genes/genes.txt
  *   node tools/build-cache.mjs BRAF PTEN TP53  # explicit list
  *   node tools/build-cache.mjs --all           # every gene in genes.txt, refetched
+ *   node tools/build-cache.mjs --only-missing  # only genes not already cached
+ *   node tools/build-cache.mjs --max-age=30    # only genes cached over 30 days ago
  *
  * WHY THIS EXISTS
  * ---------------
@@ -230,6 +232,34 @@ export async function buildGene(symbol, { deadline = Date.now() + retryPolicy.pe
 }
 
 /** Independent check that the cached parts agree with each other. */
+/**
+ * Whether a gene can be left alone this run.
+ *
+ * The monthly refresh rebuilds everything, which is what you want for keeping
+ * records current. But when a run is cut short by the time budget, the
+ * follow-up needs to fill the gaps rather than start again from the top, or
+ * a bad night at Ensembl could loop forever without ever converging.
+ *
+ * @param {string} symbol
+ * @param {Object} index      previous index.json contents ({} if none)
+ * @param {Object} opts       { onlyMissing, maxAgeDays, now }
+ * @returns {{skip:boolean, reason?:string}}
+ */
+export function shouldSkip(symbol, index, { onlyMissing = false, maxAgeDays = null, now = Date.now() } = {}) {
+  const entry = (index && index.genes) ? index.genes[String(symbol).toUpperCase()] : null;
+  if (!entry) return { skip: false };                 // never cached: always build
+  if (onlyMissing) return { skip: true, reason: 'already cached' };
+  if (maxAgeDays !== null) {
+    const t = Date.parse(entry.retrievedAt);
+    if (!Number.isFinite(t)) return { skip: false };  // unreadable date: rebuild
+    const ageDays = (now - t) / 86400000;
+    if (ageDays < maxAgeDays) {
+      return { skip: true, reason: `cached ${Math.floor(ageDays)} day(s) ago` };
+    }
+  }
+  return { skip: false };
+}
+
 export function verify(rec) {
   const problems = [];
   const m = rec.model;
@@ -254,7 +284,15 @@ export function verify(rec) {
 }
 
 export async function main() {
-  const args = process.argv.slice(2).filter((a) => a !== '--all');
+  const flags = process.argv.slice(2).filter((a) => a.startsWith('--'));
+  const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+  const onlyMissing = flags.includes('--only-missing');
+  const maxAgeFlag = flags.find((f) => f.startsWith('--max-age='));
+  const maxAgeDays = maxAgeFlag ? Number(maxAgeFlag.split('=')[1]) : null;
+  if (maxAgeFlag && !Number.isFinite(maxAgeDays)) {
+    console.error(`--max-age needs a number of days, got "${maxAgeFlag}"`);
+    process.exit(2);
+  }
   await mkdir(OUT_DIR, { recursive: true });
 
   let symbols = args;
@@ -268,12 +306,24 @@ export async function main() {
   }
   console.log(`Building cache for ${symbols.length} gene(s) from ${ENSEMBL}\n`);
 
+  const indexPath = join(OUT_DIR, 'index.json');
+  let previous = { genes: {} };
+  if (existsSync(indexPath)) {
+    try { previous = JSON.parse(await readFile(indexPath, 'utf8')); }
+    catch { previous = { genes: {} }; }
+  }
+  if (onlyMissing) console.log('(--only-missing: genes already cached will be left alone)');
+  if (maxAgeDays !== null) console.log(`(--max-age=${maxAgeDays}: genes cached more recently will be left alone)`);
+
   const index = { schemaVersion: SCHEMA_VERSION, assembly: ASSEMBLY, builtAt: new Date().toISOString(), genes: {} };
   const failures = [];
   const skipped = [];
   const jobDeadline = Date.now() + retryPolicy.totalBudgetMs;
 
+  const left = [];
   for (const sym of symbols) {
+    const s = shouldSkip(sym, previous, { onlyMissing, maxAgeDays });
+    if (s.skip) { left.push(`${sym} (${s.reason})`); continue; }
     if (Date.now() >= jobDeadline) { skipped.push(sym); continue; }
     process.stdout.write(`  ${sym.padEnd(12)}`);
     try {
@@ -305,19 +355,16 @@ export async function main() {
   }
 
   // Preserve entries for genes not rebuilt in this run.
-  const indexFile = join(OUT_DIR, 'index.json');
-  if (existsSync(indexFile)) {
-    try {
-      const prev = JSON.parse(await readFile(indexFile, 'utf8'));
-      index.genes = { ...(prev.genes || {}), ...index.genes };
-    } catch { /* a corrupt index is simply replaced */ }
-  }
-  await writeFile(indexFile, JSON.stringify(index, null, 1));
+  index.genes = { ...(previous.genes || {}), ...index.genes };
+  await writeFile(indexPath, JSON.stringify(index, null, 1));
 
   console.log(`\n${Object.keys(index.genes).length} gene(s) in the cache, ` +
     `${failures.length} failed, ${skipped.length} skipped for time.`);
   if (failures.length) {
     for (const f of failures) console.log(`  - ${f.symbol}: ${f.error}`);
+  }
+  if (left.length) {
+    console.log(`  left alone: ${left.join(', ')}`);
   }
   if (skipped.length) {
     console.log('  not attempted (job budget of ' +
@@ -325,7 +372,8 @@ export async function main() {
     console.log('  rerun the workflow to continue; genes already cached are kept.');
   }
   // A partial build is still useful: only a total wipeout fails the job.
-  if (failures.length + skipped.length === symbols.length && symbols.length > 0) {
+  const attempted = symbols.length - left.length;
+  if (attempted > 0 && failures.length + skipped.length === attempted) {
     process.exitCode = 1;
   }
 }

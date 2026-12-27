@@ -14,6 +14,15 @@ on:
         description: 'Space-separated symbols to rebuild (blank = all in genes.txt)'
         required: false
         default: ''
+      mode:
+        description: 'Rebuild everything, or only fill gaps'
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - only-missing
+          - stale-over-30-days
 
 permissions:
   contents: write
@@ -31,7 +40,13 @@ jobs:
           node-version: '20'
 
       - name: Build cache
-        run: node tools/build-cache.mjs ${{ github.event.inputs.genes }}
+        run: |
+          case "${{ github.event.inputs.mode }}" in
+            only-missing)       FLAG=--only-missing ;;
+            stale-over-30-days) FLAG=--max-age=30 ;;
+            *)                  FLAG= ;;
+          esac
+          node tools/build-cache.mjs $FLAG ${{ github.event.inputs.genes }}
 
       - name: Verify the app still passes against the new cache
         run: node tests/run.mjs
