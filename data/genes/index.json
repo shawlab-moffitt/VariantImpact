@@ -1,0 +1,37 @@
+{
+ "schemaVersion": 1,
+ "assembly": "GRCh38",
+ "builtAt": "2026-12-27T03:34:08.245Z",
+ "genes": {
+  "BRAF": {
+   "file": "BRAF.json",
+   "transcript": "ENST00000646891",
+   "chrom": "7",
+   "strand": -1,
+   "proteinLength": 766,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T03:35:07.698Z",
+   "sizeKb": 201
+  },
+  "PTEN": {
+   "file": "PTEN.json",
+   "transcript": "ENST00000371953",
+   "chrom": "10",
+   "strand": 1,
+   "proteinLength": 403,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T03:35:40.421Z",
+   "sizeKb": 113
+  },
+  "TP53": {
+   "file": "TP53.json",
+   "transcript": "ENST00000269305",
+   "chrom": "17",
+   "strand": -1,
+   "proteinLength": 393,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T03:36:38.188Z",
+   "sizeKb": 30
+  }
+ }
+}
