@@ -76,38 +76,66 @@ jobs:
       # Fold a sequence whose structure is not in dispute, and print the
       # result so a human can compare it against a reference RNAfold run
       # before any of this reaches the application.
+      # Fold a sequence whose structure is not in dispute, and print the
+      # result so a human can compare it against a reference RNAfold run
+      # before any of this reaches the application.
       - name: Fold a known sequence under node
         run: |
-          cat > /tmp/check.mjs <<'JS'
-          import init from './public/wasm/vienna.mjs';
-          const M = await init();
-          const fold = (seq) => {
+          set -o pipefail
+          # The script lives in the workspace, not /tmp: run #6 put it in
+          # /tmp and its relative import resolved to /tmp/public/wasm.
+          cat > check.mjs <<'JS'
+          import { pathToFileURL } from 'node:url';
+          import { resolve } from 'node:path';
+          const mod = await import(pathToFileURL(resolve('public/wasm/vienna.mjs')).href);
+          const M = await mod.default();
+
+          const call = (seq, fn) => {
             const n = seq.length;
             const sp = M._malloc(n + 1), st = M._malloc(n + 1);
             M.stringToUTF8(seq, sp, n + 1);
-            const mfe = M.ccall('vi_fold', 'number', ['number','number'], [sp, st]);
+            const e = M.ccall(fn, 'number', ['number', 'number'], [sp, st]);
             const s = M.UTF8ToString(st);
             M._free(sp); M._free(st);
-            return { structure: s, mfe };
+            return { structure: s, energy: e };
           };
-          console.log('engine:', M.UTF8ToString(M.ccall('vi_params_id','number',[],[])));
+          const fold = (s) => call(s, 'vi_fold');
+
+          console.log('engine :', M.UTF8ToString(M.ccall('vi_params_id', 'number', [], [])));
+          console.log('version:', M.UTF8ToString(M.ccall('vi_version', 'number', [], [])));
+
           // Yeast tRNA-Phe, the canonical RNAfold worked example: expect a cloverleaf.
           const trna = 'GCGGAUUUAGCUCAGUUGGGAGAGCGCCAGACUGAAGAUCUGGAGGUCCUGUGUUCGAUCCACAGAAUUCGCACCA';
-          const r = fold(trna);
-          console.log('tRNA-Phe structure:', r.structure);
-          console.log('tRNA-Phe MFE      :', r.mfe.toFixed(2), 'kcal/mol');
-          // MAPT exon 10 donor region, the hairpin this feature exists for.
+          const t = fold(trna);
+          console.log('');
+          console.log('tRNA-Phe  :', t.structure);
+          console.log('tRNA MFE  :', t.energy.toFixed(2), 'kcal/mol');
+
+          // MAPT exon 10 donor region: the hairpin this feature exists for.
+          // Exon tail GGGAGGCGGCAGT + intron GTGAGTACCTTCACACGTCCCATGCGCCGT,
+          // verified against GRCh38 chr17 before this was written.
           const mapt = 'GGGAGGCGGCAGUGUGAGUACCUUCACACGUCCCAUGCGCCGU';
+          const donorIdx = 12;                 // last exonic base, 0-based
+          const sub = (i, b) => mapt.slice(0, i) + b + mapt.slice(i + 1);
           const wt = fold(mapt);
-          const mut = fold(mapt.slice(0,29) + 'U' + mapt.slice(30));   // +16C>U
-          console.log('MAPT wt :', wt.structure, wt.mfe.toFixed(2));
-          console.log('MAPT +16:', mut.structure, mut.mfe.toFixed(2));
-          console.log('ddG     :', (mut.mfe - wt.mfe).toFixed(2), 'kcal/mol (alt minus ref)');
+          console.log('');
+          console.log('MAPT wt   :', wt.structure, wt.energy.toFixed(2));
+          for (const [label, off, base] of [['+14C>U', 14, 'U'], ['+16C>U', 16, 'U'], ['+19C>G', 19, 'G']]) {
+            const i = donorIdx + off;
+            if (mapt[i] !== 'C') { console.log(`${label}: expected C at index ${i}, found ${mapt[i]} -- check the offset`); continue; }
+            const m = fold(sub(i, base));
+            console.log(`MAPT ${label}:`, m.structure, m.energy.toFixed(2),
+                        ' ddG', (m.energy - wt.energy).toFixed(2));
+          }
+          console.log('');
+          console.log('ddG is alternate minus reference, kcal/mol.');
+          console.log('These are folding energies only. They say nothing by');
+          console.log('themselves about whether splicing changes.');
           JS
-          set -o pipefail
-          node /tmp/check.mjs 2>&1 | tee -a /tmp/build.log
+          node check.mjs 2>&1 | tee -a /tmp/build.log
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: vienna-wasm
           path: public/wasm/
