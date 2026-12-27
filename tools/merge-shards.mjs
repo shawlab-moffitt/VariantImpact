@@ -17,6 +17,13 @@ import { existsSync } from 'node:fs';
 import { join, basename } from 'node:path';
 
 const SCHEMA_VERSION = 2;
+/**
+ * Schemas the runtime loader will accept. A record in an older but readable
+ * shape is still a usable gene, so it is indexed and flagged rather than
+ * dropped: dropping it would make a gene that works disappear from the site,
+ * and failing the merge over it would discard every shard that succeeded.
+ */
+const READABLE_SCHEMAS = [1, 2];
 const ASSEMBLY = 'GRCh38';
 
 /** Index entry for one record; the shape the runtime loader expects. */
@@ -27,6 +34,7 @@ export function entryFor(rec) {
     chrom: rec.gene.chrom,
     primary: rec.primary,
     retrievedAt: rec.provenance.retrievedAt,
+    schemaVersion: rec.schemaVersion,
     hasSequence: !!(rec.model.sequence?.segments?.length || rec.model.locus),
     storedNt: rec.model.sequence?.storedNt ?? rec.model.locus?.seq?.length ?? 0,
     proteinLength: rec.model.proteinLength ?? null,
@@ -53,15 +61,17 @@ export async function merge(shardDir, outDir) {
   const files = (await readdir(outDir)).filter((f) => f.endsWith('.json') && f !== 'index.json');
   const genes = {};
   const problems = [];
+  const legacy = [];
   for (const f of files.sort()) {
     let rec;
     try { rec = JSON.parse(await readFile(join(outDir, f), 'utf8')); }
     catch (e) { problems.push(`${f}: unreadable (${e.message})`); continue; }
-    if (rec.schemaVersion !== SCHEMA_VERSION) {
-      problems.push(`${f}: schema ${rec.schemaVersion}, expected ${SCHEMA_VERSION}`);
+    if (!READABLE_SCHEMAS.includes(rec.schemaVersion)) {
+      problems.push(`${f}: schema ${rec.schemaVersion} is not readable by the loader`);
       continue;
     }
     if (!rec.symbol || !rec.gene?.id || !rec.model) { problems.push(`${f}: incomplete record`); continue; }
+    if (rec.schemaVersion !== SCHEMA_VERSION) legacy.push(rec.symbol.toUpperCase());
     genes[rec.symbol.toUpperCase()] = entryFor(rec);
   }
 
@@ -71,21 +81,35 @@ export async function merge(shardDir, outDir) {
     builtAt: new Date().toISOString(),
     note: 'Derived from the record files present in this directory, not accumulated across runs.',
     geneCount: Object.keys(genes).length,
+    ...(legacy.length ? {
+      pendingRefetch: legacy.sort(),
+      pendingRefetchNote:
+        `${legacy.length} record(s) are in an older but readable schema. They work, ` +
+        `and they are stored less efficiently than the current one; a later refresh ` +
+        `will replace them.`,
+    } : {}),
     genes,
   };
   await writeFile(join(outDir, 'index.json'), JSON.stringify(index, null, 1));
-  return { index, problems, recordCount: files.length };
+  return { index, problems, legacy, recordCount: files.length };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [shardDir = '/tmp/shards', outDir = 'data/genes'] = process.argv.slice(2);
-  const { index, problems, recordCount } = await merge(shardDir, outDir);
+  const { index, problems, legacy, recordCount } = await merge(shardDir, outDir);
   console.log(`${index.geneCount} gene(s) indexed from ${recordCount} record file(s)`);
-  for (const p of problems) console.warn(`  skipped ${p}`);
-  // A record that exists but is not indexed is invisible at runtime, so the
-  // build should fail loudly rather than publish a cache missing genes.
+  if (legacy.length) {
+    console.log(`  ${legacy.length} in an older readable schema, pending refetch: ` +
+      `${legacy.slice(0, 8).join(', ')}${legacy.length > 8 ? ', ...' : ''}`);
+  }
+  for (const p of problems) console.warn(`  SKIPPED ${p}`);
+  // A record that is present but unindexed is invisible at runtime, so the
+  // merge reports it loudly. It does NOT fail the run: a partial refresh is
+  // the normal outcome with an unreliable upstream, and failing here would
+  // discard every shard that did succeed.
   if (problems.length) {
-    console.error(`\n${problems.length} record(s) were not indexed.`);
-    process.exit(1);
+    console.error(`\n${problems.length} record(s) could not be indexed and are ` +
+      `invisible to the application. They are listed above; the genes that ` +
+      `did index are still committed.`);
   }
 }

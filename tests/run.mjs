@@ -15,6 +15,7 @@ const suites = [
   './http.test.mjs',
   './genecache.test.mjs',
   './buildcache.test.mjs',
+  './mergeshards.test.mjs',
   './evidence2.test.mjs',
   './recurrence.test.mjs',
   './structure.test.mjs',
