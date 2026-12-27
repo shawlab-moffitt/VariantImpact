@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=variantimpact-spliceai
-#SBATCH --array=1-25
+#SBATCH --array=1-25        # must match the gene count; see check-genes below
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
 #SBATCH --gres=gpu:1
@@ -37,9 +37,22 @@ cd "$REPO"
 mapfile -t GENES < <(python3 -c "
 import json;print('\n'.join(sorted(json.load(open('data/genes/index.json'))['genes'])))
 ")
-SYM="${GENES[$((SLURM_ARRAY_TASK_ID-1))]}"
-[ -n "$SYM" ] || { echo "no gene for task $SLURM_ARRAY_TASK_ID"; exit 0; }
-echo "=== $SYM (task $SLURM_ARRAY_TASK_ID) ==="
+if [ "${1:-}" = "check-genes" ]; then
+  echo "${#GENES[@]} gene(s) cached; set --array=1-${#GENES[@]}"
+  printf '%s\n' "${GENES[@]}"
+  exit 0
+fi
+
+SYM="${GENES[$((SLURM_ARRAY_TASK_ID-1))]:-}"
+if [ -z "$SYM" ]; then
+  echo "no gene for task $SLURM_ARRAY_TASK_ID (array larger than the ${#GENES[@]} cached genes)"
+  exit 0
+fi
+if [ ! -f "data/genes/$SYM.json" ]; then
+  echo "FATAL: data/genes/$SYM.json is missing; refresh the reference cache first" >&2
+  exit 1
+fi
+echo "=== $SYM (task $SLURM_ARRAY_TASK_ID of ${#GENES[@]}) ==="
 
 python3 tools/cluster/make-splice-vcf.py "$SYM" --scope "$SCOPE" --out "$WORK/$SYM.vcf"
 
