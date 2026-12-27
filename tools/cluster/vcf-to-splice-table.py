@@ -23,8 +23,10 @@ position outside them means "not assessed".
 """
 import argparse, json, pathlib, re, sys, datetime
 
-# SpliceAI INFO field: ALLELE|SYMBOL|DS_AG|DS_AL|DS_DG|DS_DL|DP_AG|DP_AL|DP_DG|DP_DL
-FIELD = re.compile(r"(?:SpliceAI|OpenSpliceAI)=([^;\t]+)")
+# INFO field, read off openspliceai/variant/variant.py rather than assumed:
+#   OpenSpliceAI=ALLELE|SYMBOL|DS_AG|DS_AL|DS_DG|DS_DL|DP_AG|DP_AL|DP_DG|DP_DL
+# The original SpliceAI key is accepted too, so scores from either tool load.
+FIELD = re.compile(r"(?:OpenSpliceAI|SpliceAI)=([^;\t]+)")
 COLUMNS = ["pos", "alt", "DS_AG", "DS_AL", "DS_DG", "DS_DL", "DP_AG", "DP_AL", "DP_DG", "DP_DL"]
 
 

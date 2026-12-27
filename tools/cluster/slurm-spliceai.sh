@@ -43,12 +43,17 @@ echo "=== $SYM (task $SLURM_ARRAY_TASK_ID) ==="
 
 python3 tools/cluster/make-splice-vcf.py "$SYM" --scope "$SCOPE" --out "$WORK/$SYM.vcf"
 
-# OpenSpliceAI mirrors SpliceAI's CLI. -f 10000 selects the full-context model,
-# which is the one comparable to published SpliceAI scores.
+# Flags verified against openspliceai/openspliceai.py (variant subparser).
+#   -f 10000      full-context model, the one comparable to published SpliceAI
+#   -t pytorch    OpenSpliceAI's own weights; keras is for the original models
+#   -b            batched inference. >1 is pytorch-only and is most of the
+#                 reason a GPU helps here, since each task feeds it hundreds
+#                 of thousands of windows
+#   -M 0          keep all four raw scores instead of masking annotated gains
 openspliceai variant \
   -R "$REF" -A "$ANNO" \
   -I "$WORK/$SYM.vcf" -O "$WORK/$SYM.scored.vcf" \
-  -m "$MODELS" -f 10000 -D 50
+  -m "$MODELS" -f 10000 -t pytorch -D 50 -M 0 -p 2 -b "${BATCH:-32}"
 
 python3 tools/cluster/vcf-to-splice-table.py \
   --vcf "$WORK/$SYM.scored.vcf" --meta "$WORK/$SYM.vcf.meta.json" \
