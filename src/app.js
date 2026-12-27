@@ -12,7 +12,10 @@ import * as ensembl from './data/ensembl.js';
 import * as uniprot from './data/uniprot.js';
 import * as structureData from './data/structure.js';
 import { analyseConsequence, resolveProteinInput } from './modules/consequence.js';
-import { buildSpliceModels, compareAuthenticSites, scanCrypticSites, scoreWithOnnxModel } from './modules/splice.js';
+import {
+  buildSpliceModels, compareAuthenticSites, scanCrypticSites, scoreWithOnnxModel,
+  extractSpliceSites, MIN_TRAINING_SITES,
+} from './modules/splice.js';
 import { loadMotifRules, analysePTM } from './modules/ptm.js';
 import { analyseStructure } from './modules/structure.js';
 import { scoreSubstitution } from './modules/esm.js';
@@ -176,10 +179,19 @@ export class Pipeline {
     this.step('phase 4: splicing', 'running');
     try {
       const trainers = [tx];
-      // Other isoforms of the same gene contribute additional unique sites.
-      if (gene) {
+      // Most multi-exon genes supply enough sites from the primary transcript
+      // alone. Each extra isoform costs a cold Ensembl lookup of 10-20 s, so
+      // fetch them only when the primary transcript is genuinely short.
+      const own = extractSpliceSites(tx);
+      const needMore =
+        own.donors.length < MIN_TRAINING_SITES || own.acceptors.length < MIN_TRAINING_SITES;
+      if (needMore && gene) {
         const extra = gene.transcripts
           .filter((t) => t.id !== tx.id && t.hasTranslation).slice(0, 4);
+        this.step('phase 4: splicing', 'running',
+          `primary transcript yields ${own.donors.length} donor / ` +
+          `${own.acceptors.length} acceptor sites; loading up to ` +
+          `${extra.length} further isoform(s)`);
         for (const t of extra) {
           try { trainers.push((await ensembl.buildTranscript(t.id, { flank: 50 })).tx); }
           catch { /* a missing isoform must not break the phase */ }

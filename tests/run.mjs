@@ -8,6 +8,7 @@ const suites = [
   './ptm.test.mjs',
   './evidence.test.mjs',
   './apishape.test.mjs',
+  './http.test.mjs',
   './structure.test.mjs',
   './esm.test.mjs',
 ];
@@ -19,4 +20,4 @@ for (const s of suites) {
     } else { throw e; }
   }
 }
-report();
+await report();

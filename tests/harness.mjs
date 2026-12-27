@@ -13,6 +13,17 @@ export function it(name, fn) {
   }
 }
 
+/**
+ * Async test. Queued rather than run inline: running them as they are
+ * declared would let several interleave, and tests that stub a global
+ * (fetch, for instance) would then clobber each other. report() drains the
+ * queue one at a time.
+ */
+const asyncQueue = [];
+export function itAsync(name, fn) {
+  asyncQueue.push({ suite, name, fn });
+}
+
 export function eq(actual, expected, msg = '') {
   const a = JSON.stringify(actual), b = JSON.stringify(expected);
   if (a !== b) throw new Error(`${msg}\n    expected: ${b}\n    actual:   ${a}`);
@@ -38,7 +49,14 @@ export function throws(fn, match, msg = 'expected a throw') {
   throw new Error(msg);
 }
 
-export function report() {
+export async function report() {
+  for (const t of asyncQueue) {
+    try { await t.fn(); passed++; process.stdout.write('.'); }
+    catch (e) {
+      failed++; process.stdout.write('F');
+      failures.push({ suite: t.suite, name: t.name, error: e });
+    }
+  }
   console.log(`\n\n${passed} passed, ${failed} failed`);
   for (const f of failures) {
     console.log(`\n✗ ${f.suite} > ${f.name}\n  ${f.error.message}`);
