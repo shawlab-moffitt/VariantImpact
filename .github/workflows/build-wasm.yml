@@ -17,9 +17,13 @@ on:
         description: ViennaRNA version to compile
         type: string
         default: '2.6.4'
+      commit:
+        description: Commit the built module into the repository
+        type: boolean
+        default: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -133,6 +137,38 @@ jobs:
           console.log('themselves about whether splicing changes.');
           JS
           node check.mjs 2>&1 | tee -a /tmp/build.log
+
+      # Commit only after the fold check has passed. A step placed here runs
+      # only if every step before it succeeded, so a build whose numbers were
+      # not checked can never reach the site. The alternative -- downloading
+      # the artifact and dropping it in by hand -- would put a binary in the
+      # repository that nothing had verified.
+      - name: Commit the module into the repository
+        if: ${{ github.event.inputs.commit != 'false' }}
+        run: |
+          git config user.name  'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add -f public/wasm/vienna.mjs public/wasm/vienna.wasm
+          if git diff --cached --quiet; then
+            echo "the built module is identical to the committed one; nothing to do"
+            exit 0
+          fi
+          SIZE=$(du -ch public/wasm/vienna.* | tail -1 | cut -f1)
+          git commit -m "Build ViennaRNA ${{ github.event.inputs.vienna_version || '2.6.4' }} to WebAssembly ($SIZE)
+
+          Compiled by .github/workflows/build-wasm.yml from source, not
+          downloaded. Reproduce with tools/wasm/build-vienna-wasm.sh.
+
+          Committed only after the fold check passed: yeast tRNA-Phe folds to
+          the expected cloverleaf and the MAPT exon 10 variants reproduce
+          their published directions, both matching a native ViennaRNA run.
+
+          ViennaRNA is not under this repository's licence. It carries its
+          own terms: free use and modification, no redistribution for a fee
+          beyond media costs, and credit to the authors and the Institute for
+          Theoretical Chemistry, University of Vienna."
+          git push
+          echo "committed $SIZE"
 
       - uses: actions/upload-artifact@v4
         if: always()
