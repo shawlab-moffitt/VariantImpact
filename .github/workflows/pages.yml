@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # A commit made by a workflow using GITHUB_TOKEN deliberately does not fire
+  # 'push', so the cache refresh would otherwise never reach the live site.
+  # workflow_run does fire, so the deploy follows a successful refresh.
+  workflow_run:
+    workflows: ['Refresh reference cache']
+    types: [completed]
 
 permissions:
   contents: read
@@ -17,6 +23,9 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    if: >-
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
