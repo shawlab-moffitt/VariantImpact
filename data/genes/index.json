@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "assembly": "GRCh38",
- "builtAt": "2026-12-27T03:34:08.245Z",
+ "builtAt": "2026-12-27T03:49:10.281Z",
  "genes": {
   "BRAF": {
    "file": "BRAF.json",
@@ -10,7 +10,7 @@
    "strand": -1,
    "proteinLength": 766,
    "hasLocus": true,
-   "retrievedAt": "2026-12-27T03:35:07.698Z",
+   "retrievedAt": "2026-12-27T03:50:13.059Z",
    "sizeKb": 201
   },
   "PTEN": {
@@ -20,7 +20,7 @@
    "strand": 1,
    "proteinLength": 403,
    "hasLocus": true,
-   "retrievedAt": "2026-12-27T03:35:40.421Z",
+   "retrievedAt": "2026-12-27T03:51:15.215Z",
    "sizeKb": 113
   },
   "TP53": {
@@ -30,8 +30,228 @@
    "strand": -1,
    "proteinLength": 393,
    "hasLocus": true,
-   "retrievedAt": "2026-12-27T03:36:38.188Z",
+   "retrievedAt": "2026-12-27T03:51:53.401Z",
    "sizeKb": 30
+  },
+  "LDLR": {
+   "file": "LDLR.json",
+   "transcript": "ENST00000558518",
+   "chrom": "19",
+   "strand": 1,
+   "proteinLength": 860,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T03:52:15.905Z",
+   "sizeKb": 56
+  },
+  "FGD1": {
+   "file": "FGD1.json",
+   "transcript": "ENST00000375135",
+   "chrom": "X",
+   "strand": -1,
+   "proteinLength": 961,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T03:52:23.825Z",
+   "sizeKb": 55
+  },
+  "EGFR": {
+   "file": "EGFR.json",
+   "transcript": "ENST00000275493",
+   "chrom": "7",
+   "strand": 1,
+   "proteinLength": 1210,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T03:53:06.050Z",
+   "sizeKb": 197
+  },
+  "KRAS": {
+   "file": "KRAS.json",
+   "transcript": "ENST00000311936",
+   "chrom": "12",
+   "strand": -1,
+   "proteinLength": 188,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T03:53:55.289Z",
+   "sizeKb": 54
+  },
+  "NRAS": {
+   "file": "NRAS.json",
+   "transcript": "ENST00000369535",
+   "chrom": "1",
+   "strand": -1,
+   "proteinLength": 189,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T03:54:43.188Z",
+   "sizeKb": 16
+  },
+  "PIK3CA": {
+   "file": "PIK3CA.json",
+   "transcript": "ENST00000263967",
+   "chrom": "3",
+   "strand": 1,
+   "proteinLength": 1068,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T03:55:10.623Z",
+   "sizeKb": 97
+  },
+  "AKT1": {
+   "file": "AKT1.json",
+   "transcript": "ENST00000649815",
+   "chrom": "14",
+   "strand": -1,
+   "proteinLength": 480,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T03:56:17.374Z",
+   "sizeKb": 58
+  },
+  "MYC": {
+   "file": "MYC.json",
+   "transcript": "ENST00000621592",
+   "chrom": "8",
+   "strand": 1,
+   "proteinLength": 454,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T03:57:09.598Z",
+   "sizeKb": 12
+  },
+  "RB1": {
+   "file": "RB1.json",
+   "transcript": "ENST00000267163",
+   "chrom": "13",
+   "strand": 1,
+   "proteinLength": 928,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T03:58:08.264Z",
+   "sizeKb": 182
+  },
+  "CDKN2A": {
+   "file": "CDKN2A.json",
+   "transcript": "ENST00000304494",
+   "chrom": "9",
+   "strand": -1,
+   "proteinLength": 156,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T03:59:05.363Z",
+   "sizeKb": 13
+  },
+  "APC": {
+   "file": "APC.json",
+   "transcript": "ENST00000257430",
+   "chrom": "5",
+   "strand": 1,
+   "proteinLength": 2843,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T04:00:16.624Z",
+   "sizeKb": 119
+  },
+  "SMAD4": {
+   "file": "SMAD4.json",
+   "transcript": "ENST00000342988",
+   "chrom": "18",
+   "strand": 1,
+   "proteinLength": 552,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T04:00:47.213Z",
+   "sizeKb": 68
+  },
+  "VHL": {
+   "file": "VHL.json",
+   "transcript": "ENST00000256474",
+   "chrom": "3",
+   "strand": 1,
+   "proteinLength": 213,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T04:02:00.277Z",
+   "sizeKb": 17
+  },
+  "MET": {
+   "file": "MET.json",
+   "transcript": "ENST00000397752",
+   "chrom": "7",
+   "strand": 1,
+   "proteinLength": 1390,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T04:02:09.910Z",
+   "sizeKb": 130
+  },
+  "ALK": {
+   "file": "ALK.json",
+   "transcript": "ENST00000389048",
+   "chrom": "2",
+   "strand": -1,
+   "proteinLength": 1620,
+   "hasLocus": false,
+   "retrievedAt": "2026-12-27T04:02:31.876Z",
+   "sizeKb": 5
+  },
+  "ERBB2": {
+   "file": "ERBB2.json",
+   "transcript": "ENST00000269571",
+   "chrom": "17",
+   "strand": 1,
+   "proteinLength": 1255,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T04:03:28.119Z",
+   "sizeKb": 43
+  },
+  "BRCA1": {
+   "file": "BRCA1.json",
+   "transcript": "ENST00000357654",
+   "chrom": "17",
+   "strand": -1,
+   "proteinLength": 1863,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T04:04:11.849Z",
+   "sizeKb": 97
+  },
+  "BRCA2": {
+   "file": "BRCA2.json",
+   "transcript": "ENST00000380152",
+   "chrom": "13",
+   "strand": 1,
+   "proteinLength": 3418,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T04:05:20.761Z",
+   "sizeKb": 93
+  },
+  "ATM": {
+   "file": "ATM.json",
+   "transcript": "ENST00000675843",
+   "chrom": "11",
+   "strand": 1,
+   "proteinLength": 3056,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T04:06:50.306Z",
+   "sizeKb": 167
+  },
+  "NF1": {
+   "file": "NF1.json",
+   "transcript": "ENST00000358273",
+   "chrom": "17",
+   "strand": 1,
+   "proteinLength": 2839,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T04:07:18.480Z",
+   "sizeKb": 293
+  },
+  "IDH1": {
+   "file": "IDH1.json",
+   "transcript": "ENST00000345146",
+   "chrom": "2",
+   "strand": -1,
+   "proteinLength": 414,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T04:08:10.784Z",
+   "sizeKb": 32
+  },
+  "IDH2": {
+   "file": "IDH2.json",
+   "transcript": "ENST00000330062",
+   "chrom": "15",
+   "strand": -1,
+   "proteinLength": 452,
+   "hasLocus": true,
+   "retrievedAt": "2026-12-27T04:09:15.425Z",
+   "sizeKb": 29
   }
  }
 }
