@@ -7,7 +7,7 @@
     "test": "node tests/run.mjs",
     "serve": "node tools/serve.mjs"
   },
-  "license": "MIT",
+  "license": "BSD-3-Clause",
   "private": false,
   "dependencies": {},
   "devDependencies": {}

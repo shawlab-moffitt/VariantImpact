@@ -350,6 +350,18 @@ and is reported separately so it is not misread.
 
 ## Licence
 
-MIT. Note that this covers the code only; the data sources and models carry
-their own terms — ESM-2 is MIT (Meta AI), while Illumina's SpliceAI2 terms
-restrict use in public prediction tools.
+BSD 3-Clause, Copyright 2026 Moffitt Cancer Center. See `LICENSE`.
+
+This covers **this repository's own code only**. Everything else keeps the
+terms it came with, and those terms are not all alike:
+
+| Component | Terms |
+|---|---|
+| ESM-2 weights | MIT (Meta AI) — usable here |
+| AlphaMissense table | CC BY-NC-SA 4.0 — **non-commercial only** |
+| Illumina SpliceAI2 | restricts use in public prediction tools — which is why `scoreWithOnnxModel()` refuses rather than falling back |
+| Ensembl, UniProt, AlphaFold DB, gnomAD, cBioPortal | each source's own terms; records are cached verbatim, not modified |
+
+A permissive licence on this repository cannot relicense any of those, and
+the third BSD clause cuts the other way too: nothing here grants the right
+to use the Moffitt Cancer Center name to endorse a derived product.
