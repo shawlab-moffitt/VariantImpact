@@ -9,6 +9,20 @@ Its organising principle is that **every value states where it came from**, and
 a quantity with no trustworthy source is reported as *Unavailable* with a
 reason rather than filled in with a plausible number.
 
+**Live: <https://shawlab-moffitt.github.io/VariantImpact/>**
+
+Worked examples on the site, each chosen because it shows something the tool
+would otherwise get wrong:
+
+| Example | What it demonstrates |
+|---|---|
+| BRAF V600E | the ordinary path: missense, domains, structure, recurrence |
+| CD33 rs12459419 | a published splicing variant 3 nt inside an exon, reported as **not assessed** rather than benign |
+| MAPT +16C>T | pre-mRNA folding, destabilising the exon 10 hairpin |
+| MAPT +19C>G | the same hairpin rearranged, and a folding value whose size depends on the window |
+
+Research use only; not for clinical interpretation.
+
 ---
 
 ## Why the provenance machinery exists
