@@ -27,7 +27,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT="${OUT_DIR:-$(pwd)/public/wasm}"
 WORK="${WORK_DIR:-$(pwd)/.wasm-build}"
 
-step() { printf '\n=== %s ===\n' "$*"; }
+step() { CURRENT_STEP="$*"; printf '\n=== %s ===\n' "$*"; }
+CURRENT_STEP="start"
+trap 'rc=$?; [ $rc -eq 0 ] || printf "\n*** FAILED during: %s (exit %d) ***\n" "$CURRENT_STEP" "$rc"' EXIT
 
 step "toolchain"
 if ! command -v emcc >/dev/null; then
@@ -140,7 +142,10 @@ ls -l install-wasm/lib/libRNA.a
 
 step "check the glue against the installed headers"
 echo "installed ViennaRNA headers (top level):"
-ls "ViennaRNA-$VERSION/install-wasm/include/ViennaRNA/" 2>/dev/null | head -30
+# `|| true` on every diagnostic: the script runs under `set -euo pipefail`,
+# where `ls missing | head` fails through the pipe and takes the build with
+# it. A line that exists to explain a failure must not be able to cause one.
+{ ls "ViennaRNA-$VERSION/install-wasm/include/ViennaRNA/" 2>/dev/null || true; } | head -30 || true
 echo "layout header:"
 ls "ViennaRNA-$VERSION/install-wasm/include/ViennaRNA/plotting/layouts.h" \
    "ViennaRNA-$VERSION/install-wasm/include/ViennaRNA/plot_layouts.h" 2>/dev/null \
@@ -152,9 +157,9 @@ ls "ViennaRNA-$VERSION/install-wasm/include/ViennaRNA/plotting/layouts.h" \
 echo "layout symbol in libRNA.a:"
 if command -v emnm >/dev/null; then NM=emnm; elif command -v llvm-nm >/dev/null; then NM=llvm-nm; else NM=""; fi
 if [ -n "$NM" ]; then
-  "$NM" "ViennaRNA-$VERSION/install-wasm/lib/libRNA.a" 2>/dev/null \
-    | grep -c "naview_xy_coordinates" \
-    | xargs -I{} echo "  naview_xy_coordinates occurrences: {}"
+  COUNT=$({ "$NM" "ViennaRNA-$VERSION/install-wasm/lib/libRNA.a" 2>/dev/null || true; } \
+            | grep -c "naview_xy_coordinates" || true)
+  echo "  naview_xy_coordinates occurrences: ${COUNT:-0}"
 else
   echo "  (no nm available; the link will decide)"
 fi
