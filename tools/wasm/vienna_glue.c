@@ -121,7 +121,10 @@ int vi_layout_coords(const char *structure, float *x, float *y) {
   short *pt = vrna_ptable(structure);
   if (!pt) return 0;
   int n = (int) strlen(structure);
-  int ret = simple_xy_coordinates(pt, x, y);
+  /* simple_xy_coordinates fills the arrays and returns 0 even on success;
+     its return value is not a count. Reporting it as one made the caller
+     discard a correct layout. */
+  (void) simple_xy_coordinates(pt, x, y);
   free(pt);
-  return ret > 0 ? n : 0;
+  return n;
 }

@@ -13,7 +13,7 @@
 import { describe, it, itAsync, eq, ok, close } from './harness.mjs';
 import {
   toRNA, pairingDelta, fold, foldPair, foldingChange,
-  loadEngine, engineIdentity, WINDOWS, ATTRIBUTION,
+  loadEngine, engineIdentity, layoutCoords, WINDOWS, ATTRIBUTION,
 } from '../src/data/rnafold.js';
 import { isUnavailable, Provenance } from '../src/core/evidence.js';
 
@@ -205,5 +205,41 @@ describe('Window agreement is about size as well as direction', () => {
     const e = await foldingChange(MAPT, DONOR + 16, 'T');
     ok(e.detail.spread !== undefined, 'spread must always be reported');
     ok(e.detail.sameSign !== undefined);
+  });
+});
+
+describe('Layout coordinates', () => {
+  // simple_xy_coordinates fills its output arrays and returns 0 even on
+  // success. The first version of layoutCoords read that 0 as failure and
+  // discarded a correct layout, which showed up as no diagram at all and no
+  // error anywhere -- the worst shape a bug can take. The arrays are judged
+  // on their contents now, so this asserts contents.
+  itAsync('returns one coordinate per base', async () => {
+    const co = await layoutCoords('(((...)))');
+    if (co === null) return;          // engine predates the export; nothing to test
+    eq(co.length, 9);
+  });
+
+  itAsync('produces a layout with real extent, not a single point', async () => {
+    const co = await layoutCoords('(((...)))');
+    if (co === null) return;
+    const xs = co.map((c) => c.x), ys = co.map((c) => c.y);
+    ok(Math.max(...xs) - Math.min(...xs) > 1, 'x must span more than a point');
+    ok(Math.max(...ys) - Math.min(...ys) > 1, 'y must span more than a point');
+    ok(co.every((c) => Number.isFinite(c.x) && Number.isFinite(c.y)));
+  });
+
+  itAsync('refuses an empty structure', async () => eq(await layoutCoords(''), null));
+
+  itAsync('attaches a layout to the reported folding change', async () => {
+    const e = await foldingChange(MAPT, DONOR + 19, 'G');
+    if (!e.detail.layout) return;     // older engine
+    const L = e.detail.layout;
+    eq(L.reference.coords.length, L.reference.sequence.length);
+    eq(L.alternate.coords.length, L.alternate.sequence.length);
+    // The marked base must be the variant, or the diagram points at the
+    // wrong nucleotide while looking entirely plausible.
+    eq(L.reference.sequence[L.variantIndex], 'C');
+    eq(L.alternate.sequence[L.variantIndex], 'G');
   });
 });

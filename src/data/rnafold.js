@@ -124,9 +124,12 @@ export async function layoutCoords(structure) {
   const yp = M._malloc(4 * (n + 2));
   try {
     M.stringToUTF8(structure, sp, n + 1);
-    const got = M.ccall('vi_layout_coords', 'number',
-                        ['number', 'number', 'number'], [sp, xp, yp]);
-    if (!got) return null;
+    // The return value is NOT a count. simple_xy_coordinates fills the
+    // arrays and returns 0 even on success, which the first version of this
+    // treated as failure and threw a perfectly good layout away. So the
+    // arrays are judged on their contents instead.
+    M.ccall('vi_layout_coords', 'number',
+            ['number', 'number', 'number'], [sp, xp, yp]);
     const out = [];
     for (let i = 0; i < n; i++) {
       out.push({
@@ -134,7 +137,12 @@ export async function layoutCoords(structure) {
         y: M.HEAPF32[(yp >> 2) + i],
       });
     }
-    return out.every((c) => Number.isFinite(c.x) && Number.isFinite(c.y)) ? out : null;
+    if (!out.every((c) => Number.isFinite(c.x) && Number.isFinite(c.y))) return null;
+    // Untouched memory reads as zeros, which are finite and would draw every
+    // base on one point. A real layout has extent.
+    const spread = Math.max(...out.map((c) => c.x)) - Math.min(...out.map((c) => c.x))
+                 + Math.max(...out.map((c) => c.y)) - Math.min(...out.map((c) => c.y));
+    return spread > 1e-6 ? out : null;
   } catch {
     return null;
   } finally {
