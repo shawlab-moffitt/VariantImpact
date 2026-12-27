@@ -412,7 +412,29 @@ export async function main() {
     catch (e) { console.error(e.message); process.exit(2); }
     console.log(`(--shard=${shardSpec}: ${symbols.length} of ${before} genes in this shard)`);
   }
-  console.log(`Building cache for ${symbols.length} gene(s) from ${ENSEMBL}\n`);
+  console.log(`Building cache for ${symbols.length} gene(s) from ${ENSEMBL}`);
+
+  // Pre-flight the budget. A gene needs three requests (lookup, sequence,
+  // protein); cold lookups were measured at 10-21 s and roughly half return
+  // 5xx, which works out near 100 s per gene once retries and backoff are
+  // counted. If the total budget cannot cover the list, the run does not
+  // fail -- it quietly stops partway through on BudgetExceeded and leaves
+  // the rest unfetched, which looks like success. Saying so up front is the
+  // difference between a short run and a silently incomplete cache.
+  const EXPECTED_S_PER_GENE = 100;
+  const needS = symbols.length * EXPECTED_S_PER_GENE;
+  const haveS = retryPolicy.totalBudgetMs / 1000;
+  const allowanceS = symbols.length ? haveS / symbols.length : Infinity;
+  console.log(`Budget ${Math.round(haveS / 60)} min for ${symbols.length} gene(s) ` +
+    `= ${Math.round(allowanceS)} s each (expect ~${EXPECTED_S_PER_GENE} s)`);
+  if (needS > haveS && !onlyMissing) {
+    console.warn(
+      `\n  WARNING: this list is unlikely to finish inside the budget.\n` +
+      `  Expected ~${Math.round(needS / 60)} min, budget is ${Math.round(haveS / 60)} min.\n` +
+      `  The run will stop on BudgetExceeded with genes still unfetched.\n` +
+      `  Use more shards (--shard=I/N with a larger N) or --only-missing.\n`);
+  }
+  console.log();
 
   const indexPath = join(OUT_DIR, 'index.json');
   let previous = { genes: {} };

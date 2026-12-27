@@ -3,7 +3,12 @@ name: Refresh reference cache
 # 634 genes cannot be fetched in one job. Cold Ensembl lookups were measured
 # at 10-21 s with roughly half returning 5xx, which is about eight hours
 # serially. Each shard takes a stride of the gene list, so no shard inherits
-# all the large genes, and a shard that fails costs 1/16 of the run.
+# all the large genes, and a shard that fails costs one shard of the run.
+#
+# 32 shards, not 16: at 634 genes a 16-way split is 40 genes per shard, which
+# needs about 65 minutes against a 60-minute timeout and a 45-minute internal
+# budget. 32 shards is 20 genes and about 33 minutes, with headroom for a bad
+# night at Ensembl.
 
 on:
   schedule:
@@ -18,7 +23,7 @@ on:
       shards:
         description: Number of parallel shards
         type: string
-        default: '16'
+        default: '32'
 
 permissions:
   contents: write
@@ -31,7 +36,7 @@ jobs:
     steps:
       - id: set
         run: |
-          N='${{ github.event.inputs.shards || 16 }}'
+          N='${{ github.event.inputs.shards || 32 }}'
           echo "matrix=$(seq 1 "$N" | jq -Rsc 'split("\n")[:-1]')" >> "$GITHUB_OUTPUT"
 
   fetch:
@@ -40,7 +45,8 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false            # one bad shard must not cancel the rest
-      max-parallel: 4             # be a polite client of a public service
+      max-parallel: 6             # polite to a public service; measured rate-limit
+                                  # headroom was 54,976 of 55,000 remaining
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
@@ -54,7 +60,7 @@ jobs:
             stale-over-30-days) MODE='--max-age=30' ;;
             *)                  MODE='--only-missing' ;;
           esac
-          N='${{ github.event.inputs.shards || 16 }}'
+          N='${{ github.event.inputs.shards || 32 }}'
           node tools/build-cache.mjs --shard=${{ matrix.shard }}/"$N" $MODE
       - name: Upload shard records
         uses: actions/upload-artifact@v4
