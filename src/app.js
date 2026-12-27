@@ -20,6 +20,8 @@ import {
 import { loadMotifRules, analysePTM } from './modules/ptm.js';
 import { analyseStructure } from './modules/structure.js';
 import { scoreSubstitution } from './modules/esm.js';
+import * as alphamissense from './data/alphamissense.js';
+import { curatedVariants, searchLinks } from './modules/literature.js';
 
 export class Pipeline {
   constructor({ onStep = () => {} } = {}) {
@@ -329,6 +331,38 @@ export class Pipeline {
             : 'no protein-level change to inspect'
         ),
       };
+    }
+
+    // ---- Pathogenicity: AlphaMissense ----
+    if (entry && change && change.from && change.to && change.to !== '*') {
+      try {
+        this.step('AlphaMissense', 'running', entry.accession);
+        const table = await alphamissense.loadTable(entry.accession);
+        report.stages.alphaMissense = alphamissense.lookup(table, change);
+        report.stages.alphaMissenseScan = alphamissense.scanPosition(
+          table, change.position, change.from);
+        const am = report.stages.alphaMissense;
+        this.step('AlphaMissense', am.reason ? 'warning' : 'ok',
+          am.reason || `${am.value.toFixed(4)} (${am.detail.classLabel})`);
+      } catch (e) {
+        report.stages.alphaMissense = unavailable(`AlphaMissense lookup failed: ${e.message}`);
+        this.step('AlphaMissense', 'failed', e.message);
+      }
+    } else {
+      report.stages.alphaMissense = unavailable(
+        'AlphaMissense covers single amino-acid substitutions only');
+    }
+    report.stages.predictedMutantStructure = alphamissense.predictedMutantStructure();
+
+    // ---- Curated variant knowledge and its citations ----
+    if (entry?.raw && change) {
+      report.stages.curatedVariants = curatedVariants(entry.raw, change);
+      report.stages.searchLinks = searchLinks(geneSymbol || tx.gene, change);
+      const cv = report.stages.curatedVariants;
+      this.step('curated variants', cv.reason ? 'warning' : 'ok',
+        cv.reason || `${cv.value.length} record(s), ${cv.detail.totalCitations} citation(s)`);
+    } else {
+      report.stages.curatedVariants = unavailable('no UniProt entry loaded');
     }
 
     // ---------- Optional: protein language model ----------

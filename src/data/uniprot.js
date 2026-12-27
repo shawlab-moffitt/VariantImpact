@@ -99,6 +99,9 @@ export async function fetchEntry(accession) {
     sequence: data.sequence?.value || null,
     length: data.sequence?.length ?? null,
     features, pdb,
+    // Kept so the literature module can resolve evidence PubMed ids against
+    // the entry's own reference list, with no further request.
+    raw: data,
     source: `UniProt ${data.primaryAccession} (${data.entryType || 'UniProtKB'})`,
   };
 }

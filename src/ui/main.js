@@ -8,6 +8,7 @@ import {
   seqCompare, renderStructure,
 } from './render.js';
 import { PROVENANCE_META, Provenance, isUnavailable, round } from '../core/evidence.js';
+import { viewerSelection } from '../modules/structure.js';
 import { WINDOWS } from '../modules/splice.js';
 import { clearCache } from '../data/http.js';
 import { ESM_MODELS } from '../modules/esm.js';
@@ -212,14 +213,27 @@ function renderReport(r) {
   if (st.surfaceExpression) p2.push(evidenceRow('Surface expression', st.surfaceExpression));
   if (r.structureText) {
     p2.push(el('div', { id: 'viewer' }));
+    const sel = viewerSelection(st);
+    const variantRes = sel.find((x) => x.role === 'variant');
     p2.push(el('div', { class: 'examples' },
       el('button', {
         onclick: async (ev) => {
           ev.target.disabled = true; ev.target.textContent = 'loading viewer\u2026';
-          try { await renderStructure($('viewer'), r.structureText, []); ev.target.remove(); }
-          catch (e2) { ev.target.textContent = `viewer failed: ${e2.message}`; }
+          try {
+            const res = await renderStructure($('viewer'), r.structureText, sel,
+              { label: r.structureMeta?.entryId || 'structure' });
+            ev.target.replaceWith(el('div', { class: 'method' },
+              res.variantResidue
+                ? `Marked: residue ${res.variantResidue} (the substituted position, shown ` +
+                  `as spheres and sticks) and its ${res.contactCount} contacting residues. ` +
+                  `The camera is focused on the variant; drag to rotate, scroll to zoom, ` +
+                  `and use the icons at the right to reset the view or take a snapshot.`
+                : 'Structure loaded; no residue could be marked.'));
+          } catch (e2) { ev.target.textContent = `viewer failed: ${e2.message}`; }
         },
-      }, 'Load 3D viewer (Mol*, ~3 MB)')));
+      }, variantRes
+          ? `Load 3D viewer and mark residue ${variantRes.resSeq} (Mol*, ~3 MB)`
+          : 'Load 3D viewer (Mol*, ~3 MB)')));
   }
   out.append(section('Phase 2 — Protein domains and 3D structure',
     'Annotations are copied from UniProt; geometry is measured on the loaded coordinates. Folding stability and surface expression are refused because no benchmarked predictor is bundled.',
@@ -312,6 +326,63 @@ function renderReport(r) {
     'A position weight matrix fitted here from real annotated splice sites, with its training set size and matrix shown. This is a consensus model, not SpliceAI: it reports whether a motif got weaker, never whether an exon is skipped.',
     p4));
 
+  // ---------- pathogenicity and curated knowledge ----------
+  const p5a = [];
+  p5a.push(evidenceRow('AlphaMissense score', r.stages.alphaMissense, (v, e) =>
+    el('div', {},
+      el('span', { class: `val ${v >= 0.564 ? 'neg' : 'pos'}` },
+        `${round(v, 4)} — ${e.detail.classLabel}`),
+      el('div', { class: 'method' }, e.detail.classNote),
+      el('div', { class: 'reason' }, e.detail.caveat),
+      el('div', { class: 'method' }, `Licence: ${e.detail.licence}`))));
+
+  const scan = r.stages.alphaMissenseScan;
+  if (Array.isArray(scan) && scan.length) {
+    p5a.push(el('div', { class: 'row' },
+      el('div', { class: 'row-label' }, 'All substitutions here'),
+      el('div', { class: 'row-value' },
+        el('div', { class: 'method' },
+          'Every substitution AlphaMissense scores at this residue, worst first. ' +
+          'A position where most changes score high is intolerant; one where ' +
+          'only this change does is more specific.'),
+        el('table', { class: 'data' },
+          el('thead', {}, el('tr', {}, ['Substitution', 'Score', 'Class'].map((h) => el('th', {}, h)))),
+          el('tbody', {}, scan.slice(0, 8).map((x) => el('tr', {},
+            el('td', {}, x.to), el('td', {}, round(x.score, 3)), el('td', {}, x.cls))))))));
+  }
+
+  p5a.push(evidenceRow('Predicted mutant structure', r.stages.predictedMutantStructure));
+
+  p5a.push(evidenceRow('Curated variants at this residue', r.stages.curatedVariants, (v, e) =>
+    el('div', {},
+      el('div', { class: 'method' }, e.detail.interpretation),
+      ...v.map((rec) => el('div', { class: 'seqcmp' },
+        el('div', {},
+          el('span', { class: 'val' },
+            `${rec.from}${rec.position}${rec.to.join('/')}`),
+          rec.isThisVariant
+            ? el('span', { class: 'chip chip-annotated' }, 'this variant') : null,
+          rec.dbSnp ? el('span', { class: 'method' }, ` ${rec.dbSnp}`) : null),
+        el('div', { class: 'reason' }, rec.description),
+        rec.citations.length
+          ? el('ul', { class: 'sources' }, rec.citations.map((c) =>
+              el('li', {}, el('a', { href: c.url, target: '_blank', rel: 'noopener' },
+                c.title ? `${c.title}` : `PMID ${c.pmid}`),
+                c.journal ? el('span', { class: 'muted' }, ` — ${c.journal}${c.year ? ' ' + c.year : ''}`) : null)))
+          : el('div', { class: 'muted' }, 'no citation recorded for this record'))))));
+
+  if (r.stages.searchLinks) {
+    p5a.push(evidenceRow('Look it up yourself', r.stages.searchLinks, (v, e) =>
+      el('div', {},
+        el('div', { class: 'method' }, e.method),
+        el('div', { class: 'examples' }, v.map((l) =>
+          el('a', { href: l.url, target: '_blank', rel: 'noopener', class: 'val' }, l.name + '  '))))));
+  }
+
+  out.append(section('Pathogenicity and published evidence',
+    'AlphaMissense is a benchmarked model and is reported as such. The curated variants below are UniProt\u2019s own annotations with the papers its curators cited \u2014 not a keyword search.',
+    p5a));
+
   // ---------- language model ----------
   const lm = r.stages.languageModel;
   const p5 = [evidenceRow('ESM-2 masked-marginal score', lm, (v, e) =>
@@ -339,13 +410,13 @@ function renderReport(r) {
     el('details', { class: 'raw' },
       el('summary', {}, 'Show JSON'),
       el('pre', {}, JSON.stringify(r, (k, v) =>
-        (k === 'structureText' || k === 'genomicSeq' || k === 'mutantTranscript' || k === 'allFeatures')
+        (k === 'structureText' || k === 'genomicSeq' || k === 'mutantTranscript' || k === 'allFeatures' || k === 'raw')
           ? '[omitted for brevity]' : v, 2))),
     el('div', { class: 'examples' },
       el('button', {
         onclick: () => {
           const blob = new Blob([JSON.stringify(r, (k, v) =>
-            (k === 'structureText' || k === 'genomicSeq' || k === 'mutantTranscript') ? undefined : v, 2)],
+            (k === 'structureText' || k === 'genomicSeq' || k === 'mutantTranscript' || k === 'raw') ? undefined : v, 2)],
             { type: 'application/json' });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);

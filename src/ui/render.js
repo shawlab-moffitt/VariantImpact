@@ -300,9 +300,30 @@ export async function loadMolstar() {
 }
 
 /**
- * Render a structure and highlight the variant residue and its contact shell.
+ * Extract only the given residues from a PDB, as a standalone PDB string.
+ *
+ * The Mol* viewer bundle exports only `Viewer`: its selection language is not
+ * reachable from outside. Loading a filtered copy as a second structure gets
+ * the same result — a distinctly rendered subset — without needing it.
  */
-export async function renderStructure(container, pdbText, selection) {
+export function filterResidues(pdbText, resSeqs, { chain = null } = {}) {
+  const want = new Set(resSeqs.map(Number));
+  const kept = [];
+  for (const line of String(pdbText).split('\n')) {
+    if (!line.startsWith('ATOM') && !line.startsWith('HETATM')) continue;
+    if (chain && line.slice(21, 22).trim() !== chain) continue;
+    const n = parseInt(line.slice(22, 26).trim(), 10);
+    if (want.has(n)) kept.push(line);
+  }
+  return kept.length ? kept.join('\n') + '\nEND\n' : null;
+}
+
+/**
+ * Render a structure, marking the variant residue and its contact shell.
+ * Each is loaded as its own structure so Mol* gives it a separate
+ * representation, and the camera finishes focused on the variant.
+ */
+export async function renderStructure(container, pdbText, selection = [], opts = {}) {
   const molstar = await loadMolstar();
   container.innerHTML = '';
   const viewer = await molstar.Viewer.create(container, {
@@ -310,8 +331,37 @@ export async function renderStructure(container, pdbText, selection) {
     layoutShowLog: false, layoutShowLeftPanel: false, viewportShowExpand: true,
     viewportShowSelectionMode: false, pdbProvider: 'rcsb',
   });
-  await viewer.loadStructureFromData(pdbText, 'pdb', { representationParams: {
-    theme: { globalName: 'plddt-confidence' },
-  } });
-  return { viewer, selection };
+
+  await viewer.loadStructureFromData(pdbText, 'pdb', {
+    dataLabel: opts.label || 'structure',
+  });
+
+  const contacts = selection.filter((x) => x.role === 'contact').map((x) => x.resSeq);
+  const variant = selection.find((x) => x.role === 'variant');
+
+  // Contact shell first, so the variant is loaded last and keeps the focus.
+  if (contacts.length) {
+    const sub = filterResidues(pdbText, contacts);
+    if (sub) {
+      await viewer.loadStructureFromData(sub, 'pdb', { dataLabel: `contacts (${contacts.length})` });
+    }
+  }
+
+  let focused = false;
+  if (variant) {
+    const sub = filterResidues(pdbText, [variant.resSeq]);
+    if (sub) {
+      await viewer.loadStructureFromData(sub, 'pdb', { dataLabel: `variant ${variant.resSeq}` });
+      try {
+        const list = viewer.plugin.managers.structure.hierarchy.current.structures;
+        const last = list[list.length - 1]?.cell?.obj?.data;
+        if (last) {
+          // Structure.Loci is { kind, structure }; the type itself is not exported.
+          viewer.plugin.managers.camera.focusLoci({ kind: 'structure-loci', structure: last });
+          focused = true;
+        }
+      } catch { /* a failed focus must not lose the viewer */ }
+    }
+  }
+  return { viewer, focused, variantResidue: variant?.resSeq ?? null, contactCount: contacts.length };
 }
