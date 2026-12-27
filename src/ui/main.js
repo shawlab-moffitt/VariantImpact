@@ -266,6 +266,16 @@ function renderReport(r) {
 
   // ---------- Phase 4 ----------
   const p4 = [];
+  if (r.stages.spliceProximity) {
+    p4.push(evidenceRow('Distance to nearest junction', r.stages.spliceProximity, (v, e) =>
+      el('div', {},
+        el('span', { class: `val ${v.assessable === false ? 'neg' : ''}` },
+          v.nearestJunction
+            ? `${v.distance} nt from the ${v.nearestJunction.type} site of exon ${v.nearestJunction.exonNumber}`
+            : 'single-exon transcript'),
+        el('div', { class: 'method' }, e.detail.interpretation),
+        e.detail.warning ? el('div', { class: 'reason' }, e.detail.warning) : null)));
+  }
   const models = r.stages.spliceModels || {};
   p4.push(evidenceRow('Donor model', models.donor, (v, e) =>
     el('div', {},
@@ -336,6 +346,14 @@ function renderReport(r) {
       el('div', { class: 'method' }, e.detail.classNote),
       el('div', { class: 'reason' }, e.detail.caveat),
       el('div', { class: 'method' }, `Licence: ${e.detail.licence}`))));
+
+  if (r.stages.proteinPredictorCaveat) {
+    p5a.push(el('div', { class: 'row' },
+      el('div', { class: 'row-label' }, 'Read that score with care'),
+      el('div', { class: 'row-value' },
+        el('span', { class: 'unavailable' }, 'Caveat'),
+        el('div', { class: 'reason' }, r.stages.proteinPredictorCaveat))));
+  }
 
   const scan = r.stages.alphaMissenseScan;
   if (Array.isArray(scan) && scan.length) {

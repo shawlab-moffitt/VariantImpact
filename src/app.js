@@ -24,6 +24,7 @@ import * as alphamissense from './data/alphamissense.js';
 import { curatedVariants, searchLinks } from './modules/literature.js';
 import * as cbio from './data/cbioportal.js';
 import * as gnomad from './data/gnomad.js';
+import { spliceProximity, proteinPredictorCaveat } from './modules/spliceproximity.js';
 
 export class Pipeline {
   constructor({ onStep = () => {} } = {}) {
@@ -227,6 +228,17 @@ export class Pipeline {
     // ---------- Phase 4: splicing ----------
     this.step('phase 4: splicing', 'running');
     try {
+      // Always state where the variant sits relative to a junction, even when
+      // no model can score it. Silence here reads as "no effect" otherwise.
+      report.stages.spliceProximity = spliceProximity(tx, variant.pos);
+      const prox = report.stages.spliceProximity;
+      if (prox.value?.assessable === false) {
+        this.step('phase 4: splicing', 'warning',
+          `variant is ${prox.value.distance} nt from the ${prox.value.nearestJunction.type} ` +
+          `site of exon ${prox.value.nearestJunction.exonNumber}, outside the consensus window ` +
+          `— this zone cannot be assessed without a deep-learning splice model`);
+      }
+
       const trainers = [tx];
       // Most multi-exon genes supply enough sites from the primary transcript
       // alone. Each extra isoform costs a cold Ensembl lookup of 10-20 s, so
@@ -234,7 +246,26 @@ export class Pipeline {
       const own = extractSpliceSites(tx);
       const needMore =
         own.donors.length < MIN_TRAINING_SITES || own.acceptors.length < MIN_TRAINING_SITES;
-      if (needMore && gene) {
+      // Pooling across the cached genes costs no network and turns an
+      // unusable per-gene matrix into one fitted on hundreds of real sites.
+      if (needMore) {
+        try {
+          const idx = await genecache.loadIndex();
+          for (const sym of Object.keys(idx.genes || {})) {
+            if (trainers.length >= 12) break;
+            if (sym === (geneSymbol || '').toUpperCase()) continue;
+            const rec = await genecache.loadGeneRecord(sym);
+            const built = rec && genecache.transcriptFromRecord(rec);
+            if (built) trainers.push(built.tx);
+          }
+          if (trainers.length > 1) {
+            this.step('phase 4: splicing', 'running',
+              `primary transcript yields ${own.donors.length} donor / ${own.acceptors.length} ` +
+              `acceptor sites; pooling annotated sites from ${trainers.length - 1} cached gene(s)`);
+          }
+        } catch { /* pooling is an optimisation, never fatal */ }
+      }
+      if (needMore && trainers.length === 1 && gene) {
         const extra = gene.transcripts
           .filter((t) => t.id !== tx.id && t.hasTranslation).slice(0, 4);
         this.step('phase 4: splicing', 'running',
@@ -341,6 +372,11 @@ export class Pipeline {
         this.step('AlphaMissense', 'running', entry.accession);
         const table = await alphamissense.loadTable(entry.accession);
         report.stages.alphaMissense = alphamissense.lookup(table, change);
+        // Kept as its own field: an Evidence envelope is frozen, and a
+        // caveat about a different mechanism does not belong inside the
+        // score's own provenance anyway.
+        report.stages.proteinPredictorCaveat =
+          proteinPredictorCaveat(report.stages.spliceProximity);
         report.stages.alphaMissenseScan = alphamissense.scanPosition(
           table, change.position, change.from);
         const am = report.stages.alphaMissense;

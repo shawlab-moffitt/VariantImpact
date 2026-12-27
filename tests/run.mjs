@@ -5,6 +5,7 @@ const suites = [
   './hgvs.test.mjs',
   './consequence.test.mjs',
   './splice.test.mjs',
+  './spliceproximity.test.mjs',
   './ptm.test.mjs',
   './evidence.test.mjs',
   './apishape.test.mjs',
