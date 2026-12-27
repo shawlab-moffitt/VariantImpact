@@ -9,6 +9,7 @@ import {
 } from './render.js';
 import { PROVENANCE_META, Provenance, isUnavailable, round } from '../core/evidence.js';
 import { viewerSelection } from '../modules/structure.js';
+import { renderLollipop, aaChangeOf, DATASETS, PP_HOST } from './proteinpaint.js';
 import { WINDOWS } from '../modules/splice.js';
 import { clearCache } from '../data/http.js';
 import { ESM_MODELS } from '../modules/esm.js';
@@ -428,6 +429,67 @@ function renderReport(r) {
   out.append(section('Pathogenicity and published evidence',
     'AlphaMissense is a benchmarked model and is reported as such. The curated variants below are UniProt\u2019s own annotations with the papers its curators cited \u2014 not a keyword search.',
     p5a));
+
+  // ---------- mutation landscape (third-party embed) ----------
+  const geneSym = r.gene?.symbol || r.transcriptMeta?.displayName || null;
+  const aaChange = aaChangeOf(r.stages.consequence?.proteinChange?.detail);
+  if (geneSym) {
+    const ppBody = [];
+    ppBody.push(el('div', { class: 'row' },
+      el('div', { class: 'row-label' }, 'What this shows'),
+      el('div', { class: 'row-value' },
+        el('span', { class: 'val' },
+          'Every mutation in the chosen cohort, laid out along the protein'),
+        el('div', { class: 'method' },
+          'Drawn by ProteinPaint at St. Jude from their copy of the data. ' +
+          'Nothing here is fetched or computed by this application, so it is ' +
+          'not tagged with a provenance class of its own \u2014 treat it as an ' +
+          'external viewer.'),
+        el('div', { class: 'reason' },
+          'Loading it sends the gene symbol to ' + PP_HOST + '. Nothing else ' +
+          'about this session is sent, but the request does happen, so it ' +
+          'only loads when you ask. Counts here come from a different cohort ' +
+          'than the recurrence figures above and will not match them.'))));
+
+    const sel = el('select', { class: 'esm-select' },
+      ...Object.entries(DATASETS).map(([k, v]) => el('option', { value: k }, v.label)));
+    const holder = el('div', {
+      id: 'pp-holder',
+      style: 'min-height:0;background:#fff;border-radius:6px;overflow:auto',
+    });
+    const status = el('div', { class: 'method' });
+
+    const load = async (btn) => {
+      btn.disabled = true;
+      const ds = sel.value;
+      status.textContent = `loading ${DATASETS[ds].label} \u2026 (a few MB from ${PP_HOST})`;
+      holder.style.minHeight = '420px';
+      try {
+        const res = await renderLollipop(holder, { gene: geneSym, aaChange, dataset: ds });
+        status.textContent =
+          `${DATASETS[ds].label} \u2014 ${DATASETS[ds].note}.` +
+          (res.highlighted ? ` Highlight requested for ${res.highlighted}.` : '');
+        btn.textContent = 'Reload';
+        btn.disabled = false;
+      } catch (e) {
+        status.textContent = `ProteinPaint failed to load: ${e.message}`;
+        holder.style.minHeight = '0';
+        btn.disabled = false;
+      }
+    };
+
+    ppBody.push(el('div', { class: 'opts' },
+      sel,
+      el('button', { onclick: (ev) => load(ev.target) },
+        aaChange ? `Show ${geneSym} mutations and mark ${aaChange}` : `Show ${geneSym} mutations`),
+      el('a', { href: PP_HOST, target: '_blank', rel: 'noopener', class: 'muted' }, 'about ProteinPaint')));
+    ppBody.push(status);
+    ppBody.push(holder);
+
+    out.append(section('Mutation landscape across the gene',
+      'An external view from ProteinPaint (St. Jude), showing where this residue sits among every mutation reported in the cohort.',
+      ppBody));
+  }
 
   // ---------- language model ----------
   const lm = r.stages.languageModel;

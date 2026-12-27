@@ -6,6 +6,7 @@ import { describe, it, eq, ok } from './harness.mjs';
 import { parseTable, lookup, scanPosition, predictedMutantStructure, LICENCE } from '../src/data/alphamissense.js';
 import { curatedVariants, indexReferences, searchLinks } from '../src/modules/literature.js';
 import { filterResidues } from '../src/ui/render.js';
+import { buildConfig, aaChangeOf, DATASETS } from '../src/ui/proteinpaint.js';
 import { isUnavailable, Provenance } from '../src/core/evidence.js';
 
 /* Verbatim rows from AF-P15056-F1-aa-substitutions.csv (BRAF). */
@@ -200,5 +201,65 @@ describe('Marking the mutation site in the viewer', () => {
   it('can restrict to one chain', () => {
     eq(filterResidues(pdb, [600], { chain: 'B' }), null);
     ok(filterResidues(pdb, [600], { chain: 'A' }));
+  });
+});
+
+describe('ProteinPaint embed configuration', () => {
+  it('builds a GDC mds3 track for the gene', () => {
+    const c = buildConfig({ holder: {}, gene: 'BRAF' });
+    eq(c.gene, 'BRAF');
+    eq(c.genome, 'hg38');
+    eq(c.tracks.length, 1);
+    eq(c.tracks[0].type, 'mds3');
+    eq(c.tracks[0].dslabel, 'GDC');
+  });
+
+  it('suppresses ProteinPaint\u2019s own chrome so it sits inside the report', () => {
+    const c = buildConfig({ holder: {}, gene: 'BRAF' });
+    eq(c.nobox, 1); eq(c.noheader, 1);
+  });
+
+  it('passes the amino-acid change through for highlighting', () => {
+    const c = buildConfig({ holder: {}, gene: 'BRAF', aaChange: 'V600E' });
+    eq(c.hlaachange, 'V600E');
+  });
+
+  it('omits the highlight when there is no substitution', () => {
+    const c = buildConfig({ holder: {}, gene: 'BRAF' });
+    eq('hlaachange' in c, false);
+  });
+
+  it('accepts the other offered dataset', () => {
+    eq(buildConfig({ holder: {}, gene: 'TP53', dataset: 'ClinVar' }).tracks[0].dslabel, 'ClinVar');
+  });
+
+  it('refuses an unknown dataset rather than silently using GDC', () => {
+    let threw = false;
+    try { buildConfig({ holder: {}, gene: 'BRAF', dataset: 'NOPE' }); } catch { threw = true; }
+    ok(threw);
+  });
+
+  it('refuses to build without a gene', () => {
+    let threw = false;
+    try { buildConfig({ holder: {} }); } catch { threw = true; }
+    ok(threw);
+  });
+
+  it('formats a substitution for the highlight', () =>
+    eq(aaChangeOf({ position: 600, from: 'V', to: 'E' }), 'V600E'));
+
+  it('formats a stop as X, which is ProteinPaint\u2019s notation', () =>
+    eq(aaChangeOf({ position: 130, from: 'R', to: '*' }), 'R130X'));
+
+  it('returns null when there is nothing to highlight', () => {
+    eq(aaChangeOf(null), null);
+    eq(aaChangeOf({ position: 5 }), null);
+  });
+
+  it('documents each dataset so a reader knows what the counts mean', () => {
+    for (const [k, v] of Object.entries(DATASETS)) {
+      ok(v.label && v.note, k);
+    }
+    ok(DATASETS.ClinVar.note.includes('not a cohort frequency'));
   });
 });
