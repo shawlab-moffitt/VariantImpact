@@ -18,7 +18,18 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # NOT cancel-in-progress. A Pages deploy is a production publish, not a
+  # build that can be safely abandoned: cancelling one between
+  # upload-pages-artifact and deploy-pages leaves the run holding an artifact
+  # that the deploy step then cannot resolve, which surfaces as the confusing
+  # "No artifacts named github-pages were found" even though the artifact is
+  # sitting right there in the run summary.
+  #
+  # That became likely once the cache refresh started committing: a push and a
+  # workflow_run can now land within seconds of each other and land in this
+  # same group. Queuing them is correct; cancelling the one already publishing
+  # is not. This matches GitHub's own Pages starter workflow.
+  cancel-in-progress: false
 
 jobs:
   test:
