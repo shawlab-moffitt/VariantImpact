@@ -546,7 +546,6 @@ STAG1
 STK40
 TBK1
 TBL1XR1
-TERC
 VTCN1
 ABCC4
 ABCG2
@@ -641,6 +640,13 @@ UBR5
 UMPS
 ZMYM3
 ZNRF3
+
+# TERC is on the panel rule but deliberately NOT listed. It is the
+# telomerase RNA component: a non-coding gene with no protein-coding
+# transcript, so the builder refuses it -- correctly, since this tool
+# analyses coding consequences. Left in the list it failed one shard of
+# every run forever, which trains a reader to ignore a red workflow.
+# Recorded under knownExclusions in data/panels/clinical-panel-genes.json.
 
 # --- kept deliberately, not on the cancer panels ---
 LDLR   # familial hypercholesterolaemia; off-panel, kept deliberately
