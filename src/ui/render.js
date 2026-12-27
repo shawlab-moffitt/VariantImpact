@@ -1,0 +1,317 @@
+/**
+ * render.js — DOM rendering. Every value is rendered through evidenceRow(),
+ * which attaches the provenance chip, so an un-sourced number cannot appear.
+ */
+
+import { PROVENANCE_META, Provenance, isUnavailable, round } from '../core/evidence.js';
+
+export const el = (tag, attrs = {}, ...children) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') n.className = v;
+    else if (k === 'html') n.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
+    else if (v !== null && v !== undefined) n.setAttribute(k, v);
+  }
+  for (const c of children.flat()) {
+    if (c === null || c === undefined || c === false) continue;
+    n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return n;
+};
+
+const svgEl = (tag, attrs = {}, ...children) => {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v !== null && v !== undefined) n.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c) n.append(c);
+  return n;
+};
+
+export function provenanceChip(e) {
+  const meta = PROVENANCE_META[e.provenance];
+  return el('span', {
+    class: `chip chip-${e.provenance}`,
+    title: `${meta.caveat}${e.source ? `\n\nSource: ${e.source}` : ''}${e.method ? `\n\nMethod: ${e.method}` : ''}`,
+  }, meta.label);
+}
+
+function formatValue(v) {
+  if (typeof v === 'number') return String(round(v, 3));
+  if (Array.isArray(v)) return `${v.length} item${v.length === 1 ? '' : 's'}`;
+  if (v && typeof v === 'object') return JSON.stringify(v);
+  return String(v);
+}
+
+/**
+ * One labelled row. `render` optionally formats the value; unavailable values
+ * always render as the refusal and its reason.
+ */
+export function evidenceRow(label, e, render) {
+  if (!e) {
+    return el('div', { class: 'row row-absent' },
+      el('div', { class: 'row-label' }, label),
+      el('div', { class: 'row-value muted' }, 'not evaluated'));
+  }
+  if (isUnavailable(e)) {
+    return el('div', { class: 'row row-absent' },
+      el('div', { class: 'row-label' }, label),
+      el('div', { class: 'row-value' },
+        el('span', { class: 'unavailable' }, 'Unavailable'),
+        el('div', { class: 'reason' }, e.reason)));
+  }
+  const body = render ? render(e.value, e) : formatValue(e.value);
+  return el('div', { class: 'row' },
+    el('div', { class: 'row-label' }, label),
+    el('div', { class: 'row-value' },
+      body instanceof Node ? body : el('span', { class: 'val' }, body),
+      provenanceChip(e),
+      // The source is rendered as text, not only as a tooltip: a citation
+      // hidden in a title attribute is invisible on touch devices and in
+      // print, which would defeat the point of the provenance tagging.
+      e.source ? el('div', { class: 'srcline' },
+        el('span', { class: 'srckey' }, 'Source: '), e.source) : null,
+      e.method ? el('div', { class: 'method' }, e.method) : null));
+}
+
+export function section(title, subtitle, ...children) {
+  return el('section', { class: 'panel' },
+    el('header', { class: 'panel-head' },
+      el('h2', {}, title),
+      subtitle ? el('p', { class: 'sub' }, subtitle) : null),
+    el('div', { class: 'panel-body' }, children.flat()));
+}
+
+/* ------------------------------------------------------------------ */
+/* Exon / intron track                                                  */
+/* ------------------------------------------------------------------ */
+
+export function exonTrack(tx, variantPos, { width = 760, height = 92 } = {}) {
+  const st = tx.structure();
+  const gLo = Math.min(...tx.exons.map((e) => e.start));
+  const gHi = Math.max(...tx.exons.map((e) => e.end));
+  const span = gHi - gLo || 1;
+  const pad = 14;
+  const innerW = width - pad * 2;
+  const x = (g) => pad + ((g - gLo) / span) * innerW;
+  const yMid = 46;
+
+  const kids = [
+    svgEl('line', { x1: pad, y1: yMid, x2: width - pad, y2: yMid, class: 'intron-line' }),
+  ];
+
+  // Intron chevrons indicating transcription direction.
+  for (const intr of tx.introns) {
+    const xa = x(intr.start), xb = x(intr.end);
+    const xm = (xa + xb) / 2;
+    const dir = tx.strand === 1 ? 1 : -1;
+    kids.push(svgEl('path', {
+      d: `M ${xm - 4 * dir} ${yMid - 5} L ${xm + 4 * dir} ${yMid} L ${xm - 4 * dir} ${yMid + 5}`,
+      class: 'chevron',
+    }));
+  }
+
+  for (const ex of st) {
+    const xa = x(ex.genomicStart), xb = x(ex.genomicEnd);
+    const w = Math.max(2, xb - xa);
+    const coding = tx.isCoding &&
+      ex.genomicEnd >= tx.cdsStart && ex.genomicStart <= tx.cdsEnd;
+    kids.push(svgEl('rect', {
+      x: xa, y: yMid - (coding ? 13 : 8), width: w, height: coding ? 26 : 16,
+      rx: 2, class: coding ? 'exon exon-coding' : 'exon exon-utr',
+    }));
+    if (w > 16) {
+      kids.push(svgEl('text', {
+        x: xa + w / 2, y: yMid + 4, class: 'exon-label', 'text-anchor': 'middle',
+      }, document.createTextNode(String(ex.number))));
+    }
+  }
+
+  if (variantPos !== null && variantPos !== undefined && variantPos >= gLo && variantPos <= gHi) {
+    const vx = x(variantPos);
+    kids.push(svgEl('line', { x1: vx, y1: 12, x2: vx, y2: yMid + 22, class: 'variant-mark' }));
+    kids.push(svgEl('circle', { cx: vx, cy: 10, r: 4, class: 'variant-dot' }));
+  }
+
+  kids.push(svgEl('text', { x: pad, y: height - 6, class: 'axis' },
+    document.createTextNode(`${tx.chrom}:${gLo.toLocaleString()}`)));
+  kids.push(svgEl('text', { x: width - pad, y: height - 6, class: 'axis', 'text-anchor': 'end' },
+    document.createTextNode(`${gHi.toLocaleString()}  (${tx.strand === 1 ? '+' : '\u2212'} strand)`)));
+
+  return svgEl('svg', {
+    viewBox: `0 0 ${width} ${height}`, class: 'track', role: 'img',
+    'aria-label': `Exon structure of ${tx.id}`,
+  }, kids);
+}
+
+/* ------------------------------------------------------------------ */
+/* Protein feature track                                                */
+/* ------------------------------------------------------------------ */
+
+const GROUP_ORDER = ['domain', 'topology', 'site', 'modification'];
+
+export function domainTrack(features, proteinLength, position, { width = 760 } = {}) {
+  const rows = GROUP_ORDER.filter((g) => features.some((f) => f.group === g));
+  const rowH = 20, top = 26;
+  const height = top + rows.length * rowH + 30;
+  const pad = 14, innerW = width - pad * 2;
+  const x = (p) => pad + ((p - 1) / Math.max(1, proteinLength - 1)) * innerW;
+
+  const kids = [
+    svgEl('rect', { x: pad, y: top - 8, width: innerW, height: 6, rx: 3, class: 'backbone' }),
+  ];
+
+  rows.forEach((g, i) => {
+    const y = top + i * rowH + 4;
+    kids.push(svgEl('text', { x: 2, y: y + 9, class: 'group-label' },
+      document.createTextNode(g.slice(0, 4))));
+    for (const f of features.filter((ff) => ff.group === g)) {
+      const s = f.start ?? f.position, e2 = f.end ?? f.position;
+      if (s === null || e2 === null) continue;
+      const xa = x(s), xb = x(e2);
+      kids.push(svgEl('rect', {
+        x: xa, y, width: Math.max(2, xb - xa), height: 12, rx: 2,
+        class: `feat feat-${g}${f.hasExperimentalEvidence ? ' feat-exp' : ''}`,
+      }, svgEl('title', {}, document.createTextNode(
+        `${f.type} ${s}${e2 !== s ? '-' + e2 : ''}: ${f.description || '(no description)'}` +
+        `${f.evidence ? `\nEvidence: ${f.evidence}` : ''}`))));
+    }
+  });
+
+  if (position) {
+    const vx = x(position);
+    kids.push(svgEl('line', { x1: vx, y1: 8, x2: vx, y2: height - 24, class: 'variant-mark' }));
+    kids.push(svgEl('circle', { cx: vx, cy: 8, r: 4, class: 'variant-dot' }));
+    kids.push(svgEl('text', { x: vx, y: height - 10, class: 'axis', 'text-anchor': 'middle' },
+      document.createTextNode(String(position))));
+  }
+  kids.push(svgEl('text', { x: pad, y: height - 10, class: 'axis' }, document.createTextNode('1')));
+  kids.push(svgEl('text', { x: width - pad, y: height - 10, class: 'axis', 'text-anchor': 'end' },
+    document.createTextNode(`${proteinLength} aa`)));
+
+  return svgEl('svg', { viewBox: `0 0 ${width} ${height}`, class: 'track' }, kids);
+}
+
+/* ------------------------------------------------------------------ */
+/* Sequence logo for a fitted PWM                                       */
+/* ------------------------------------------------------------------ */
+
+const BASE_COLOR = { A: '#2e7d32', C: '#1565c0', G: '#ef6c00', T: '#c62828' };
+
+/**
+ * Sequence logo. A base never observed at a position is omitted: the Laplace
+ * pseudocount gives it a nonzero frequency, but that is a smoothing device,
+ * not an observation, and it would render as an illegible sliver on the axis.
+ * The caption says so, rather than omitting silently.
+ */
+export function sequenceLogo(pwm, { width = 760, height = 128, boundaryAt = null } = {}) {
+  const pad = 20, innerW = width - pad * 2;
+  const colW = innerW / pwm.length;
+  const maxBits = 2, axisY = height - 22;
+  const plotH = axisY - 16;
+  const kids = [];
+
+  for (let i = 0; i < pwm.length; i++) {
+    const ic = pwm.informationContent[i];
+    const order = ['A', 'C', 'G', 'T']
+      .map((b) => ({ b, f: pwm.freq[i][b], observed: pwm.counts[i][b] }))
+      .filter((x) => x.observed > 0)
+      .sort((a, b) => a.f - b.f);
+    let yCursor = axisY;
+    for (const { b, f } of order) {
+      const h = (f * ic / maxBits) * plotH;
+      if (h < 1.5) continue;
+      yCursor -= h;
+      const g = svgEl('g', {
+        transform: `translate(${pad + i * colW + colW / 2} ${yCursor + h}) scale(${colW / 11} ${h / 11})`,
+      }, svgEl('text', {
+        x: 0, y: 0, 'text-anchor': 'middle', class: 'logo-base',
+        fill: BASE_COLOR[b], style: 'font:bold 15px ui-monospace,monospace',
+      }, document.createTextNode(b)));
+      kids.push(g);
+    }
+  }
+
+  if (boundaryAt !== null) {
+    const bx = pad + boundaryAt * colW;
+    kids.push(svgEl('line', { x1: bx, y1: 10, x2: bx, y2: axisY + 4, class: 'boundary-line' }));
+  }
+  kids.push(svgEl('line', { x1: pad, y1: axisY, x2: width - pad, y2: axisY, class: 'axis-line' }));
+  kids.push(svgEl('text', { x: pad, y: height - 6, class: 'axis' },
+    document.createTextNode(
+      `n = ${pwm.n} sites · unobserved bases omitted`)));
+  kids.push(svgEl('text', { x: width - pad, y: height - 6, class: 'axis', 'text-anchor': 'end' },
+    document.createTextNode(`consensus ${pwm.consensus}`)));
+  return svgEl('svg', { viewBox: `0 0 ${width} ${height}`, class: 'track logo' }, kids);
+}
+
+/* ------------------------------------------------------------------ */
+/* Sequence comparison                                                  */
+/* ------------------------------------------------------------------ */
+
+export function seqCompare(wt, mut, { highlight = null, context = 24 } = {}) {
+  const lo = highlight ? Math.max(0, highlight - 1 - context) : 0;
+  const hi = highlight ? Math.min(Math.max(wt.length, mut.length), highlight + context) : wt.length;
+  const mk = (s, other) => {
+    const frag = document.createDocumentFragment();
+    for (let i = lo; i < hi; i++) {
+      const ch = s[i] ?? '\u00b7';
+      const diff = (other[i] ?? '\u00b7') !== ch;
+      frag.append(el('span', {
+        class: `res${diff ? ' res-diff' : ''}${highlight && i === highlight - 1 ? ' res-mark' : ''}`,
+      }, ch));
+    }
+    return frag;
+  };
+  return el('div', { class: 'seqcmp' },
+    el('div', { class: 'seqrow' }, el('span', { class: 'seqlab' }, 'WT'),
+      el('code', {}, mk(wt, mut))),
+    el('div', { class: 'seqrow' }, el('span', { class: 'seqlab' }, 'Mut'),
+      el('code', {}, mk(mut, wt))),
+    el('div', { class: 'seqcoord' }, `residues ${lo + 1}\u2013${hi}`));
+}
+
+/* ------------------------------------------------------------------ */
+/* Mol* viewer                                                          */
+/* ------------------------------------------------------------------ */
+
+let molstarPromise = null;
+
+export async function loadMolstar() {
+  if (molstarPromise) return molstarPromise;
+  molstarPromise = (async () => {
+    if (window.molstar) return window.molstar;
+    await new Promise((resolve, reject) => {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'https://cdn.jsdelivr.net/npm/molstar@4.9.1/build/viewer/molstar.css';
+      document.head.append(css);
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/molstar@4.9.1/build/viewer/molstar.js';
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('could not load the Mol* viewer from the CDN'));
+      document.head.append(s);
+    });
+    if (!window.molstar) throw new Error('Mol* loaded but did not register');
+    return window.molstar;
+  })();
+  return molstarPromise;
+}
+
+/**
+ * Render a structure and highlight the variant residue and its contact shell.
+ */
+export async function renderStructure(container, pdbText, selection) {
+  const molstar = await loadMolstar();
+  container.innerHTML = '';
+  const viewer = await molstar.Viewer.create(container, {
+    layoutIsExpanded: false, layoutShowControls: false, layoutShowSequence: true,
+    layoutShowLog: false, layoutShowLeftPanel: false, viewportShowExpand: true,
+    viewportShowSelectionMode: false, pdbProvider: 'rcsb',
+  });
+  await viewer.loadStructureFromData(pdbText, 'pdb', { representationParams: {
+    theme: { globalName: 'plddt-confidence' },
+  } });
+  return { viewer, selection };
+}

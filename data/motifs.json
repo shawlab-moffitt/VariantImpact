@@ -1,0 +1,52 @@
+{
+  "$schema": "./motifs.schema.json",
+  "note": "Every rule must carry a `source`. Rules without a citation are shipped disabled and must be reviewed before use. A motif match is a sequence pattern match only: it is not evidence that the modification occurs in vivo.",
+  "rules": [
+    {
+      "id": "n_glycosylation_sequon",
+      "enabled": true,
+      "name": "N-glycosylation sequon",
+      "pattern": "N[^P][ST]",
+      "anchorOffset": 0,
+      "modifiedResidue": "N",
+      "modification": "N-linked glycosylation",
+      "specificity": "necessary-not-sufficient",
+      "source": "Asn-Xaa-Ser/Thr sequon, Xaa != Pro; Marshall RD (1972) Annu Rev Biochem 41:673-702",
+      "caveat": "The sequon is required for N-glycosylation but a large fraction of sequons are not occupied. Presence does not imply glycosylation; loss removes the possibility."
+    },
+    {
+      "id": "proline_directed_phospho",
+      "enabled": true,
+      "name": "Proline-directed phosphorylation minimal motif",
+      "pattern": "[ST]P",
+      "anchorOffset": 0,
+      "modifiedResidue": "ST",
+      "modification": "phosphorylation (CDK/MAPK-type, minimal motif)",
+      "specificity": "low",
+      "source": "Minimal Ser/Thr-Pro requirement of proline-directed kinases; Songyang Z et al. (1994) Curr Biol 4:973-982",
+      "caveat": "Extremely low specificity: Ser/Thr-Pro occurs by chance roughly once per 150 residues. Treat a match as a hypothesis only, never as a predicted site."
+    },
+    {
+      "id": "n_myristoylation_gly2",
+      "enabled": true,
+      "name": "N-myristoylation glycine requirement",
+      "pattern": "^MG",
+      "anchorOffset": 1,
+      "modifiedResidue": "G",
+      "modification": "N-terminal myristoylation",
+      "specificity": "necessary-not-sufficient",
+      "source": "N-myristoyltransferase requires Gly at position 2 following initiator Met excision; Farazi TA et al. (2001) J Biol Chem 276:39501-39504",
+      "caveat": "Gly2 is required but not sufficient; downstream residues strongly modulate NMT recognition."
+    }
+  ],
+  "disabledExamples": [
+    {
+      "id": "example_kinase_consensus",
+      "enabled": false,
+      "name": "Add your own kinase consensus here",
+      "pattern": "",
+      "source": "",
+      "caveat": "Shipped empty on purpose. Populate from a curated resource such as ELM or PhosphoSitePlus and record the accession in `source` before enabling."
+    }
+  ]
+}

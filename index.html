@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VariantImpact — browser-based multimodal variant consequence analysis</title>
+<meta name="description" content="Maps a mutation to transcript, protein, domains, structure, PTM motifs and splice-site strength entirely in the browser, with explicit provenance on every value.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%237c4dff'/%3E%3Cpath d='M4 4.5h2.2l1.8 5 1.8-5H12L9 12H7z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>VariantImpact</h1>
+    <p class="tagline">
+      Maps a mutation through transcript, protein, domain, structure, modification
+      and splice-site layers — computed in your browser, with no application server.
+      Every value states where it came from.
+    </p>
+  </header>
+
+  <div class="notice">
+    <strong>Reading this tool correctly.</strong>
+    Reference data is fetched live from Ensembl, UniProt and AlphaFold DB; nothing
+    biological is bundled with the page. Values are tagged <em>Computed</em> (deterministic),
+    <em>Annotated</em> (copied from a database), <em>Motif match</em> (a sequence pattern only),
+    <em>Derived model</em> (fitted here, from sites you can see) or <em>Model inference</em>
+    (a pretrained model). Quantities with no trustworthy source — folding ΔΔG, surface
+    expression, PTM probability, calibrated splice delta-scores — are reported as
+    <em>Unavailable</em> with the reason, never filled in with a plausible number.
+    Research use only; not for clinical interpretation.
+  </div>
+
+  <div class="controls">
+    <div class="field">
+      <label for="variant">Variant</label>
+      <input id="variant" type="text" placeholder="BRAF V600E  ·  chr7:g.140753336A>T  ·  c.1799T>A"
+             autocomplete="off" spellcheck="false" value="BRAF V600E">
+    </div>
+    <div class="field">
+      <label for="gene">Gene symbol</label>
+      <input id="gene" type="text" placeholder="BRAF" autocomplete="off" spellcheck="false" value="BRAF">
+    </div>
+    <button id="run">Analyse</button>
+  </div>
+
+  <div class="field" style="margin-top:12px;max-width:420px">
+    <label for="transcript">Transcript</label>
+    <select id="transcript" disabled><option value="">auto (MANE / canonical)</option></select>
+  </div>
+
+  <div class="opts">
+    <label><input type="checkbox" id="useLM"> Run ESM-2 protein language model in this browser</label>
+    <select id="esmSize" class="esm-select" disabled></select>
+    <button class="ghost" id="clearCache">Clear cached reference data</button>
+  </div>
+
+  <div class="examples">Examples: <span id="examples"></span></div>
+
+  <div class="log" id="log" hidden></div>
+  <div id="results"></div>
+
+  <footer class="foot">
+    <p>
+      Data sources: <a href="https://rest.ensembl.org">Ensembl REST</a> (GRCh38 transcript
+      models and sequence), <a href="https://rest.uniprot.org">UniProt</a> (protein features),
+      <a href="https://alphafold.ebi.ac.uk">AlphaFold DB</a> (predicted structures).
+      Protein language model: ESM-2 (Meta AI, MIT licence) via
+      <a href="https://huggingface.co/docs/transformers.js">Transformers.js</a>.
+      Structure viewer: <a href="https://molstar.org">Mol*</a>.
+    </p>
+    <p>
+      VariantImpact performs no splice-effect prediction of the SpliceAI kind. Its splice
+      module fits a transparent position weight matrix from annotated sites and says so.
+      Research use only.
+    </p>
+  </footer>
+</div>
+
+<script type="module">
+  import { init } from './src/ui/main.js';
+  init();
+</script>
+</body>
+</html>

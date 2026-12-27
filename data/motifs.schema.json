@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VariantImpact motif rule set",
+  "type": "object",
+  "required": ["rules"],
+  "properties": {
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "pattern", "modification", "source", "caveat", "enabled"],
+        "properties": {
+          "id": { "type": "string" },
+          "enabled": { "type": "boolean" },
+          "name": { "type": "string" },
+          "pattern": { "type": "string", "description": "JavaScript regular expression over the one-letter peptide" },
+          "anchorOffset": { "type": "integer", "description": "Offset within the match of the residue actually modified" },
+          "modifiedResidue": { "type": "string" },
+          "modification": { "type": "string" },
+          "specificity": { "enum": ["high", "moderate", "low", "necessary-not-sufficient"] },
+          "source": { "type": "string", "minLength": 1, "description": "Citation. A rule with an empty source must not be enabled." },
+          "caveat": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

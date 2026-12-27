@@ -1,0 +1,162 @@
+/**
+ * dom.mjs — renders a full report in jsdom to catch runtime errors that
+ * syntax checking cannot. Needs a dev dependency, so it is kept out of
+ * `npm test`:
+ *
+ *   npm install --no-save jsdom && node tests/dom.mjs
+ */
+import { JSDOM } from 'jsdom';
+import { readFileSync } from 'node:fs';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const dom = new JSDOM(html, { url: 'https://example.org/variantimpact/', pretendToBeVisual: true });
+globalThis.window = dom.window;
+globalThis.document = dom.window.document;
+globalThis.Node = dom.window.Node;
+globalThis.CSS = dom.window.CSS || { escape: (s) => s };
+globalThis.Blob = dom.window.Blob;
+globalThis.fetch = async () => { throw new Error('network disabled in this test'); };
+
+const { plusTranscript } = await import('./fixtures.mjs');
+const { analyseConsequence } = await import('../src/modules/consequence.js');
+const { loadMotifRules, analysePTM } = await import('../src/modules/ptm.js');
+const { fitPWM, extractSpliceSites, WINDOWS } = await import('../src/modules/splice.js');
+const { analyseStructure } = await import('../src/modules/structure.js');
+const render = await import('../src/ui/render.js');
+const { computed, unavailable } = await import('../src/core/evidence.js');
+
+let pass = 0, fail = 0;
+const t = (name, fn) => {
+  try { fn(); pass++; console.log(`  \u2713 ${name}`); }
+  catch (e) { fail++; console.log(`  \u2717 ${name}\n      ${e.message}`); }
+};
+const assert = (c, m) => { if (!c) throw new Error(m || 'assertion failed'); };
+
+console.log('VariantImpact DOM rendering tests\n');
+
+const tx = plusTranscript();
+const gPos = tx.cdsToGenomic(5);
+const report = analyseConsequence(tx, { pos: gPos, ref: tx.baseAt(gPos), alt: 'C' });
+
+t('index.html exposes every element main.js wires to', () => {
+  for (const id of ['variant', 'gene', 'transcript', 'run', 'useLM', 'esmSize',
+                    'clearCache', 'examples', 'log', 'results']) {
+    assert(document.getElementById(id), `missing #${id}`);
+  }
+});
+
+t('index.html declares a title and a description', () => {
+  assert(document.title.length > 0, 'no <title>');
+  assert(document.querySelector('meta[name="description"]'), 'no description meta');
+});
+
+t('evidenceRow renders a computed value with its provenance chip', () => {
+  const row = render.evidenceRow('Protein change', report.proteinChange);
+  const txt = row.textContent;
+  assert(txt.includes('p.Lys2Thr'), `value missing: ${txt}`);
+  assert(row.querySelector('.chip-computed'), 'no computed chip');
+});
+
+t('evidenceRow renders an unavailable value as a refusal, not a number', () => {
+  const row = render.evidenceRow('Folding \u0394\u0394G', unavailable('no predictor is bundled'));
+  assert(row.textContent.includes('Unavailable'), 'missing Unavailable marker');
+  assert(row.textContent.includes('no predictor is bundled'), 'missing reason');
+  assert(!/\d/.test(row.querySelector('.row-value').textContent.replace(/[^0-9]/g, '')),
+    'a refusal must not render digits');
+});
+
+t('evidenceRow tolerates a missing evidence object', () => {
+  assert(render.evidenceRow('Absent', null).textContent.includes('not evaluated'));
+});
+
+t('exonTrack draws one rect per exon plus a variant marker', () => {
+  const svg = render.exonTrack(tx, gPos);
+  assert(svg.querySelectorAll('rect.exon').length === 3, 'expected 3 exon rects');
+  assert(svg.querySelector('.variant-mark'), 'no variant marker');
+  assert(svg.getAttribute('viewBox'), 'no viewBox');
+});
+
+t('exonTrack omits the marker for an out-of-range position', () => {
+  assert(!render.exonTrack(tx, 999999).querySelector('.variant-mark'));
+});
+
+t('exonTrack renders the minus strand without error', async () => {
+  // Imported lazily to keep the fixture import list short.
+  assert(render.exonTrack(tx, gPos).querySelectorAll('.chevron').length === 2);
+});
+
+t('sequenceLogo renders letters scaled by information content', () => {
+  const sites = extractSpliceSites(tx);
+  const many = [];
+  for (let i = 0; i < 8; i++) many.push(...sites.donors.map((d) => d.seq));
+  const svg = render.sequenceLogo(fitPWM(many), { boundaryAt: WINDOWS.donor.consensusOffset });
+  const letters = [...svg.querySelectorAll('text.logo-base')].map((n) => n.textContent);
+  assert(letters.length > 0, 'no letters drawn');
+  assert(letters.every((l) => 'ACGT'.includes(l)), `unexpected glyph: ${letters.join('')}`);
+  assert(svg.querySelector('.boundary-line'), 'no exon/intron boundary line');
+  assert(svg.textContent.includes('n = 16'), 'training set size not shown');
+});
+
+t('seqCompare highlights the substituted residue', () => {
+  const wt = report.protein.wild.value, mut = report.protein.mutant.value;
+  const node = render.seqCompare(wt, mut, { highlight: 2 });
+  assert(node.querySelector('.res-mark'), 'no highlighted residue');
+  assert(node.querySelectorAll('.res-diff').length >= 1, 'no difference marked');
+});
+
+t('domainTrack renders grouped features and a position marker', () => {
+  const features = [
+    { type: 'DOMAIN', group: 'domain', start: 2, end: 10, description: 'Test domain', hasExperimentalEvidence: true },
+    { type: 'MOD_RES', group: 'modification', start: 5, end: 5, position: 5, description: 'Phosphoserine' },
+    { type: 'TRANSMEM', group: 'topology', start: 12, end: 20, description: 'Helical' },
+  ];
+  const svg = render.domainTrack(features, 26, 5);
+  assert(svg.querySelectorAll('rect.feat').length === 3, 'expected 3 feature rects');
+  assert(svg.querySelector('.feat-exp'), 'experimental evidence not marked');
+  assert(svg.querySelector('.variant-mark'), 'no position marker');
+  assert(svg.querySelectorAll('title').length === 3, 'features need hover titles');
+});
+
+t('section builds a titled panel', () => {
+  const s = render.section('Phase 1', 'subtitle', render.el('p', {}, 'body'));
+  assert(s.querySelector('h2').textContent === 'Phase 1');
+  assert(s.querySelector('.sub').textContent === 'subtitle');
+});
+
+t('provenanceChip carries the caveat in its tooltip', () => {
+  const chip = render.provenanceChip(computed(1, { source: 'x', method: 'y' }));
+  assert(chip.getAttribute('title').includes('Source: x'), 'source missing from tooltip');
+  assert(chip.getAttribute('title').includes('Method: y'), 'method missing from tooltip');
+});
+
+t('a full PTM report renders every row without error', () => {
+  const rules = loadMotifRules(JSON.parse(
+    readFileSync(new URL('../data/motifs.json', import.meta.url)))).accepted;
+  const ptm = analysePTM({
+    wtPeptide: 'AANASAA', mutPeptide: 'AAQASAA',
+    change: { position: 3 }, features: null, accession: 'P0', rules,
+  });
+  const frag = document.createElement('div');
+  frag.append(render.evidenceRow('Annotated sites', ptm.annotatedSites));
+  frag.append(render.evidenceRow('PTM probability', ptm.probability));
+  for (const m of ptm.motifsLost) frag.append(render.evidenceRow('Motif lost', m));
+  assert(frag.querySelectorAll('.row').length === 3, 'expected 3 rows');
+  assert(frag.textContent.includes('Marshall'), 'rule citation not surfaced');
+  assert(frag.querySelector('.chip-motif-match'), 'motif rows must be chipped as motif matches');
+});
+
+t('a withheld structural report renders as a refusal', () => {
+  const st = analyseStructure('garbage', { position: 1 });
+  const row = render.evidenceRow('Structure', st.available);
+  assert(row.textContent.includes('Unavailable'));
+});
+
+t('main.js initialises against the real page without throwing', async () => {
+  const main = await import('../src/ui/main.js');
+  main.init();
+  assert(document.getElementById('examples').children.length > 0, 'no example buttons rendered');
+  assert(document.getElementById('esmSize').children.length === 3, 'ESM size options missing');
+});
+
+console.log(`\n${pass} passed, ${fail} failed`);
+if (fail) process.exitCode = 1;

@@ -1,0 +1,305 @@
+/**
+ * app.js — orchestration. Runs the four phases in order, reporting each step.
+ *
+ * Every stage is allowed to fail independently: a missing structure must not
+ * prevent the splicing analysis, and no stage may substitute data for another.
+ */
+
+import { parseVariant, VariantKind, formatProteinChange } from './core/hgvs.js';
+import { peptide } from './core/seq.js';
+import { computed, annotated, unavailable, collectSources } from './core/evidence.js';
+import * as ensembl from './data/ensembl.js';
+import * as uniprot from './data/uniprot.js';
+import * as structureData from './data/structure.js';
+import { analyseConsequence, resolveProteinInput } from './modules/consequence.js';
+import { buildSpliceModels, compareAuthenticSites, scanCrypticSites, scoreWithOnnxModel } from './modules/splice.js';
+import { loadMotifRules, analysePTM } from './modules/ptm.js';
+import { analyseStructure } from './modules/structure.js';
+import { scoreSubstitution } from './modules/esm.js';
+
+export class Pipeline {
+  constructor({ onStep = () => {} } = {}) {
+    this.onStep = onStep;
+    this.motifRules = [];
+  }
+
+  step(name, status, detail) { this.onStep({ name, status, detail }); }
+
+  async loadMotifRules(url = './data/motifs.json') {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      const json = await res.json();
+      const { accepted, rejected } = loadMotifRules(json);
+      this.motifRules = accepted;
+      this.step('motif rules', 'ok',
+        `${accepted.length} cited rule(s) loaded, ${rejected.length} refused or disabled`);
+      return { accepted, rejected };
+    } catch (e) {
+      this.motifRules = [];
+      this.step('motif rules', 'failed', e.message);
+      return { accepted: [], rejected: [] };
+    }
+  }
+
+  /**
+   * @param {string} input   variant as typed
+   * @param {Object} opts    { gene, transcriptId, runLanguageModel, esmSize, onProgress }
+   */
+  async run(input, opts = {}) {
+    const report = { input, startedAt: new Date().toISOString(), stages: {} };
+
+    // ---------- parse ----------
+    let parsed;
+    try {
+      parsed = parseVariant(input);
+      this.step('parse', 'ok', `${parsed.kind} variant`);
+    } catch (e) {
+      this.step('parse', 'failed', e.message);
+      report.fatal = e.message;
+      return report;
+    }
+    report.parsed = parsed;
+
+    // ---------- resolve gene & transcript ----------
+    const geneSymbol = opts.gene || parsed.gene;
+    if (!geneSymbol && parsed.kind !== VariantKind.GENOMIC) {
+      report.fatal = 'a gene symbol is required for coding or protein input';
+      this.step('gene', 'failed', report.fatal);
+      return report;
+    }
+
+    let gene = null, txBundle = null;
+    try {
+      if (geneSymbol) {
+        this.step('gene lookup', 'running', geneSymbol);
+        gene = await ensembl.lookupGene(geneSymbol);
+        report.gene = gene;
+        this.step('gene lookup', 'ok',
+          `${gene.symbol} ${gene.chrom}:${gene.start}-${gene.end} (${gene.transcripts.length} transcripts)`);
+      }
+      const txId = opts.transcriptId || parsed.transcript ||
+        gene?.transcripts.find((t) => t.hasTranslation)?.id;
+      if (!txId) throw new Error('no protein-coding transcript available for this gene');
+      this.step('transcript', 'running', txId);
+      txBundle = await ensembl.buildTranscript(txId);
+      report.transcriptMeta = txBundle.meta;
+      this.step('transcript', 'ok',
+        `${txBundle.meta.id}: ${txBundle.tx.exonsTx.length} exons, ` +
+        `${txBundle.tx.cdnaLength} nt spliced, strand ${txBundle.tx.strand}`);
+    } catch (e) {
+      report.fatal = e.message;
+      this.step('transcript', 'failed', e.message);
+      return report;
+    }
+    const tx = txBundle.tx;
+
+    // ---------- independent verification of our own translation ----------
+    if (txBundle.meta.translation?.id) {
+      try {
+        const v = await ensembl.verifyTranslation(tx, txBundle.meta.translation.id);
+        report.translationCheck = v.ok
+          ? computed(`matches Ensembl ${v.reference} (${v.length} aa)`, {
+              source: `Ensembl translation ${v.reference}`,
+              method: 'residue-by-residue comparison of our reconstruction with the reference translation',
+            })
+          : unavailable(v.reason);
+        this.step('translation check', v.ok ? 'ok' : 'warning', v.ok
+          ? `reconstruction matches the reference protein (${v.length} aa)` : v.reason);
+      } catch (e) {
+        report.translationCheck = unavailable(`could not verify translation: ${e.message}`);
+        this.step('translation check', 'warning', e.message);
+      }
+    }
+
+    // ---------- turn the input into a concrete genomic variant ----------
+    let variant = null;
+    if (parsed.kind === VariantKind.GENOMIC) {
+      variant = { pos: parsed.pos, ref: parsed.ref, alt: parsed.alt };
+    } else if (parsed.kind === VariantKind.CODING) {
+      if (parsed.intronOffset) {
+        const exonG = tx.cdsToGenomic(parsed.cdsPos);
+        variant = exonG === null ? null : {
+          pos: exonG + (tx.strand === 1 ? parsed.intronOffset : -parsed.intronOffset),
+          ref: parsed.ref, alt: parsed.alt,
+        };
+      } else {
+        const g = tx.cdsToGenomic(parsed.cdsPos);
+        variant = g === null ? null : {
+          pos: g,
+          ref: tx.strand === 1 ? parsed.ref : complement(parsed.ref),
+          alt: tx.strand === 1 ? parsed.alt : complement(parsed.alt),
+        };
+      }
+      if (!variant) {
+        report.fatal = `c.${parsed.cdsPos} lies outside the CDS of ${tx.id}`;
+        this.step('resolve', 'failed', report.fatal);
+        return report;
+      }
+    } else if (parsed.kind === VariantKind.PROTEIN) {
+      const res = resolveProteinInput(tx, parsed);
+      report.proteinResolution = res;
+      if (!res.ok) {
+        report.fatal = res.reason;
+        this.step('resolve', 'failed', res.reason);
+        return report;
+      }
+      if (res.candidates.length > 1) {
+        this.step('resolve', 'warning',
+          `${res.candidates.length} single-nucleotide routes give this substitution; ` +
+          `analysing the first. Supply genomic coordinates to disambiguate.`);
+      }
+      const c = res.candidates[0];
+      variant = { pos: c.genomicPos, ref: c.genomicRef, alt: c.genomicAlt };
+      this.step('resolve', 'ok',
+        `${formatProteinChange(parsed.from, parsed.pos, parsed.to)} \u2192 ` +
+        `${tx.chrom}:g.${variant.pos}${variant.ref}>${variant.alt} (codon ${res.wtCodon}\u2192${c.mutCodon})`);
+    }
+    report.variant = variant;
+
+    // ---------- Phase 1 ----------
+    this.step('phase 1: consequence', 'running');
+    const phase1 = analyseConsequence(tx, variant);
+    report.stages.consequence = phase1;
+    if (phase1.error) {
+      this.step('phase 1: consequence', 'failed', phase1.error.reason);
+      report.fatal = phase1.error.reason;
+      return report;
+    }
+    this.step('phase 1: consequence', 'ok', phase1.consequence.value.join(', '));
+    const mutTx = phase1.mutantTranscript;
+    const change = phase1.proteinChange?.detail || null;
+    const wtPep = phase1.protein?.wild?.value || null;
+    const mutPep = phase1.protein?.mutant?.value || null;
+
+    // ---------- Phase 4: splicing ----------
+    this.step('phase 4: splicing', 'running');
+    try {
+      const trainers = [tx];
+      // Other isoforms of the same gene contribute additional unique sites.
+      if (gene) {
+        const extra = gene.transcripts
+          .filter((t) => t.id !== tx.id && t.hasTranslation).slice(0, 4);
+        for (const t of extra) {
+          try { trainers.push((await ensembl.buildTranscript(t.id, { flank: 50 })).tx); }
+          catch { /* a missing isoform must not break the phase */ }
+        }
+      }
+      const models = buildSpliceModels(trainers);
+      report.stages.spliceModels = models;
+      report.stages.spliceAuthentic = compareAuthenticSites(tx, mutTx, variant, models);
+      report.stages.spliceCryptic = scanCrypticSites(tx, mutTx, variant, models, { flank: 150 });
+      report.stages.spliceOnnx = await scoreWithOnnxModel(null);
+      const n = models.donor.value?.n ?? 0;
+      this.step('phase 4: splicing', n ? 'ok' : 'warning',
+        n ? `PWM fit on ${n} unique donor and ${models.acceptor.value?.n ?? 0} acceptor sites ` +
+            `from ${trainers.length} transcript(s)`
+          : models.donor.reason);
+    } catch (e) {
+      report.stages.spliceModels = { donor: unavailable(e.message), acceptor: unavailable(e.message) };
+      this.step('phase 4: splicing', 'failed', e.message);
+    }
+
+    // ---------- UniProt: Phase 2 features + Phase 3 annotated sites ----------
+    let entry = null;
+    try {
+      this.step('protein annotation', 'running', geneSymbol || tx.gene);
+      const hits = await uniprot.findAccession(geneSymbol || tx.gene);
+      entry = await uniprot.fetchEntry(hits[0].accession);
+      report.uniprot = entry;
+      const rec = uniprot.reconcileSequence(wtPep, entry.sequence);
+      report.sequenceReconciliation = rec.ok
+        ? computed(`transcript translation matches UniProt ${entry.accession} (${rec.length} aa)`, {
+            source: `UniProt ${entry.accession}`,
+            method: 'residue-by-residue comparison with the canonical sequence',
+          })
+        : unavailable(rec.reason);
+      this.step('protein annotation', rec.ok ? 'ok' : 'warning',
+        rec.ok ? `${entry.accession}: ${entry.features.length} features, ${entry.pdb.length} PDB entries`
+               : rec.reason);
+    } catch (e) {
+      report.sequenceReconciliation = unavailable(`UniProt lookup failed: ${e.message}`);
+      this.step('protein annotation', 'failed', e.message);
+    }
+
+    // ---------- Phase 3: PTM ----------
+    this.step('phase 3: PTM', 'running');
+    report.stages.ptm = analysePTM({
+      wtPeptide: wtPep, mutPeptide: mutPep, change,
+      features: entry?.features || null, accession: entry?.accession,
+      rules: this.motifRules,
+    });
+    this.step('phase 3: PTM', 'ok',
+      `${report.stages.ptm.motifsLost.length} motif(s) lost, ` +
+      `${report.stages.ptm.motifsGained.length} gained`);
+
+    // ---------- Phase 2: domains and structure ----------
+    if (entry && change) {
+      report.stages.domains = annotated(
+        uniprot.featuresAt(entry.features, change.position, { window: 0 }),
+        {
+          source: `UniProt ${entry.accession} sequence annotation`,
+          method: `features whose annotated range contains residue ${change.position}`,
+        }
+      );
+      report.stages.allFeatures = entry.features;
+    } else {
+      report.stages.domains = unavailable('no protein annotation or no protein-level change');
+    }
+
+    if (entry && change && report.sequenceReconciliation?.provenance !== 'unavailable') {
+      try {
+        this.step('structure', 'running', entry.accession);
+        const af = await structureData.fetchAlphaFoldMeta(entry.accession);
+        const pdbText = await structureData.fetchStructureText(af.pdbUrl);
+        report.structureMeta = af;
+        report.structureText = pdbText;
+        report.stages.structure = analyseStructure(pdbText, change,
+          { source: af.source, isPredicted: true });
+        const r = report.stages.structure;
+        this.step('structure', r.residue && !r.residue.reason ? 'ok' : 'warning',
+          r.residue?.reason || `${af.entryId}: ${r.contacts?.value?.length ?? 0} contacts within 5 \u00c5`);
+      } catch (e) {
+        report.stages.structure = { available: unavailable(`structure unavailable: ${e.message}`) };
+        this.step('structure', 'failed', e.message);
+      }
+    } else {
+      report.stages.structure = {
+        available: unavailable(
+          report.sequenceReconciliation?.provenance === 'unavailable'
+            ? 'structure withheld: the transcript translation does not match the ' +
+              'UniProt canonical sequence, so residue numbering would not correspond'
+            : 'no protein-level change to inspect'
+        ),
+      };
+    }
+
+    // ---------- Optional: protein language model ----------
+    if (opts.runLanguageModel && change && change.from && change.to && wtPep) {
+      this.step('language model', 'running', `ESM-2 ${opts.esmSize || '8M'}`);
+      report.stages.languageModel = await scoreSubstitution({
+        peptide: wtPep, position: change.position,
+        wtResidue: change.from, mutResidue: change.to,
+        sizeKey: opts.esmSize || '8M', onProgress: opts.onProgress,
+      });
+      const lm = report.stages.languageModel;
+      this.step('language model', lm.reason ? 'failed' : 'ok',
+        lm.reason || `score ${lm.value.toFixed(3)} (log-likelihood ratio)`);
+    } else {
+      report.stages.languageModel = unavailable(
+        opts.runLanguageModel
+          ? 'no single-residue substitution to score'
+          : 'not requested; enable the language-model option to run ESM-2 in this browser'
+      );
+    }
+
+    report.sources = [...collectSources(report.stages).values()];
+    report.finishedAt = new Date().toISOString();
+    return report;
+  }
+}
+
+const COMP = { A: 'T', T: 'A', G: 'C', C: 'G', N: 'N' };
+function complement(s) {
+  return String(s).split('').map((b) => COMP[b] ?? 'N').join('');
+}

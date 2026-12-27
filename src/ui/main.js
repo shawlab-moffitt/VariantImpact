@@ -1,0 +1,364 @@
+/**
+ * main.js — wires the pipeline to the page.
+ */
+
+import { Pipeline } from '../app.js';
+import {
+  el, section, evidenceRow, provenanceChip, exonTrack, domainTrack, sequenceLogo,
+  seqCompare, renderStructure,
+} from './render.js';
+import { PROVENANCE_META, Provenance, isUnavailable, round } from '../core/evidence.js';
+import { WINDOWS } from '../modules/splice.js';
+import { clearCache } from '../data/http.js';
+import { ESM_MODELS } from '../modules/esm.js';
+
+const $ = (id) => document.getElementById(id);
+
+const EXAMPLES = [
+  { label: 'BRAF V600E', variant: 'BRAF V600E', gene: 'BRAF' },
+  { label: 'PTEN R130*', variant: 'PTEN R130*', gene: 'PTEN' },
+  { label: 'TP53 R175H', variant: 'TP53 R175H', gene: 'TP53' },
+  { label: 'chr7:g.140753336A>T', variant: 'chr7:g.140753336A>T', gene: 'BRAF' },
+  { label: 'LDLR c.1A>G (start lost)', variant: 'c.1A>G', gene: 'LDLR' },
+  { label: 'FGD1 R443H', variant: 'FGD1 R443H', gene: 'FGD1' },
+];
+
+let pipeline = null;
+let lastReport = null;
+
+function logStep({ name, status, detail }) {
+  const log = $('log');
+  let item = log.querySelector(`[data-step="${CSS.escape(name)}"]`);
+  const mark = { ok: '\u2713', failed: '\u2717', warning: '!', running: '\u00b7' }[status] || '\u00b7';
+  if (!item) {
+    item = el('div', { class: 'log-item', 'data-step': name });
+    log.append(item);
+  }
+  item.innerHTML = '';
+  item.append(
+    el('span', { class: `st-${status}` }, mark),
+    el('span', { class: 'log-name' }, name),
+    el('span', { class: 'log-detail' }, detail || status)
+  );
+}
+
+async function populateTranscripts(gene) {
+  const sel = $('transcript');
+  sel.innerHTML = '';
+  sel.append(el('option', { value: '' }, 'auto (MANE / canonical)'));
+  for (const t of gene.transcripts) {
+    const tags = [t.isMane ? 'MANE' : null, t.isCanonical ? 'canonical' : null, t.biotype]
+      .filter(Boolean).join(', ');
+    sel.append(el('option', { value: t.id }, `${t.id} — ${tags}`));
+  }
+  sel.disabled = false;
+}
+
+async function run() {
+  const variant = $('variant').value.trim();
+  const gene = $('gene').value.trim() || null;
+  const transcriptId = $('transcript').value || null;
+  const runLM = $('useLM').checked;
+  const esmSize = $('esmSize').value;
+
+  if (!variant) { $('variant').focus(); return; }
+
+  $('run').disabled = true;
+  $('log').innerHTML = '';
+  $('results').innerHTML = '';
+  $('log').hidden = false;
+
+  pipeline = new Pipeline({ onStep: logStep });
+  await pipeline.loadMotifRules(new URL('../../data/motifs.json', import.meta.url).href);
+
+  let report;
+  try {
+    report = await pipeline.run(variant, {
+      gene, transcriptId, runLanguageModel: runLM, esmSize,
+      onProgress: (p) => {
+        if (p && p.status === 'progress' && p.file && p.total) {
+          logStep({
+            name: 'language model', status: 'running',
+            detail: `downloading ${p.file} — ${Math.round((p.loaded / p.total) * 100)}%`,
+          });
+        }
+      },
+    });
+  } catch (e) {
+    logStep({ name: 'pipeline', status: 'failed', detail: e.message });
+    $('results').append(el('div', { class: 'err' }, `Unexpected failure: ${e.message}`));
+    $('run').disabled = false;
+    return;
+  }
+
+  lastReport = report;
+  if (report.gene) await populateTranscripts(report.gene);
+  renderReport(report);
+  $('run').disabled = false;
+}
+
+function renderReport(r) {
+  const out = $('results');
+  out.innerHTML = '';
+
+  if (r.fatal) {
+    out.append(section('Analysis stopped', 'The pipeline refused to continue rather than report an uncertain result.',
+      el('div', { class: 'err' }, r.fatal)));
+    return;
+  }
+
+  // ---------- legend ----------
+  out.append(section('How to read this report',
+    'Every value below carries a provenance tag. Nothing is reported without one, and a quantity with no trustworthy source is shown as Unavailable rather than filled in.',
+    el('div', { class: 'legend' },
+      Object.values(Provenance).map((p) =>
+        el('div', {},
+          el('span', { class: `chip chip-${p}`, title: PROVENANCE_META[p].caveat }, PROVENANCE_META[p].label),
+          el('span', { class: 'muted' }, ` ${PROVENANCE_META[p].caveat}`))))));
+
+  // ---------- overview ----------
+  const tx = r.stages.consequence?.mutantTranscript;
+  const c = r.stages.consequence;
+  const overview = [];
+  overview.push(evidenceRow('Transcript', c?.transcript?.id));
+  overview.push(evidenceRow('Exons', c?.transcript?.exonCount));
+  overview.push(evidenceRow('Spliced length', c?.transcript?.cdnaLength));
+  if (r.variant) {
+    overview.push(el('div', { class: 'row' },
+      el('div', { class: 'row-label' }, 'Genomic change'),
+      el('div', { class: 'row-value' },
+        el('span', { class: 'val' },
+          `${r.transcriptMeta?.chrom}:g.${r.variant.pos}${r.variant.ref}>${r.variant.alt}`))));
+  }
+  if (r.translationCheck) overview.push(evidenceRow('Translation cross-check', r.translationCheck));
+  if (r.sequenceReconciliation) overview.push(evidenceRow('UniProt agreement', r.sequenceReconciliation));
+  out.append(section('Overview', r.gene ? `${r.gene.symbol} — ${r.gene.description || ''}` : null, overview));
+
+  // ---------- Phase 1 ----------
+  if (c && !c.error) {
+    const body = [];
+    body.push(evidenceRow('Consequence', c.consequence, (v) => v.join(', ')));
+    if (c.proteinChange) body.push(evidenceRow('Protein change', c.proteinChange));
+    body.push(evidenceRow('Location', c.location, (v) =>
+      v.region === 'CDS' ? `exon ${v.exonNumber}, CDS position ${v.cdsPos}, residue ${v.protein?.proteinPos}`
+      : v.region === 'intron' ? `intron ${v.intronNumber}, offset ${v.intronOffset > 0 ? '+' : ''}${v.intronOffset}`
+      : v.region));
+    body.push(evidenceRow('Wild-type length', c.protein?.wildLength));
+    body.push(evidenceRow('Mutant length', c.protein?.mutantLength));
+    if (c.truncation) {
+      body.push(evidenceRow('New stop at residue', c.truncation.newStopResidue));
+      body.push(evidenceRow('Residues lost', c.truncation.residuesLost));
+      body.push(evidenceRow('Distance to last junction', c.truncation.distanceToLastJunction));
+      body.push(evidenceRow('NMD geometry', c.truncation.nmdNote));
+    }
+    if (tx) body.push(exonTrack(tx, r.variant?.pos));
+    const wtP = c.protein?.wild?.value, mutP = c.protein?.mutant?.value;
+    if (wtP && mutP) {
+      body.push(seqCompare(wtP, mutP, { highlight: c.proteinChange?.detail?.position }));
+    }
+    out.append(section('Phase 1 — Transcript mapping and protein consequence',
+      'Deterministic arithmetic on the fetched reference sequence. No prediction is involved.', body));
+  }
+
+  // ---------- Phase 2 ----------
+  const p2 = [];
+  if (r.stages.domains) {
+    p2.push(evidenceRow('Features at this residue', r.stages.domains, (v) =>
+      v.length ? v.map((f) => `${f.type} ${f.start}\u2013${f.end}: ${f.description || '(no description)'}`).join(' \u00b7 ')
+               : 'none annotated at this residue'));
+  }
+  if (r.stages.allFeatures && r.uniprot && c?.proteinChange) {
+    p2.push(domainTrack(r.stages.allFeatures, r.uniprot.length, c.proteinChange.detail.position));
+  }
+  const st = r.stages.structure || {};
+  if (st.available) p2.push(evidenceRow('Structure', st.available));
+  if (st.residue) p2.push(evidenceRow('Residue in structure', st.residue));
+  if (st.confidence) p2.push(evidenceRow('Model confidence', st.confidence, (v) =>
+    v.experimental ? `experimental structure (B-factor ${round(v.bFactor, 1)})`
+                   : `pLDDT ${round(v.plddt, 1)} — ${v.band}`));
+  if (st.contacts && !isUnavailable(st.contacts)) {
+    p2.push(evidenceRow('Contacts within 5 \u00c5', st.contacts, (v) => `${v.length} residues`));
+    if (v2(st.contacts).length) {
+      p2.push(el('table', { class: 'data' },
+        el('thead', {}, el('tr', {}, ['Residue', 'Distance (\u00c5)', 'Atom pair'].map((h) => el('th', {}, h)))),
+        el('tbody', {}, v2(st.contacts).slice(0, 12).map((ct) =>
+          el('tr', {},
+            el('td', {}, `${ct.resName}${ct.resSeq}`),
+            el('td', {}, round(ct.distance, 2)),
+            el('td', {}, ct.atomPair.join(' \u2013 ')))))));
+    }
+  }
+  if (st.neighbourCount) p2.push(evidenceRow('Neighbour count (10 \u00c5)', st.neighbourCount));
+  if (st.ddG) p2.push(evidenceRow('Folding stability \u0394\u0394G', st.ddG));
+  if (st.surfaceExpression) p2.push(evidenceRow('Surface expression', st.surfaceExpression));
+  if (r.structureText) {
+    p2.push(el('div', { id: 'viewer' }));
+    p2.push(el('div', { class: 'examples' },
+      el('button', {
+        onclick: async (ev) => {
+          ev.target.disabled = true; ev.target.textContent = 'loading viewer\u2026';
+          try { await renderStructure($('viewer'), r.structureText, []); ev.target.remove(); }
+          catch (e2) { ev.target.textContent = `viewer failed: ${e2.message}`; }
+        },
+      }, 'Load 3D viewer (Mol*, ~3 MB)')));
+  }
+  out.append(section('Phase 2 — Protein domains and 3D structure',
+    'Annotations are copied from UniProt; geometry is measured on the loaded coordinates. Folding stability and surface expression are refused because no benchmarked predictor is bundled.',
+    p2));
+
+  // ---------- Phase 3 ----------
+  const p3 = [];
+  const ptm = r.stages.ptm || {};
+  p3.push(evidenceRow('Annotated modification sites', ptm.annotatedSites, (v, e) =>
+    el('div', {},
+      el('span', { class: 'val' },
+        v.direct.length ? `${v.direct.length} annotated modification(s) at this residue`
+                        : `none at this residue; ${v.nearby.length} within 5 residues`),
+      el('div', { class: 'method' }, e.detail.interpretation),
+      v.direct.length ? el('table', { class: 'data' },
+        el('thead', {}, el('tr', {}, ['Type', 'Position', 'Description', 'Evidence'].map((h) => el('th', {}, h)))),
+        el('tbody', {}, v.direct.map((f) => el('tr', {},
+          el('td', {}, f.type), el('td', {}, f.position),
+          el('td', { class: 'txt' }, f.description || '\u2014'),
+          el('td', {}, f.evidence || '\u2014'))))) : null)));
+  if (ptm.motifSummary) p3.push(evidenceRow('Motif rules applied', ptm.motifSummary, (v) =>
+    `${v.rulesApplied} cited rule(s); ${v.lost} lost, ${v.gained} gained`));
+  for (const m of (ptm.motifsLost || [])) p3.push(evidenceRow('Motif lost', m));
+  for (const m of (ptm.motifsGained || [])) p3.push(evidenceRow('Motif gained', m));
+  if (ptm.probability) p3.push(evidenceRow('PTM probability', ptm.probability));
+  out.append(section('Phase 3 — Post-translational modification',
+    'Annotated sites come from UniProt and need no model. Motif matches are sequence patterns only: a match is not evidence that the modification occurs, and a probability is refused outright.',
+    p3));
+
+  // ---------- Phase 4 ----------
+  const p4 = [];
+  const models = r.stages.spliceModels || {};
+  p4.push(evidenceRow('Donor model', models.donor, (v, e) =>
+    el('div', {},
+      el('span', { class: 'val' }, `PWM over ${v.length} nt, consensus ${v.consensus}`),
+      el('div', { class: 'method' }, e.method),
+      sequenceLogo(v, { boundaryAt: WINDOWS.donor.consensusOffset }))));
+  p4.push(evidenceRow('Acceptor model', models.acceptor, (v, e) =>
+    el('div', {},
+      el('span', { class: 'val' }, `PWM over ${v.length} nt, consensus ${v.consensus}`),
+      el('div', { class: 'method' }, e.method),
+      sequenceLogo(v, { boundaryAt: WINDOWS.acceptor.consensusOffset }))));
+
+  const auth = r.stages.spliceAuthentic || [];
+  if (auth.length) {
+    for (const a of auth) {
+      p4.push(el('div', { class: 'row' },
+        el('div', { class: 'row-label' }, `Authentic ${a.kind}, exon ${a.exonNumber}`),
+        el('div', { class: 'row-value' },
+          a.score ? el('div', {}, el('span', { class: 'unavailable' }, 'Unavailable'),
+            el('div', { class: 'reason' }, a.score.reason))
+          : el('div', {},
+              el('div', { class: 'seqcmp' },
+                el('div', { class: 'seqrow' }, el('span', { class: 'seqlab' }, 'WT'), el('code', {}, a.wtSeq.value)),
+                el('div', { class: 'seqrow' }, el('span', { class: 'seqlab' }, 'Mut'), el('code', {}, a.mutSeq.value))),
+              el('span', {
+                class: `val ${a.delta.value < 0 ? 'neg' : 'pos'}`,
+              }, `${round(a.wtScore.value, 2)} \u2192 ${round(a.mutScore.value, 2)} bits ` +
+                 `(\u0394 ${a.delta.value > 0 ? '+' : ''}${round(a.delta.value, 2)})`),
+              provenanceChip(a.delta),
+              el('div', { class: 'method' }, a.canonicalDinucleotide.value),
+              el('div', { class: 'method' }, a.delta.method)))));
+    }
+  } else {
+    p4.push(el('div', { class: 'row' },
+      el('div', { class: 'row-label' }, 'Authentic sites'),
+      el('div', { class: 'row-value muted' },
+        'the variant does not fall within the scored window of any annotated splice site')));
+  }
+
+  for (const kind of ['donor', 'acceptor']) {
+    const cry = r.stages.spliceCryptic?.[kind];
+    if (!cry) continue;
+    p4.push(evidenceRow(`Candidate cryptic ${kind}s`, cry, (v, e) =>
+      v.length === 0 ? el('span', { class: 'val' }, 'none above the calibrated threshold')
+      : el('div', {},
+          el('div', { class: 'method' }, e.method),
+          el('table', { class: 'data' },
+            el('thead', {}, el('tr', {}, ['Position', 'Window', 'WT', 'Mut', 'Gain'].map((h) => el('th', {}, h)))),
+            el('tbody', {}, v.slice(0, 6).map((h) => el('tr', {},
+              el('td', {}, h.genomicPos),
+              el('td', {}, h.window),
+              el('td', {}, round(h.wtScore, 2)),
+              el('td', {}, round(h.mutScore, 2)),
+              el('td', { class: 'pos' }, `+${round(h.gain, 2)}`))))))));
+  }
+  if (r.stages.spliceOnnx) p4.push(evidenceRow('Calibrated splice model', r.stages.spliceOnnx));
+
+  out.append(section('Phase 4 — Splicing',
+    'A position weight matrix fitted here from real annotated splice sites, with its training set size and matrix shown. This is a consensus model, not SpliceAI: it reports whether a motif got weaker, never whether an exon is skipped.',
+    p4));
+
+  // ---------- language model ----------
+  const lm = r.stages.languageModel;
+  const p5 = [evidenceRow('ESM-2 masked-marginal score', lm, (v, e) =>
+    el('div', {},
+      el('span', { class: `val ${v < 0 ? 'neg' : 'pos'}` }, `${v > 0 ? '+' : ''}${round(v, 3)}`),
+      el('div', { class: 'method' }, e.detail.interpretation),
+      el('div', { class: 'method' }, e.detail.caveat),
+      el('table', { class: 'data' },
+        el('thead', {}, el('tr', {}, ['Residue', 'Model probability'].map((h) => el('th', {}, h)))),
+        el('tbody', {}, e.detail.topPredictions.map((t) => el('tr', {},
+          el('td', {}, t.residue), el('td', {}, `${(t.prob * 100).toFixed(1)}%`)))))))];
+  out.append(section('Protein language model (optional)',
+    'ESM-2 run entirely in this browser through Transformers.js. Uncalibrated and thresholdless — a weak prior, not a pathogenicity call.',
+    p5));
+
+  // ---------- sources ----------
+  if (r.sources?.length) {
+    out.append(section('Sources', 'Every external record this report drew on.',
+      el('ul', { class: 'sources' }, r.sources.map((s) =>
+        el('li', {}, el('span', { class: `chip chip-${s.provenance}` },
+          PROVENANCE_META[s.provenance].label), ' ', s.source)))));
+  }
+
+  out.append(section('Raw report', 'The complete evidence tree, for inspection or export.',
+    el('details', { class: 'raw' },
+      el('summary', {}, 'Show JSON'),
+      el('pre', {}, JSON.stringify(r, (k, v) =>
+        (k === 'structureText' || k === 'genomicSeq' || k === 'mutantTranscript' || k === 'allFeatures')
+          ? '[omitted for brevity]' : v, 2))),
+    el('div', { class: 'examples' },
+      el('button', {
+        onclick: () => {
+          const blob = new Blob([JSON.stringify(r, (k, v) =>
+            (k === 'structureText' || k === 'genomicSeq' || k === 'mutantTranscript') ? undefined : v, 2)],
+            { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `variantimpact_${(r.input || 'report').replace(/[^\w.-]+/g, '_')}.json`;
+          a.click();
+        },
+      }, 'Download report as JSON'))));
+}
+
+const v2 = (e) => (e && Array.isArray(e.value) ? e.value : []);
+
+export function init() {
+  $('run').addEventListener('click', run);
+  $('variant').addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
+  $('clearCache').addEventListener('click', async () => {
+    await clearCache();
+    $('clearCache').textContent = 'cache cleared';
+    setTimeout(() => { $('clearCache').textContent = 'Clear cached reference data'; }, 1600);
+  });
+
+  const useLM = $('useLM');
+  const sel = $('esmSize');
+  sel.disabled = !useLM.checked;
+  useLM.addEventListener('change', () => { sel.disabled = !useLM.checked; });
+  for (const [k, m] of Object.entries(ESM_MODELS)) {
+    sel.append(el('option', { value: k }, `ESM-2 ${m.params} (~${m.approxDownloadMB} MB) — ${m.note}`));
+  }
+
+  const ex = $('examples');
+  for (const e of EXAMPLES) {
+    ex.append(el('button', {
+      onclick: () => { $('variant').value = e.variant; $('gene').value = e.gene; $('transcript').innerHTML = ''; run(); },
+    }, e.label));
+  }
+}

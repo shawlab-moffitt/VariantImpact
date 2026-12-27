@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VariantImpact — offline demo (synthetic minigene)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%237c4dff'/%3E%3Cpath d='M4 4.5h2.2l1.8 5 1.8-5H12L9 12H7z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>VariantImpact — offline demo</h1>
+    <p class="tagline">
+      The full report rendered from the synthetic test minigene in
+      <code>tests/fixtures.mjs</code>, with no network access required. Every
+      number below is computed from that fixture.
+    </p>
+  </header>
+  <div class="notice">
+    <strong>This is synthetic data.</strong>
+    The sequence is a 200 nt test construct, not a real locus, so the biology is
+    meaningless by design — the page exists to show the interface and to prove
+    the rendering path works without any external service. Open
+    <code>index.html</code> for the real application, which fetches live
+    reference data from Ensembl, UniProt and AlphaFold DB.
+  </div>
+  <div id="results"></div>
+</div>
+<script type="module" src="./src/ui/demo.js"></script>
+</body>
+</html>
