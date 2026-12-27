@@ -253,5 +253,6 @@
    "retrievedAt": "2026-12-27T04:09:15.425Z",
    "sizeKb": 29
   }
- }
+ },
+ "schemaNote": "These entries were written under schema 1 (one contiguous sequence block). Schema 2 stores exon neighbourhoods; the reader accepts both, but these records should be refetched."
 }

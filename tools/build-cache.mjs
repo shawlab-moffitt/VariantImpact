@@ -7,6 +7,7 @@
  *   node tools/build-cache.mjs --all           # every gene in genes.txt, refetched
  *   node tools/build-cache.mjs --only-missing  # only genes not already cached
  *   node tools/build-cache.mjs --max-age=30    # only genes cached over 30 days ago
+ *   node tools/build-cache.mjs --shard=3/16    # the 3rd of 16 CI shards
  *
  * WHY THIS EXISTS
  * ---------------
@@ -79,6 +80,24 @@ export function exonSegments(exons, flank = FLANK) {
     else out.push([...v]);
   }
   return out.map(([start, end]) => ({ start, end }));
+}
+
+/**
+ * Split the gene list across CI jobs.
+ *
+ * At 634 genes the build cannot run as one job: cold Ensembl lookups were
+ * measured at 10-21 s each with roughly half returning 5xx, which is about
+ * eight hours serially against a 60-minute job timeout. Sharding by index
+ * stride rather than by contiguous block keeps each shard a mixed bag of
+ * large and small genes, so no single shard inherits all the slow ones.
+ */
+export function shardOf(list, spec) {
+  if (!spec) return list;
+  const m = /^(\d+)\s*\/\s*(\d+)$/.exec(String(spec));
+  if (!m) throw new Error(`--shard expects I/N, got "${spec}"`);
+  const i = Number(m[1]), n = Number(m[2]);
+  if (n < 1 || i < 1 || i > n) throw new Error(`--shard ${spec} is out of range`);
+  return list.filter((_, idx) => idx % n === i - 1);
 }
 
 const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
@@ -370,6 +389,8 @@ export async function main() {
   const onlyMissing = flags.includes('--only-missing');
   const maxAgeFlag = flags.find((f) => f.startsWith('--max-age='));
   const maxAgeDays = maxAgeFlag ? Number(maxAgeFlag.split('=')[1]) : null;
+  const shardFlag = flags.find((f) => f.startsWith('--shard='));
+  const shardSpec = shardFlag ? shardFlag.split('=')[1] : null;
   if (maxAgeFlag && !Number.isFinite(maxAgeDays)) {
     console.error(`--max-age needs a number of days, got "${maxAgeFlag}"`);
     process.exit(2);
@@ -385,6 +406,12 @@ export async function main() {
     symbols = (await readFile(LIST_FILE, 'utf8'))
       .split('\n').map((l) => l.replace(/#.*$/, '').trim()).filter(Boolean);
   }
+  if (shardSpec) {
+    const before = symbols.length;
+    try { symbols = shardOf(symbols, shardSpec); }
+    catch (e) { console.error(e.message); process.exit(2); }
+    console.log(`(--shard=${shardSpec}: ${symbols.length} of ${before} genes in this shard)`);
+  }
   console.log(`Building cache for ${symbols.length} gene(s) from ${ENSEMBL}\n`);
 
   const indexPath = join(OUT_DIR, 'index.json');
@@ -396,7 +423,25 @@ export async function main() {
   if (onlyMissing) console.log('(--only-missing: genes already cached will be left alone)');
   if (maxAgeDays !== null) console.log(`(--max-age=${maxAgeDays}: genes cached more recently will be left alone)`);
 
-  const index = { schemaVersion: SCHEMA_VERSION, assembly: ASSEMBLY, builtAt: new Date().toISOString(), genes: {} };
+  // Start from the PREVIOUS index, not an empty one. A sharded build has
+  // sixteen jobs each writing this file; if every shard started empty, the
+  // last one to commit would leave an index naming a sixteenth of the cache
+  // and the site would report every other gene as uncached -- records present
+  // on disk, invisible to the loader. Entries for genes this run rebuilds are
+  // overwritten below; everything else is carried through untouched.
+  const index = {
+    schemaVersion: SCHEMA_VERSION,
+    assembly: ASSEMBLY,
+    builtAt: new Date().toISOString(),
+    genes: { ...(previous.genes || {}) },
+  };
+  // A schema change invalidates carried-over entries: they describe records
+  // written in the old shape, which the reader may not accept.
+  if (previous.schemaVersion && previous.schemaVersion !== SCHEMA_VERSION) {
+    console.log(`(index was schema ${previous.schemaVersion}, now ${SCHEMA_VERSION}: ` +
+      `${Object.keys(previous.genes || {}).length} carried-over entries dropped)`);
+    index.genes = {};
+  }
   const failures = [];
   const skipped = [];
   const jobDeadline = Date.now() + retryPolicy.totalBudgetMs;
