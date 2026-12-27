@@ -150,6 +150,7 @@ grep -n -A3 -E '^[a-z].*vrna_(pf_)?fold *\(' \
 step "link the browser module"
 cd "$WORK"
 emcc "$SCRIPT_DIR/vienna_glue.c" \
+  -DVI_BUILD_VERSION="\"$VERSION\"" \
   -I"ViennaRNA-$VERSION/install-wasm/include" \
   "ViennaRNA-$VERSION/install-wasm/lib/libRNA.a" \
   -O3 \

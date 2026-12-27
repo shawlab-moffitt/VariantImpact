@@ -20,13 +20,35 @@
 #include <ViennaRNA/model.h>
 #include <ViennaRNA/utils/basic.h>
 
-/* Present in some versions' headers and not others; fall back rather than
-   fail the build over a version string. */
+/*
+ * Engine version.
+ *
+ * The first build printed "ViennaRNA unknown", because VRNA_VERSION is not
+ * in the headers this includes -- it lives in the configure-generated
+ * vrna_config.h. "unknown" is not an acceptable answer here: the entire
+ * reason this function exists is that an MFE without its engine version,
+ * parameter set, dangles model and temperature cannot be reproduced, and a
+ * provenance field that says "unknown" is worse than none because it looks
+ * like it was checked.
+ *
+ * So: take it from the header when present, otherwise from the build script,
+ * which knows exactly which tarball it downloaded. Only if both are missing
+ * does it fail the build, which is the right outcome -- better a broken
+ * build than values stamped with a version nobody can confirm.
+ */
+#if defined(__has_include)
+#  if __has_include(<ViennaRNA/vrna_config.h>)
+#    include <ViennaRNA/vrna_config.h>
+#  endif
+#endif
+
 #ifndef VRNA_VERSION
-#  ifdef PACKAGE_VERSION
+#  ifdef VI_BUILD_VERSION
+#    define VRNA_VERSION VI_BUILD_VERSION
+#  elif defined(PACKAGE_VERSION)
 #    define VRNA_VERSION PACKAGE_VERSION
 #  else
-#    define VRNA_VERSION "unknown"
+#    error "no ViennaRNA version available; refusing to stamp values 'unknown'"
 #  endif
 #endif
 
