@@ -138,6 +138,15 @@ if [ ! -f install-wasm/lib/libRNA.a ]; then
 fi
 ls -l install-wasm/lib/libRNA.a
 
+step "check the glue against the installed headers"
+# The previous run failed here on an API that changed between versions.
+# Printing the declarations the compiler will actually see makes the next
+# mismatch obvious from the log instead of costing another round trip.
+grep -n -A3 -E '^[a-z].*vrna_(pf_)?fold *\(' \
+  "ViennaRNA-$VERSION/install-wasm/include/ViennaRNA/fold.h" \
+  "ViennaRNA-$VERSION/install-wasm/include/ViennaRNA/part_func.h" 2>/dev/null \
+  | head -40 || echo "(headers not where expected)"
+
 step "link the browser module"
 cd "$WORK"
 emcc "$SCRIPT_DIR/vienna_glue.c" \
