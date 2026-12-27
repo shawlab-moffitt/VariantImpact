@@ -42,6 +42,14 @@ export const ATTRIBUTION =
  *  was specified from asks for exactly these three. */
 export const WINDOWS = Object.freeze([50, 100, 200]);
 
+/** Folding is computed only this close to a junction. Beyond it the question
+ *  the number would answer is not the question the report is asking. */
+export const NEAR_JUNCTION_NT = 200;
+
+/** Sequence taken either side of the variant, enough to serve the widest
+ *  window without re-slicing per window. */
+export const CONTEXT_NT = 250;
+
 let modulePromise = null;
 let engineId = null;
 
@@ -167,8 +175,21 @@ export async function foldingChange(context, index, alt, { windows = WINDOWS } =
       'not A, C, G or U.');
   }
 
+  // Agreement has two parts, and checking only the first is not enough.
+  //
+  // MAPT +19C>G makes the case: over +/-50, +/-100 and +/-200 nt of real
+  // genomic context it gives -2.8, -2.1 and -4.7 kcal/mol. Every sign is
+  // negative, so a sign test calls that consistent -- while the value a
+  // report would quote is less than half what an equally defensible window
+  // says. Magnitude has to be checked too, or the number carries a
+  // confidence the windows do not support.
   const signs = new Set(ok.map((w) => (w.ddG > 0.01 ? '+' : w.ddG < -0.01 ? '-' : '0')));
-  const consistent = signs.size === 1;
+  const sameSign = signs.size === 1;
+  const vals = ok.map((w) => w.ddG);
+  const spread = Math.max(...vals) - Math.min(...vals);
+  const largest = Math.max(...vals.map(Math.abs));
+  const sameMagnitude = spread <= Math.max(1.0, 0.5 * largest);
+  const consistent = sameSign && sameMagnitude;
   const mid = ok.find((w) => w.flank === 100) || ok[Math.floor(ok.length / 2)];
   const truncated = ok.filter((w) => w.truncated).map((w) => w.flank);
 
@@ -192,12 +213,18 @@ export async function foldingChange(context, index, alt, { windows = WINDOWS } =
       })),
       quotedWindow: mid.flank,
       consistent,
+      sameSign,
+      spread: Number(spread.toFixed(2)),
       ...(consistent ? {} : {
         windowWarning:
-          'the sign of the change is not the same at every window. MFE folding ' +
-          'has no natural boundary, so these are different quantities rather ' +
-          'than better and worse estimates of one. No single value here should ' +
-          'be quoted on its own.',
+          (sameSign
+            ? `every window agrees on the direction, but the size ranges over ` +
+              `${spread.toFixed(2)} kcal/mol (${Math.min(...vals).toFixed(2)} to ` +
+              `${Math.max(...vals).toFixed(2)}). `
+            : 'the windows do not even agree on the direction of the change. ') +
+          'MFE folding has no natural boundary, so these are different ' +
+          'quantities rather than better and worse estimates of one. The ' +
+          'quoted value should not be carried away from this table on its own.',
       }),
       ...(truncated.length ? {
         truncatedWindows: truncated,

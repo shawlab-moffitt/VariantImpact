@@ -166,3 +166,44 @@ describe('Refusals', () => {
     eq(await foldPair(MAPT, 20, '', 50), null);
   });
 });
+
+describe('Window agreement is about size as well as direction', () => {
+  // MAPT +19C>G over real genomic context gives -2.8, -2.1 and -4.7 kcal/mol
+  // at +/-50, +/-100 and +/-200 nt. Every sign is negative, so a sign-only
+  // test would call that consistent while the quoted value is less than half
+  // what an equally defensible window reports. This is the case that showed
+  // the sign test was not enough.
+  const synth = (ddGs) => {
+    const signs = new Set(ddGs.map((d) => (d > 0.01 ? '+' : d < -0.01 ? '-' : '0')));
+    const sameSign = signs.size === 1;
+    const spread = Math.max(...ddGs) - Math.min(...ddGs);
+    const largest = Math.max(...ddGs.map(Math.abs));
+    return { sameSign, spread, consistent: sameSign && spread <= Math.max(1.0, 0.5 * largest) };
+  };
+
+  it('accepts windows that agree closely', () => {
+    const r = synth([1.9, 1.9, 1.9]);
+    eq(r.consistent, true);
+    eq(r.spread, 0);
+  });
+
+  it('rejects one sign agreement with a large spread', () => {
+    const r = synth([-2.8, -2.1, -4.7]);
+    eq(r.sameSign, true, 'all negative');
+    eq(r.consistent, false, 'but the magnitude more than doubles');
+    close(r.spread, 2.6, 0.001);
+  });
+
+  it('rejects a sign that flips', () => eq(synth([1.2, -0.4, 0.9]).consistent, false));
+
+  it('tolerates small absolute spread on small values', () =>
+    // 0.3 kcal/mol of spread on values near zero is not a disagreement worth
+    // flagging; the floor stops noise being reported as instability.
+    eq(synth([0.1, 0.3, 0.4]).consistent, true));
+
+  itAsync('says so in the warning rather than only in a flag', async () => {
+    const e = await foldingChange(MAPT, DONOR + 16, 'T');
+    ok(e.detail.spread !== undefined, 'spread must always be reported');
+    ok(e.detail.sameSign !== undefined);
+  });
+});

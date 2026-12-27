@@ -26,6 +26,7 @@ import * as cbio from './data/cbioportal.js';
 import * as gnomad from './data/gnomad.js';
 import { spliceProximity, proteinPredictorCaveat } from './modules/spliceproximity.js';
 import * as splicetable from './data/splicetable.js';
+import * as rnafold from './data/rnafold.js';
 
 export class Pipeline {
   constructor({ onStep = () => {} } = {}) {
@@ -297,6 +298,39 @@ export class Pipeline {
       } catch (e) {
         report.stages.spliceDeepModel = unavailable(`splice table lookup failed: ${e.message}`);
       }
+      // Pre-mRNA folding. Only near a junction: a free energy difference
+      // computed in the middle of an exon answers no question anybody asked,
+      // and running it everywhere would spend a 764 kB download on noise.
+      // The engine is therefore fetched on demand, not at page load.
+      try {
+        const px = report.stages.spliceProximity?.value;
+        if (px && px.distance <= rnafold.NEAR_JUNCTION_NT) {
+          const ctx = tx.genomicSlice(variant.pos - rnafold.CONTEXT_NT,
+                                      variant.pos + rnafold.CONTEXT_NT);
+          if (ctx) {
+            const idx = Math.min(rnafold.CONTEXT_NT, variant.pos - 1);
+            report.stages.rnaFolding = await rnafold.foldingChange(ctx, idx, variant.alt);
+            const f = report.stages.rnaFolding;
+            this.step('rna folding', f.reason ? 'warning' : 'ok',
+              f.reason ? f.reason.slice(0, 110)
+                : `${f.value >= 0 ? '+' : ''}${f.value} kcal/mol over \u00b1${f.detail.quotedWindow} nt` +
+                  `${f.detail.consistent ? '' : ' (sign varies by window)'}`);
+          } else {
+            report.stages.rnaFolding = unavailable(
+              'the reference cache does not hold enough sequence around this ' +
+              'position to fold it');
+          }
+        } else if (px) {
+          report.stages.rnaFolding = unavailable(
+            `this variant is ${px.distance} nt from the nearest junction. Folding ` +
+            `is computed only within ${rnafold.NEAR_JUNCTION_NT} nt of one, where a ` +
+            `structural change bears on splice-site recognition.`,
+            { detail: { notAttempted: true, distance: px.distance } });
+        }
+      } catch (e) {
+        report.stages.rnaFolding = unavailable(`the folding engine could not be run: ${e.message}`);
+      }
+
       report.stages.spliceOnnx = await scoreWithOnnxModel(null);
       const n = models.donor.value?.n ?? 0;
       this.step('phase 4: splicing', n ? 'ok' : 'warning',

@@ -28,6 +28,8 @@ const EXAMPLES = [
   // consensus window, so the splicing section says it cannot assess it
   // rather than staying silent.
   { label: 'CD33 rs12459419 (splicing)', variant: 'chr19:g.51225221C>T', gene: 'CD33' },
+  { label: 'MAPT +16C>T (hairpin)', variant: 'chr17:g.46010418C>T', gene: 'MAPT' },
+  { label: 'MAPT +19C>G (rearranges)', variant: 'chr17:g.46010421C>G', gene: 'MAPT' },
 ];
 
 let pipeline = null;
@@ -353,6 +355,42 @@ function renderReport(r) {
                   { class: x.delta >= 0.2 ? null : 'muted' },
                   el('td', {}, x.kind), el('td', {}, x.delta.toFixed(2)),
                   el('td', {}, x.offset)))))),
+        el('div', { class: 'reason' }, e.detail.caveat))));
+  }
+  if (r.stages.rnaFolding) {
+    p4.push(evidenceRow('Pre-mRNA folding change', r.stages.rnaFolding, (v, e) =>
+      el('div', {},
+        el('div', {},
+          el('span', { class: `val ${v < 0 ? 'neg' : v > 0 ? 'pos' : ''}` },
+            `${v >= 0 ? '+' : ''}${v.toFixed(2)} kcal/mol`),
+          el('span', { class: 'method' },
+            ` over \u00b1${e.detail.quotedWindow} nt — ${e.detail.interpretation}`)),
+
+        // Every window, because the quoted one is a choice and the reader
+        // should see what the others said.
+        el('table', { class: 'data' },
+          el('thead', {}, el('tr', {},
+            ['Window', 'Reference', 'Alternate', '\u0394\u0394G', 'Pairs moved'].map((h) => el('th', {}, h)))),
+          el('tbody', {}, e.detail.windows.map((w) => el('tr',
+            { class: w.flank === e.detail.quotedWindow ? 'hit' : null },
+            el('td', {}, `\u00b1${w.flank}${w.truncated ? ' (short)' : ''}`),
+            el('td', {}, w.referenceMfe.toFixed(2)),
+            el('td', {}, w.alternateMfe.toFixed(2)),
+            el('td', {}, `${w.ddG >= 0 ? '+' : ''}${w.ddG.toFixed(2)}`),
+            el('td', {}, w.pairsChanged === null ? '\u2014' : String(w.pairsChanged)))))),
+
+        // Structures, at the quoted window only: three dot-bracket pairs
+        // would be unreadable and the table above already carries the rest.
+        (() => {
+          const w = e.detail.windows.find((x) => x.flank === e.detail.quotedWindow)
+                 || e.detail.windows[0];
+          return el('div', { class: 'seqcmp' },
+            el('div', {}, el('span', { class: 'lbl' }, 'ref '), el('code', {}, w.referenceStructure)),
+            el('div', {}, el('span', { class: 'lbl' }, 'alt '), el('code', {}, w.alternateStructure)));
+        })(),
+
+        e.detail.windowWarning ? el('div', { class: 'reason' }, e.detail.windowWarning) : null,
+        e.detail.truncationNote ? el('div', { class: 'reason' }, e.detail.truncationNote) : null,
         el('div', { class: 'reason' }, e.detail.caveat))));
   }
   if (r.stages.spliceOnnx) p4.push(evidenceRow('In-browser splice model', r.stages.spliceOnnx));
