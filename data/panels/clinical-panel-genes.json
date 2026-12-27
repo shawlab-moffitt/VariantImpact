@@ -699,5 +699,10 @@
   "UMPS": 7,
   "ZMYM3": 7,
   "ZNRF3": 7
+ },
+ "knownExclusions": {
+  "TERC": "telomerase RNA component: a non-coding RNA gene with no protein-coding transcript. The builder refuses it, correctly; this tool analyses coding consequences.",
+  "ALK": "cached under schema 1, whose 600 kb single-request limit left it with no sequence. Schema 2 fetches such genes per segment; it will be stored on the next full refresh.",
+  "RYBP": "Ensembl offers no transcript with a complete CDS (the selected one is 655 nt, not a whole number of codons), so its translation is truncated. Now detected and warned about at build time rather than silently stored."
  }
 }

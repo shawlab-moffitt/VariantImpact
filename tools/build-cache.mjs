@@ -214,8 +214,34 @@ export async function buildGene(symbol, { deadline = Date.now() + retryPolicy.pe
   const keptTranscripts = transcripts.filter(
     (t) => t.biotype === 'protein_coding' || t.isMane || t.isCanonical);
 
-  const primary = transcripts.find((t) => t.hasTranslation);
+  // Prefer a transcript whose CDS is a whole number of codons. Ensembl marks
+  // some transcripts as having an incomplete CDS (cds_start_NF/cds_end_NF),
+  // and translating one yields a truncated protein that will never match the
+  // stored reference -- RYBP was selected this way and reconstructed to 17
+  // residues against a 218-residue reference. The exon and translation data
+  // needed to check this already arrived with the expanded lookup, so this
+  // costs no extra request.
+  const cdsCodonComplete = (t) => {
+    const raw0 = (g.Transcript || []).find((x) => x.id === t.id);
+    const ex = (raw0?.Exon || []).map((e) => ({ start: e.start, end: e.end }));
+    const tr = raw0?.Translation;
+    if (!ex.length || !tr) return null;                   // unknown, decide later
+    let n = 0;
+    for (const e of ex) {
+      const a = Math.max(e.start, tr.start), b = Math.min(e.end, tr.end);
+      if (a <= b) n += b - a + 1;
+    }
+    return n > 0 && n % 3 === 0;
+  };
+  const coding = transcripts.filter((t) => t.hasTranslation);
+  const primary = coding.find((t) => cdsCodonComplete(t) === true)
+    ?? coding.find((t) => cdsCodonComplete(t) === null)
+    ?? coding[0];
   if (!primary) throw new Error(`${symbol}: no protein-coding transcript`);
+  if (cdsCodonComplete(primary) === false) {
+    console.warn(`    ${symbol}: no transcript has a complete CDS; ` +
+      `using ${primary.id}, whose translation will be truncated`);
+  }
 
   // Exon model, from the record already returned by the expanded gene lookup
   // where possible, to spare the service another slow request.

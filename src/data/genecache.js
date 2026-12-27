@@ -191,8 +191,28 @@ export function verifyAgainstRecord(rec, tx) {
     return { ok: false, reason: 'no reference translation in the cached record' };
   }
   const mine = ours.protein.replace(/\*$/, '');
-  if (mine === theirs.replace(/\*$/, '')) {
+  const ref = theirs.replace(/\*$/, '');
+  if (mine === ref) {
     return { ok: true, length: mine.length, reference: rec.model.translationId };
+  }
+  // Non-AUG initiation. A near-cognate start codon (CUG, GUG, UUG) still
+  // loads initiator methionine, so Ensembl writes M at residue 1 while a
+  // literal translation of the genomic sequence gives the codon's own amino
+  // acid. MYC, VEGFA and WT1 all do this. Reporting it as a mismatch would
+  // mean three genes permanently failing verification for being annotated
+  // correctly, which teaches the reader to ignore the check.
+  if (mine.length === ref.length && ref[0] === 'M' && mine[0] !== 'M' &&
+      mine.slice(1) === ref.slice(1)) {
+    return {
+      ok: true,
+      length: mine.length,
+      reference: rec.model.translationId,
+      note:
+        `residue 1 translates as ${mine[0]} from a near-cognate start codon; ` +
+        `initiator methionine is loaded regardless, so the reference reads M. ` +
+        `Every other residue is identical.`,
+      nonCanonicalStart: true,
+    };
   }
   let firstDiff = -1;
   for (let i = 0; i < Math.max(mine.length, theirs.length); i++) {

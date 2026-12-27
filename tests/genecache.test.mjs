@@ -180,3 +180,44 @@ describe('Cache lookup and graceful absence', () => {
     ok(e.reason.includes('falling back'));
   });
 });
+
+describe('Non-AUG initiation is a convention, not a mismatch', () => {
+  // MYC, VEGFA and WT1 all start at a near-cognate codon. The initiator tRNA
+  // loads methionine whatever the codon reads, so Ensembl's reference begins
+  // with M while a literal translation of the genome gives L. Three genes
+  // failing verification for being annotated correctly would teach a reader
+  // to ignore the check, which is worse than not having one.
+  const recFor = (proteinSeq) => ({
+    model: { translationId: 'ENSP_TEST', proteinSeq },
+  });
+  const txFor = (protein) => ({ proteinSequence: () => ({ protein }) });
+
+  it('accepts a first residue that differs only by the initiator convention', () => {
+    const v = verifyAgainstRecord(recFor('MDFFRVVE'), txFor('LDFFRVVE*'));
+    eq(v.ok, true);
+    eq(v.nonCanonicalStart, true);
+    ok(v.note.includes('near-cognate'));
+    ok(v.note.includes('Every other residue is identical'));
+  });
+
+  it('still rejects a difference anywhere past residue 1', () => {
+    const v = verifyAgainstRecord(recFor('MDFFRVVE'), txFor('LDFFRVVQ*'));
+    eq(v.ok, false);
+    eq(v.nonCanonicalStart, undefined);
+  });
+
+  it('still rejects a length difference', () => {
+    eq(verifyAgainstRecord(recFor('MDFFRVVE'), txFor('LDFFRVV*')).ok, false);
+  });
+
+  it('does not excuse a reference that itself lacks the initiator', () => {
+    // Only the ours-is-not-M / theirs-is-M direction is the convention.
+    eq(verifyAgainstRecord(recFor('LDFFRVVE'), txFor('MDFFRVVE*')).ok, false);
+  });
+
+  it('reports an exact match without the note', () => {
+    const v = verifyAgainstRecord(recFor('MDFFRVVE'), txFor('MDFFRVVE*'));
+    eq(v.ok, true);
+    eq(v.note, undefined);
+  });
+});
