@@ -42,8 +42,10 @@ jobs:
       - name: Build RNAlib to WebAssembly
         env:
           VIENNA_VERSION: ${{ github.event.inputs.vienna_version || '2.6.4' }}
-          GLUE: ${{ github.workspace }}/tools/wasm/vienna_glue.c
           OUT_DIR: ${{ github.workspace }}/public/wasm
+          # Used only to raise the API rate limit when looking up the release
+          # asset; the download itself is public.
+          GITHUB_TOKEN: ${{ github.token }}
         run: bash tools/wasm/build-vienna-wasm.sh
 
       - name: Show what was produced

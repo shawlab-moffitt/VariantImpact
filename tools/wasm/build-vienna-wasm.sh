@@ -2,62 +2,98 @@
 # Build ViennaRNA's RNAlib to WebAssembly.
 #
 # WHY A BUILD AND NOT A DOWNLOAD
-# There is no official ViennaRNA WebAssembly distribution. The alternative
-# was a hand-written folding model in JavaScript, and the usual outcome of
-# that is visible in the wild: one project ships a Nussinov fallback whose
-# "energy" is -1.5 x the pair count. A number of that kind is indistinguishable
-# from a real free energy in a report and is exactly what this codebase
-# refuses to produce. So: the real engine, compiled, or nothing.
+# There is no official ViennaRNA WebAssembly distribution. The alternative was
+# a hand-written folding model in JavaScript, and the usual outcome of that is
+# visible in the wild: one project ships a Nussinov fallback whose "energy" is
+# -1.5 x the pair count. In a report that is indistinguishable from a real free
+# energy, and it is exactly what this codebase refuses to produce. Real engine
+# or nothing.
 #
 # WHY IN CI
-# emscripten is a large toolchain and the result is a binary artifact. Building
-# it in CI means the .wasm shipped to the site is reproducible from source by
-# anyone reading the workflow, rather than a blob someone committed once.
+# emscripten is a large toolchain and the output is a binary. Building it on a
+# runner means the .wasm the site serves is reproducible from source by anyone
+# reading the workflow, not a blob somebody committed once.
 #
-# Configure flags follow EternaJS, which has compiled these engines for a
-# production browser application for years.
+# THE SOURCE URL IS DISCOVERED, NOT GUESSED
+# The first attempt at this script constructed a download URL from the version
+# string and failed in 35 seconds, before compiling anything -- and neither the
+# project homepage nor its docs publish a stable tarball path. So the release
+# asset is looked up through the GitHub API, which a runner can always reach,
+# and the script says what it found. Guessing a URL twice is not a strategy.
 set -euo pipefail
 
 VERSION="${VIENNA_VERSION:-2.6.4}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT="${OUT_DIR:-$(pwd)/public/wasm}"
 WORK="${WORK_DIR:-$(pwd)/.wasm-build}"
 
+step() { printf '\n=== %s ===\n' "$*"; }
+
+step "toolchain"
 command -v emcc >/dev/null || { echo "emcc not found: activate emsdk first" >&2; exit 1; }
+emcc --version | head -1
 
 mkdir -p "$WORK" "$OUT"
 cd "$WORK"
 
+step "locate ViennaRNA $VERSION source"
 if [ ! -d "ViennaRNA-$VERSION" ]; then
-  curl -fsSLO "https://www.tbi.univie.ac.at/RNA/download/sourcecode/${VERSION%%.*}_${VERSION#*.}/ViennaRNA-$VERSION.tar.gz" \
-    || curl -fsSLO "https://www.tbi.univie.ac.at/RNA/packages/source/ViennaRNA-$VERSION.tar.gz"
-  tar xzf "ViennaRNA-$VERSION.tar.gz"
-fi
+  API="https://api.github.com/repos/ViennaRNA/ViennaRNA/releases/tags/v$VERSION"
+  AUTH=()
+  [ -n "${GITHUB_TOKEN:-}" ] && AUTH=(-H "Authorization: Bearer $GITHUB_TOKEN")
+  echo "asking $API"
+  REL="$(curl -fsSL "${AUTH[@]}" -H 'Accept: application/vnd.github+json' "$API")" || {
+    echo "could not read the release metadata for v$VERSION" >&2; exit 1; }
 
+  URL="$(printf '%s' "$REL" | python3 -c '
+import json,sys,re
+rel=json.load(sys.stdin)
+assets=rel.get("assets",[])
+names=[a["name"] for a in assets]
+hit=[a for a in assets if re.fullmatch(r"ViennaRNA-.*\.tar\.gz", a["name"])]
+if not hit:
+    sys.stderr.write("no ViennaRNA-*.tar.gz asset on this release.\nassets: %s\n" % names)
+    sys.exit(1)
+print(hit[0]["browser_download_url"])
+')" || exit 1
+  echo "downloading $URL"
+  curl -fsSL -o "src.tar.gz" "$URL"
+  tar xzf src.tar.gz
+  [ -d "ViennaRNA-$VERSION" ] || { echo "tarball did not unpack to ViennaRNA-$VERSION:" >&2; ls -1 >&2; exit 1; }
+fi
+echo "source at $WORK/ViennaRNA-$VERSION"
+
+step "configure and compile RNAlib"
 cd "ViennaRNA-$VERSION"
 if [ ! -f install-wasm/lib/libRNA.a ]; then
+  # Flags follow EternaJS, which has compiled these engines for a production
+  # browser application for years. Nothing speculative is added here: an
+  # unrecognised configure flag is how the previous attempt would have died
+  # next.
   emconfigure ./configure \
-    --without-perl --without-python --without-python3 --without-forester \
-    --without-kinfold --without-rnalocmin --without-gsl --without-svm \
-    --without-doc --disable-openmp --disable-shared --enable-static \
+    --without-perl --without-python --without-forester \
+    --without-kinfold --without-rnalocmin --without-gsl \
+    --disable-openmp --disable-shared --enable-static \
     --prefix="$(pwd)/install-wasm"
   emmake make -j"$(nproc 2>/dev/null || echo 2)" -C src
   emmake make -C src install
 fi
+ls -l install-wasm/lib/libRNA.a
 
+step "link the browser module"
 cd "$WORK"
-cp "$(dirname "$0")/vienna_glue.c" . 2>/dev/null || cp "${GLUE:-/dev/null}" . 2>/dev/null || true
-
-# Link RNAlib plus a tiny C surface into one ES module.
-emcc vienna_glue.c \
+emcc "$SCRIPT_DIR/vienna_glue.c" \
   -I"ViennaRNA-$VERSION/install-wasm/include" \
   "ViennaRNA-$VERSION/install-wasm/lib/libRNA.a" \
   -O3 \
   -s MODULARIZE=1 \
   -s EXPORT_ES6=1 \
-  -s ENVIRONMENT=web,worker \
+  -s ENVIRONMENT=web,worker,node \
   -s ALLOW_MEMORY_GROWTH=1 \
   -s EXPORTED_RUNTIME_METHODS='["ccall","cwrap","UTF8ToString","stringToUTF8","lengthBytesUTF8"]' \
   -s EXPORTED_FUNCTIONS='["_vi_fold","_vi_pf_fold","_vi_version","_vi_params_id","_malloc","_free"]' \
   -o "$OUT/vienna.mjs"
 
-echo "built: $OUT/vienna.mjs + vienna.wasm (ViennaRNA $VERSION)"
+step "done"
+ls -lh "$OUT"
+echo "ViennaRNA $VERSION -> $OUT/vienna.mjs"
