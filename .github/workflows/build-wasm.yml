@@ -50,42 +50,28 @@ jobs:
           set -o pipefail
           bash tools/wasm/build-vienna-wasm.sh 2>&1 | tee /tmp/build.log
 
-      # Two failed runs produced nothing but "Process completed with exit
-      # code 1". Step logs need an authenticated download, but ANNOTATIONS
-      # appear on the run summary -- so on failure the tail of the log is
-      # re-emitted as annotations and the failure becomes readable without
-      # fetching anything.
-      - name: Put the failure where it can be read
-        if: failure()
-        run: |
-          echo "::group::build log (last 120 lines)"
-          tail -120 /tmp/build.log 2>/dev/null || echo "(no log was written)"
-          echo "::endgroup::"
-          if [ -s /tmp/build.log ]; then
-            tail -20 /tmp/build.log | while IFS= read -r line; do
-              printf '::error::%s\n' "${line//$'\r'/}"
-            done
-          else
-            echo "::error::the build script produced no output at all, so it failed before its first phase header"
-          fi
-
-      - name: Keep the log whatever happened
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: /tmp/build.log
-          if-no-files-found: warn
-          retention-days: 14
 
       - name: Show what was produced
         run: |
-          ls -lh public/wasm/
-          echo "--- exported symbols the module must carry ---"
-          for s in _vi_fold _vi_pf_fold _vi_version _vi_params_id; do
-            if grep -q "$s" public/wasm/vienna.mjs; then echo "  present: $s"
-            else echo "  MISSING: $s"; exit 1; fi
-          done
+          set -o pipefail
+          {
+            ls -lh public/wasm/
+            echo "--- exports actually present in the wasm ---"
+            # Reading the .mjs for symbol names was wrong: at -O3 the names
+            # need not appear there literally. Ask the binary instead, and
+            # only warn, because the node check below is the real test of
+            # whether the functions can be called.
+            if command -v wasm-objdump >/dev/null; then
+              wasm-objdump -x public/wasm/vienna.wasm | grep -i 'func\[' | head -20 || true
+            fi
+            for s in vi_fold vi_pf_fold vi_version vi_params_id; do
+              if grep -qa "$s" public/wasm/vienna.wasm public/wasm/vienna.mjs; then
+                echo "  found: $s"
+              else
+                echo "  not found by name: $s (may still be callable; the fold check decides)"
+              fi
+            done
+          } 2>&1 | tee -a /tmp/build.log
 
       # Fold a sequence whose structure is not in dispute, and print the
       # result so a human can compare it against a reference RNAfold run
@@ -118,10 +104,39 @@ jobs:
           console.log('MAPT +16:', mut.structure, mut.mfe.toFixed(2));
           console.log('ddG     :', (mut.mfe - wt.mfe).toFixed(2), 'kcal/mol (alt minus ref)');
           JS
-          node /tmp/check.mjs
+          set -o pipefail
+          node /tmp/check.mjs 2>&1 | tee -a /tmp/build.log
 
       - uses: actions/upload-artifact@v4
         with:
           name: vienna-wasm
           path: public/wasm/
+          retention-days: 14
+
+      # Annotations are the only part of a run readable without an
+      # authenticated log download, so the tail of the log is re-emitted as
+      # ::error:: lines. This sits LAST on purpose: when it sat directly
+      # after the build step, a later step's failure left failure() false at
+      # the time it ran, and run #5 reported nothing but "exit code 1".
+      - name: Put the failure where it can be read
+        if: failure()
+        run: |
+          echo "::group::build log (last 150 lines)"
+          tail -150 /tmp/build.log 2>/dev/null || echo "(no log was written)"
+          echo "::endgroup::"
+          if [ -s /tmp/build.log ]; then
+            tail -25 /tmp/build.log | while IFS= read -r line; do
+              printf '::error::%s\n' "${line//$'\r'/}"
+            done
+          else
+            echo "::error::no log was written, so the failure was before the build step"
+          fi
+
+      - name: Keep the log whatever happened
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: /tmp/build.log
+          if-no-files-found: warn
           retention-days: 14
