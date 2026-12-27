@@ -154,12 +154,15 @@ ls "ViennaRNA-$VERSION/install-wasm/include/ViennaRNA/plotting/layouts.h" \
 # The declaration above is only safe if the symbol is really in the archive.
 # Checking here turns a missing symbol into one clear line instead of a wall
 # of wasm-ld output.
+echo "coordinate functions the installed header declares:"
+{ grep -nE '^[a-z_]*xy_coordinates|vrna_plot_coords' \
+    "ViennaRNA-$VERSION/install-wasm/include/ViennaRNA/plotting/layouts.h" 2>/dev/null || true; } | head -10 || true
 echo "layout symbol in libRNA.a:"
 if command -v emnm >/dev/null; then NM=emnm; elif command -v llvm-nm >/dev/null; then NM=llvm-nm; else NM=""; fi
 if [ -n "$NM" ]; then
   COUNT=$({ "$NM" "ViennaRNA-$VERSION/install-wasm/lib/libRNA.a" 2>/dev/null || true; } \
-            | grep -c "naview_xy_coordinates" || true)
-  echo "  naview_xy_coordinates occurrences: ${COUNT:-0}"
+            | grep -c "simple_xy_coordinates" || true)
+  echo "  simple_xy_coordinates occurrences: ${COUNT:-0}"
 else
   echo "  (no nm available; the link will decide)"
 fi
@@ -183,7 +186,7 @@ emcc "$SCRIPT_DIR/vienna_glue.c" \
   -s ENVIRONMENT=web,worker,node \
   -s ALLOW_MEMORY_GROWTH=1 \
   -s EXPORTED_RUNTIME_METHODS='["ccall","cwrap","UTF8ToString","stringToUTF8","lengthBytesUTF8"]' \
-  -s EXPORTED_FUNCTIONS='["_vi_fold","_vi_pf_fold","_vi_version","_vi_params_id","_vi_naview_coords","_malloc","_free"]' \
+  -s EXPORTED_FUNCTIONS='["_vi_fold","_vi_pf_fold","_vi_version","_vi_params_id","_vi_layout_coords","_malloc","_free"]' \
   -o "$OUT/vienna.mjs"
 
 step "done"

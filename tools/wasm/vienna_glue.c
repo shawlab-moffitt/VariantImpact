@@ -23,29 +23,19 @@
 /*
  * Structure layout.
  *
- * The build installs no plotting header: `make -C src/ViennaRNA install`
- * puts utils/, loops/ and the rest in place but not plotting/, so both
- * spellings of the layout header are absent. The function is still in
- * libRNA.a, so it is declared here instead.
+ * The header IS installed -- an earlier check said otherwise, but that check
+ * was killed by a set -e bug before it could print. What it does not declare
+ * is naview_xy_coordinates. The compiler said so and named the alternative:
  *
- * Declaring a function whose header is missing is normally a way to get a
- * silent mismatch. It is safe in this one case because the signature has
- * been stable across ViennaRNA 2.x, and because a wrong one cannot pass
- * quietly: the link either resolves the symbol or fails loudly, and the
- * build checks the symbol is present before trying.
+ *   error: call to undeclared function 'naview_xy_coordinates'
+ *   note: 'simple_xy_coordinates' declared here
+ *
+ * So the simple layout it is. It draws loops as regular polygons rather than
+ * naview's nicer spacing, which is a cosmetic difference in a diagram whose
+ * job is to show where one base sits; it is the algorithm ViennaRNA ships
+ * and declares, which matters more than prettiness.
  */
-#if defined(__has_include)
-#  if __has_include(<ViennaRNA/plotting/layouts.h>)
-#    include <ViennaRNA/plotting/layouts.h>
-#    define VI_HAVE_LAYOUT_HEADER 1
-#  elif __has_include(<ViennaRNA/plot_layouts.h>)
-#    include <ViennaRNA/plot_layouts.h>
-#    define VI_HAVE_LAYOUT_HEADER 1
-#  endif
-#endif
-#ifndef VI_HAVE_LAYOUT_HEADER
-extern int naview_xy_coordinates(short *pair_table, float *X, float *Y);
-#endif
+#include <ViennaRNA/plotting/layouts.h>
 #if defined(__has_include)
 #  if __has_include(<ViennaRNA/utils/structures.h>)
 #    include <ViennaRNA/utils/structures.h>
@@ -118,21 +108,20 @@ const char *vi_params_id(void) {
 /*
  * Layout coordinates for a secondary structure.
  *
- * Writes one (x, y) per base into caller-allocated float arrays, using
- * ViennaRNA's naview layout -- the same geometry RNAfold's own plots use.
- * Returns the number of coordinates written, or 0 on failure.
+ * Writes one (x, y) per base into caller-allocated float arrays and returns
+ * the number written, or 0 on failure.
  *
  * Computing the layout here rather than in JavaScript matters for the same
  * reason the folding does: a hand-rolled layout would be a different
  * algorithm wearing the same name, and the picture would stop matching the
  * structure the energies were computed from.
  */
-int vi_naview_coords(const char *structure, float *x, float *y) {
+int vi_layout_coords(const char *structure, float *x, float *y) {
   if (!structure || !x || !y) return 0;
   short *pt = vrna_ptable(structure);
   if (!pt) return 0;
   int n = (int) strlen(structure);
-  int ret = naview_xy_coordinates(pt, x, y);
+  int ret = simple_xy_coordinates(pt, x, y);
   free(pt);
   return ret > 0 ? n : 0;
 }

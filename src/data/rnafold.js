@@ -104,7 +104,7 @@ export async function fold(sequence) {
 }
 
 /**
- * Layout coordinates for a structure, from ViennaRNA's naview algorithm.
+ * Layout coordinates for a structure, from ViennaRNA's own layout code.
  *
  * Returns one {x, y} per base, or null when the loaded engine predates this
  * export. Null rather than a thrown error, and rather than a layout computed
@@ -117,14 +117,14 @@ export async function fold(sequence) {
 export async function layoutCoords(structure) {
   if (!structure) return null;
   const M = await loadEngine();
-  if (typeof M._vi_naview_coords !== 'function') return null;
+  if (typeof M._vi_layout_coords !== 'function') return null;
   const n = structure.length;
   const sp = M._malloc(n + 1);
   const xp = M._malloc(4 * (n + 2));
   const yp = M._malloc(4 * (n + 2));
   try {
     M.stringToUTF8(structure, sp, n + 1);
-    const got = M.ccall('vi_naview_coords', 'number',
+    const got = M.ccall('vi_layout_coords', 'number',
                         ['number', 'number', 'number'], [sp, xp, yp]);
     if (!got) return null;
     const out = [];
