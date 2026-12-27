@@ -21,6 +21,9 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    # The script keeps its own per-gene and whole-job budgets; this is the
+    # backstop if it ever fails to honour them.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

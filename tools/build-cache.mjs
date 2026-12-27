@@ -58,17 +58,35 @@ export const retryPolicy = {
   maxDelayMs: 30_000,
   politeDelayMs: 400,
   timeoutMs: 60_000,
+  /** Give up on one gene after this long and move to the next. Without it a
+   *  single badly-behaving request can burn 6 attempts x (60 s timeout +
+   *  30 s backoff), and 25 genes of that would stall a refresh for hours. */
+  perGeneBudgetMs: 180_000,
+  /** Stop starting new genes past this point, so the job always terminates. */
+  totalBudgetMs: 45 * 60_000,
 };
+
+export class BudgetExceeded extends Error {
+  constructor(what) { super(what); this.name = 'BudgetExceeded'; this.budget = true; }
+}
 export function setRetryPolicy(p) { Object.assign(retryPolicy, p); }
 
 /** Ensembl is slow and intermittently 5xx; be patient rather than clever. */
 async function getJSON(url, {
   attempts = retryPolicy.attempts, timeoutMs = retryPolicy.timeoutMs, label = '',
+  deadline = Infinity,
 } = {}) {
   let last;
   for (let i = 1; i <= attempts; i++) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) {
+      throw new BudgetExceeded(
+        (label || url) + ': time budget exhausted after ' + (i - 1) + ' attempt(s)' +
+        (last ? ' (last: ' + last + ')' : ''));
+    }
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    // Never wait past the gene's own deadline.
+    const timer = setTimeout(() => ctrl.abort(), Math.min(timeoutMs, remaining));
     try {
       const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
       clearTimeout(timer);
@@ -82,9 +100,15 @@ async function getJSON(url, {
       if (wait > 0) {
         process.stderr.write(`    ${label} ${last}; retry ${i}/${attempts} in ${Math.round(wait / 1000)}s\n`);
       }
+      if (Date.now() + wait >= deadline) {
+        throw new BudgetExceeded((label || url) + ': time budget exhausted (last: ' + last + ')');
+      }
       await sleep(wait);
     } catch (e) {
       clearTimeout(timer);
+      // A budget exception is a decision to stop, not a transient failure:
+      // letting the retry path swallow it would wasted another attempt.
+      if (e.budget) throw e;
       last = e.name === 'AbortError' ? `timeout after ${timeoutMs} ms` : e.message;
       if (retryPolicy.baseDelayMs > 0) {
         process.stderr.write(`    ${label} ${last}; retry ${i}/${attempts}\n`);
@@ -97,13 +121,13 @@ async function getJSON(url, {
 
 const sha256 = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 
-export async function buildGene(symbol) {
+export async function buildGene(symbol, { deadline = Date.now() + retryPolicy.perGeneBudgetMs } = {}) {
   const endpoints = [];
   const hit = (u) => { endpoints.push(u); return u; };
 
   const geneUrl = hit(`${ENSEMBL}/lookup/symbol/homo_sapiens/${encodeURIComponent(symbol)}` +
     `?content-type=application/json&expand=1&mane=1`);
-  const g = await getJSON(geneUrl, { label: `${symbol} gene` });
+  const g = await getJSON(geneUrl, { label: `${symbol} gene`, deadline });
   if (!g || !g.id) throw new Error(`${symbol}: no gene record`);
 
   const canonicalId = String(g.canonical_transcript || '').split('.')[0];
@@ -136,7 +160,7 @@ export async function buildGene(symbol) {
   let translation = raw?.Translation || null;
   if (!exons.length || !translation) {
     const txUrl = hit(`${ENSEMBL}/lookup/id/${primary.id}?content-type=application/json&expand=1`);
-    const t = await getJSON(txUrl, { label: `${symbol} transcript` });
+    const t = await getJSON(txUrl, { label: `${symbol} transcript`, deadline });
     exons = (t.Exon || []).map((e) => ({ start: e.start, end: e.end }));
     translation = t.Translation || null;
   }
@@ -154,7 +178,7 @@ export async function buildGene(symbol) {
   if (span <= MAX_LOCUS_NT) {
     const seqUrl = hit(`${ENSEMBL}/sequence/region/human/${chrom}:${lo}..${hi}:1` +
       `?content-type=application/json&coord_system_version=${ASSEMBLY}`);
-    const s = await getJSON(seqUrl, { label: `${symbol} sequence` });
+    const s = await getJSON(seqUrl, { label: `${symbol} sequence`, deadline });
     if (!s?.seq) throw new Error(`${symbol}: no sequence returned`);
     if (s.seq.length !== span) {
       throw new Error(`${symbol}: sequence length ${s.seq.length} != requested ${span}`);
@@ -165,7 +189,7 @@ export async function buildGene(symbol) {
   // Reference protein, kept so the app can verify its own reconstruction
   // offline exactly as it does against the live service.
   const protUrl = hit(`${ENSEMBL}/sequence/id/${translation.id}?content-type=application/json&type=protein`);
-  const prot = await getJSON(protUrl, { label: `${symbol} protein` });
+  const prot = await getJSON(protUrl, { label: `${symbol} protein`, deadline });
 
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -246,11 +270,16 @@ export async function main() {
 
   const index = { schemaVersion: SCHEMA_VERSION, assembly: ASSEMBLY, builtAt: new Date().toISOString(), genes: {} };
   const failures = [];
+  const skipped = [];
+  const jobDeadline = Date.now() + retryPolicy.totalBudgetMs;
 
   for (const sym of symbols) {
+    if (Date.now() >= jobDeadline) { skipped.push(sym); continue; }
     process.stdout.write(`  ${sym.padEnd(12)}`);
     try {
-      const rec = await buildGene(sym);
+      const rec = await buildGene(sym, {
+        deadline: Math.min(Date.now() + retryPolicy.perGeneBudgetMs, jobDeadline),
+      });
       const problems = verify(rec);
       if (problems.length) throw new Error(`verification failed: ${problems.join('; ')}`);
       const file = join(OUT_DIR, `${rec.symbol.toUpperCase()}.json`);
@@ -269,8 +298,8 @@ export async function main() {
       console.log(`ok  ${rec.primary}  ${rec.model.proteinLength} aa  ${kb} KB` +
         (rec.model.locus ? '' : '  (no locus: too large)'));
     } catch (e) {
-      failures.push({ symbol: sym, error: e.message });
-      console.log(`FAILED  ${e.message}`);
+      failures.push({ symbol: sym, error: e.message, budget: !!e.budget });
+      console.log((e.budget ? 'TIMED OUT  ' : 'FAILED  ') + e.message);
     }
     await sleep(retryPolicy.politeDelayMs);   // be a considerate client
   }
@@ -286,11 +315,18 @@ export async function main() {
   await writeFile(indexFile, JSON.stringify(index, null, 1));
 
   console.log(`\n${Object.keys(index.genes).length} gene(s) in the cache, ` +
-    `${failures.length} failed this run.`);
+    `${failures.length} failed, ${skipped.length} skipped for time.`);
   if (failures.length) {
     for (const f of failures) console.log(`  - ${f.symbol}: ${f.error}`);
-    // A partial build is still useful; CI decides whether to treat it as fatal.
-    process.exitCode = failures.length === symbols.length ? 1 : 0;
+  }
+  if (skipped.length) {
+    console.log('  not attempted (job budget of ' +
+      Math.round(retryPolicy.totalBudgetMs / 60000) + ' min reached): ' + skipped.join(', '));
+    console.log('  rerun the workflow to continue; genes already cached are kept.');
+  }
+  // A partial build is still useful: only a total wipeout fails the job.
+  if (failures.length + skipped.length === symbols.length && symbols.length > 0) {
+    process.exitCode = 1;
   }
 }
 

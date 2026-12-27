@@ -7,7 +7,7 @@
  * below match live Ensembl responses observed in December 2026.
  */
 import { describe, it, itAsync, eq, ok } from './harness.mjs';
-import { buildGene, verify, setRetryPolicy } from '../tools/build-cache.mjs';
+import { buildGene, verify, setRetryPolicy, retryPolicy } from '../tools/build-cache.mjs';
 
 // Exercise the failure paths without sleeping through the real backoff.
 setRetryPolicy({ attempts: 2, baseDelayMs: 0, maxDelayMs: 0, politeDelayMs: 0 });
@@ -195,5 +195,53 @@ describe('Cache record verification', () => {
   it('rejects a record with no exons', () => {
     const r = good(); r.model.exons = [];
     ok(verify(r).some((p) => p.includes('no exons')));
+  });
+});
+
+describe('Time budgets', () => {
+  itAsync('abandons a gene once its budget is spent, instead of retrying forever', async () => {
+    // Real (small) delays, so the budget is what stops it rather than
+    // the attempt limit.
+    setRetryPolicy({ attempts: 99, baseDelayMs: 50, maxDelayMs: 50 });
+    const calls = stub(routes(), { fail: 'lookup/symbol' });
+    const t0 = Date.now();
+    let err = null;
+    try {
+      await buildGene('TESTG', { deadline: Date.now() + 120 });
+    } catch (e) { err = e; }
+    ok(err, 'should throw');
+    eq(err.budget, true, 'must be flagged as a budget failure, not a data failure');
+    ok(err.message.includes('time budget exhausted'), err.message);
+    ok(Date.now() - t0 < 5000, 'must give up promptly rather than exhausting 99 attempts');
+    ok(calls.length < 99, `made ${calls.length} calls; should have stopped early`);
+    setRetryPolicy({ attempts: 2, baseDelayMs: 0, maxDelayMs: 0, politeDelayMs: 0 });
+    restore();
+  });
+
+  itAsync('refuses to start a request when the deadline has already passed', async () => {
+    const calls = stub(routes());
+    let err = null;
+    try { await buildGene('TESTG', { deadline: Date.now() - 1 }); } catch (e) { err = e; }
+    eq(err?.budget, true);
+    eq(calls.length, 0, 'no request should be made past the deadline');
+    restore();
+  });
+
+  itAsync('distinguishes a budget timeout from a genuine data problem', async () => {
+    // A malformed response is a data failure, not a budget failure.
+    stub(routes({ 'sequence/region': { seq: 'ACGT' } }));
+    let err = null;
+    try { await buildGene('TESTG'); } catch (e) { err = e; }
+    ok(err, 'should throw');
+    ok(!err.budget, 'a length mismatch is not a budget failure');
+    restore();
+  });
+
+  it('declares budgets that bound the whole job', () => {
+    ok(retryPolicy.perGeneBudgetMs > 0, 'per-gene budget must be set');
+    ok(retryPolicy.totalBudgetMs >= retryPolicy.perGeneBudgetMs);
+    // 25 genes x the per-gene budget must not exceed the job budget by much,
+    // or the later genes would never be attempted on a bad night.
+    ok(retryPolicy.totalBudgetMs >= 10 * 60_000, 'job budget should allow a real run');
   });
 });
