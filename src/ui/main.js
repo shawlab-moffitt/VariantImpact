@@ -3,6 +3,7 @@
  */
 
 import { Pipeline } from '../app.js';
+import { drawStructure } from './rnaplot.js';
 import {
   el, section, evidenceRow, provenanceChip, exonTrack, domainTrack, sequenceLogo,
   seqCompare, renderStructure,
@@ -379,9 +380,34 @@ function renderReport(r) {
             el('td', {}, `${w.ddG >= 0 ? '+' : ''}${w.ddG.toFixed(2)}`),
             el('td', {}, w.pairsChanged === null ? '\u2014' : String(w.pairsChanged)))))),
 
-        // Structures, at the quoted window only: three dot-bracket pairs
-        // would be unreadable and the table above already carries the rest.
+        // Draw the structures when the engine can lay them out, and fall
+        // back to dot-bracket when it cannot. Two walls of brackets are a
+        // faithful representation of nothing a reader can use; the variant's
+        // position in them is exactly what they are trying to find.
         (() => {
+          const L = e.detail.layout;
+          if (L) {
+            const panel = (side, label) => {
+              const svg = drawStructure({
+                sequence: L[side].sequence,
+                structure: L[side].structure,
+                coords: L[side].coords,
+                highlight: L.variantIndex,
+                title: `${label} structure, variant marked`,
+                size: 300,
+              });
+              const box = el('figure', { class: 'rnafig' },
+                el('figcaption', {}, `${label} — \u00b1${L.flank} nt`));
+              if (svg) box.appendChild(svg);
+              return box;
+            };
+            return el('div', {},
+              el('div', { class: 'rnafigs' }, panel('reference', 'Reference'), panel('alternate', 'Alternate')),
+              el('div', { class: 'method' },
+                'Minimum free energy structure only. That is one member of an ' +
+                'ensemble, not the shape the molecule holds — a clean diagram ' +
+                'invites the opposite conclusion. The ringed base is the variant.'));
+          }
           const w = e.detail.windows.find((x) => x.flank === e.detail.quotedWindow)
                  || e.detail.windows[0];
           return el('div', { class: 'seqcmp' },

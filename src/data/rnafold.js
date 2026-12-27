@@ -103,6 +103,45 @@ export async function fold(sequence) {
   }
 }
 
+/**
+ * Layout coordinates for a structure, from ViennaRNA's naview algorithm.
+ *
+ * Returns one {x, y} per base, or null when the loaded engine predates this
+ * export. Null rather than a thrown error, and rather than a layout computed
+ * here: a module built before vi_naview_coords existed is still a perfectly
+ * good folding engine, so the report keeps its numbers and loses only the
+ * picture. Substituting a hand-rolled layout would be worse than no picture,
+ * because the drawing would no longer match the structure the energies
+ * describe.
+ */
+export async function layoutCoords(structure) {
+  if (!structure) return null;
+  const M = await loadEngine();
+  if (typeof M._vi_naview_coords !== 'function') return null;
+  const n = structure.length;
+  const sp = M._malloc(n + 1);
+  const xp = M._malloc(4 * (n + 2));
+  const yp = M._malloc(4 * (n + 2));
+  try {
+    M.stringToUTF8(structure, sp, n + 1);
+    const got = M.ccall('vi_naview_coords', 'number',
+                        ['number', 'number', 'number'], [sp, xp, yp]);
+    if (!got) return null;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      out.push({
+        x: M.HEAPF32[(xp >> 2) + i],
+        y: M.HEAPF32[(yp >> 2) + i],
+      });
+    }
+    return out.every((c) => Number.isFinite(c.x) && Number.isFinite(c.y)) ? out : null;
+  } catch {
+    return null;
+  } finally {
+    M._free(sp); M._free(xp); M._free(yp);
+  }
+}
+
 /** Paired/unpaired string comparison: which positions changed partner state. */
 export function pairingDelta(refStruct, altStruct) {
   if (!refStruct || !altStruct || refStruct.length !== altStruct.length) return null;
@@ -142,9 +181,10 @@ export async function foldPair(context, index, alt, flank) {
   return {
     flank,
     window: { start: lo, end: hi - 1, length: refWin.length },
+    variantIndex: i,
     truncated: (index - flank) < 0 || (index + flank + 1) > full.length,
-    reference: r,
-    alternate: a,
+    reference: { ...r, sequence: refWin },
+    alternate: { ...a, sequence: altWin },
     ddG: a.mfe - r.mfe,
     pairing: pairingDelta(r.structure, a.structure),
   };
@@ -183,6 +223,26 @@ export async function foldingChange(context, index, alt, { windows = WINDOWS } =
   // report would quote is less than half what an equally defensible window
   // says. Magnitude has to be checked too, or the number carries a
   // confidence the windows do not support.
+  // Coordinates for the quoted window only: it is the one the report draws,
+  // and laying out every window would cost three times as much for pictures
+  // nobody sees.
+  const quoted = ok.find((w) => w.flank === 100) || ok[Math.floor(ok.length / 2)];
+  let layout = null;
+  try {
+    const [rc, ac] = await Promise.all([
+      layoutCoords(quoted.reference.structure),
+      layoutCoords(quoted.alternate.structure),
+    ]);
+    if (rc && ac) {
+      layout = {
+        flank: quoted.flank,
+        variantIndex: quoted.variantIndex,
+        reference: { sequence: quoted.reference.sequence, structure: quoted.reference.structure, coords: rc },
+        alternate: { sequence: quoted.alternate.sequence, structure: quoted.alternate.structure, coords: ac },
+      };
+    }
+  } catch { layout = null; }
+
   const signs = new Set(ok.map((w) => (w.ddG > 0.01 ? '+' : w.ddG < -0.01 ? '-' : '0')));
   const sameSign = signs.size === 1;
   const vals = ok.map((w) => w.ddG);
@@ -212,6 +272,7 @@ export async function foldingChange(context, index, alt, { windows = WINDOWS } =
         truncated: w.truncated,
       })),
       quotedWindow: mid.flank,
+      layout,
       consistent,
       sameSign,
       spread: Number(spread.toFixed(2)),

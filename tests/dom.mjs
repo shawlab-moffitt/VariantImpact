@@ -160,3 +160,76 @@ t('main.js initialises against the real page without throwing', async () => {
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exitCode = 1;
+
+// ---- RNA secondary structure drawing ---------------------------------
+{
+  const { drawStructure, pairsFromStructure } = await import('../src/ui/rnaplot.js');
+
+  // A small hairpin with a known layout, so the assertions are about the
+  // drawing rather than about ViennaRNA.
+  const sequence  = 'GGGAAACCC';
+  const structure = '(((...)))';
+  const coords = sequence.split('').map((_, i) => ({ x: i * 10, y: (i % 2) * 10 }));
+
+  t('draws one circle per base', () => {
+    const svg = drawStructure({ sequence, structure, coords });
+    const circles = svg.querySelectorAll('circle.rna-base');
+    if (circles.length !== sequence.length) throw new Error(`${circles.length} circles for ${sequence.length} bases`);
+  });
+
+  t('draws a rung for every base pair', () => {
+    const svg = drawStructure({ sequence, structure, coords });
+    const lines = svg.querySelectorAll('.rna-pairs line');
+    const pairs = pairsFromStructure(structure);
+    if (lines.length !== pairs.length) throw new Error(`${lines.length} rungs for ${pairs.length} pairs`);
+    if (pairs.length !== 3) throw new Error('fixture should have 3 pairs');
+  });
+
+  t('marks the variant and only the variant', () => {
+    const svg = drawStructure({ sequence, structure, coords, highlight: 4 });
+    const marked = svg.querySelectorAll('circle.rna-base.variant');
+    if (marked.length !== 1) throw new Error(`${marked.length} bases marked, expected 1`);
+    const ring = svg.querySelectorAll('circle.rna-variant-ring');
+    if (ring.length !== 1) throw new Error('the variant needs a ring; a slightly bigger dot is not findable');
+  });
+
+  t('marks nothing when no variant is given', () => {
+    const svg = drawStructure({ sequence, structure, coords });
+    if (svg.querySelectorAll('.variant').length) throw new Error('nothing should be marked');
+  });
+
+  t('distinguishes paired from unpaired bases', () => {
+    const svg = drawStructure({ sequence, structure, coords });
+    const unpaired = svg.querySelectorAll('circle.rna-base.unpaired');
+    if (unpaired.length !== 3) throw new Error(`${unpaired.length} unpaired, expected 3`);
+  });
+
+  t('refuses mismatched inputs rather than drawing something wrong', () => {
+    if (drawStructure({ sequence, structure, coords: coords.slice(0, 3) }) !== null) {
+      throw new Error('coordinate count must match the sequence');
+    }
+    if (drawStructure({ sequence: '', structure, coords }) !== null) throw new Error('empty sequence');
+  });
+
+  t('scales the viewBox to the coordinates it was given', () => {
+    const svg = drawStructure({ sequence, structure, coords });
+    const vb = svg.getAttribute('viewBox').split(/\s+/).map(Number);
+    if (!(vb[2] > 0 && vb[3] > 0)) throw new Error('viewBox must have positive extent');
+    if (!Number.isFinite(vb[0])) throw new Error('viewBox origin must be finite');
+  });
+
+  t('omits letters when a structure is too long to label', () => {
+    const long = 'A'.repeat(200), ls = '.'.repeat(200);
+    const lc = long.split('').map((_, i) => ({ x: i, y: 0 }));
+    const svg = drawStructure({ sequence: long, structure: ls, coords: lc });
+    if (svg.querySelectorAll('text.rna-letter').length) {
+      throw new Error('200 overlapping letters is noise, not information');
+    }
+  });
+
+  t('carries an accessible label', () => {
+    const svg = drawStructure({ sequence, structure, coords, title: 'Reference structure' });
+    if (svg.getAttribute('role') !== 'img') throw new Error('needs role=img');
+    if (!svg.getAttribute('aria-label')) throw new Error('needs an aria-label');
+  });
+}

@@ -139,6 +139,10 @@ fi
 ls -l install-wasm/lib/libRNA.a
 
 step "check the glue against the installed headers"
+echo "layout headers present:"
+ls "ViennaRNA-$VERSION/install-wasm/include/ViennaRNA/plotting/layouts.h" \
+   "ViennaRNA-$VERSION/install-wasm/include/ViennaRNA/plot_layouts.h" 2>/dev/null \
+   || echo "  NONE FOUND -- vi_naview_coords will not compile"
 # The previous run failed here on an API that changed between versions.
 # Printing the declarations the compiler will actually see makes the next
 # mismatch obvious from the log instead of costing another round trip.
@@ -159,7 +163,7 @@ emcc "$SCRIPT_DIR/vienna_glue.c" \
   -s ENVIRONMENT=web,worker,node \
   -s ALLOW_MEMORY_GROWTH=1 \
   -s EXPORTED_RUNTIME_METHODS='["ccall","cwrap","UTF8ToString","stringToUTF8","lengthBytesUTF8"]' \
-  -s EXPORTED_FUNCTIONS='["_vi_fold","_vi_pf_fold","_vi_version","_vi_params_id","_malloc","_free"]' \
+  -s EXPORTED_FUNCTIONS='["_vi_fold","_vi_pf_fold","_vi_version","_vi_params_id","_vi_naview_coords","_malloc","_free"]' \
   -o "$OUT/vienna.mjs"
 
 step "done"

@@ -20,6 +20,21 @@
 #include <ViennaRNA/model.h>
 #include <ViennaRNA/utils/basic.h>
 
+/* Structure layout. The header moved between versions, so both spellings
+   are tried rather than assuming one. */
+#if defined(__has_include)
+#  if __has_include(<ViennaRNA/plotting/layouts.h>)
+#    include <ViennaRNA/plotting/layouts.h>
+#  elif __has_include(<ViennaRNA/plot_layouts.h>)
+#    include <ViennaRNA/plot_layouts.h>
+#  endif
+#endif
+#if defined(__has_include)
+#  if __has_include(<ViennaRNA/utils/structures.h>)
+#    include <ViennaRNA/utils/structures.h>
+#  endif
+#endif
+
 /*
  * Engine version.
  *
@@ -81,4 +96,26 @@ const char *vi_params_id(void) {
   snprintf(buf, sizeof buf, "ViennaRNA %s; dangles=%d; temperature=%.1fC",
            VRNA_VERSION, md.dangles, md.temperature);
   return buf;
+}
+
+/*
+ * Layout coordinates for a secondary structure.
+ *
+ * Writes one (x, y) per base into caller-allocated float arrays, using
+ * ViennaRNA's naview layout -- the same geometry RNAfold's own plots use.
+ * Returns the number of coordinates written, or 0 on failure.
+ *
+ * Computing the layout here rather than in JavaScript matters for the same
+ * reason the folding does: a hand-rolled layout would be a different
+ * algorithm wearing the same name, and the picture would stop matching the
+ * structure the energies were computed from.
+ */
+int vi_naview_coords(const char *structure, float *x, float *y) {
+  if (!structure || !x || !y) return 0;
+  short *pt = vrna_ptable(structure);
+  if (!pt) return 0;
+  int n = (int) strlen(structure);
+  int ret = naview_xy_coordinates(pt, x, y);
+  free(pt);
+  return ret > 0 ? n : 0;
 }
