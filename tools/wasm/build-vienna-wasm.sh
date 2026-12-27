@@ -101,8 +101,17 @@ if [ ! -f install-wasm/lib/libRNA.a ]; then
   #
   # The rest follow EternaJS, which has compiled these engines for a
   # production browser application for years.
+  # ac_cv_func_*_0_nonnull: the rpl_malloc trap. When AC_FUNC_MALLOC cannot
+  # RUN its test -- which is always, when cross-compiling -- autoconf assumes
+  # the platform's malloc is broken and does `#define malloc rpl_malloc`,
+  # expecting the package to ship a replacement. ViennaRNA ships none, so the
+  # link ends in `undefined symbol: rpl_malloc`. Pre-seeding the cache tells
+  # configure what it could not find out for itself: emscripten's malloc is
+  # fine.
   emconfigure ./configure \
     --host=wasm32-unknown-emscripten \
+    ac_cv_func_malloc_0_nonnull=yes \
+    ac_cv_func_realloc_0_nonnull=yes \
     --without-perl --without-python --without-forester \
     --without-kinfold --without-rnalocmin --without-gsl \
     --without-swig --without-doc \
@@ -110,8 +119,22 @@ if [ ! -f install-wasm/lib/libRNA.a ]; then
     --disable-openmp --disable-shared --enable-static \
     --prefix="$(pwd)/install-wasm" \
     || { echo "--- config.log tail ---" >&2; tail -40 config.log >&2; exit 1; }
-  emmake make -j"$(nproc 2>/dev/null || echo 2)" -C src
-  emmake make -C src install
+  # Build the LIBRARY only, not src/ as a whole.
+  #
+  # The failing object was RNAeval_cmdl.o -- gengetopt scaffolding for the
+  # RNAeval command-line program. We are building a browser module and have
+  # no use for any of the executables; building them only adds argument
+  # parsers, terminal handling and more chances to fail at link time for
+  # code that would be discarded. src/ViennaRNA is libRNA.a and its headers,
+  # which is the whole of what the glue layer needs.
+  if [ -d src/ViennaRNA ]; then
+    emmake make -j"$(nproc 2>/dev/null || echo 2)" -C src/ViennaRNA
+    emmake make -C src/ViennaRNA install
+  else
+    echo "src/ViennaRNA not present; falling back to all of src/" >&2
+    emmake make -j"$(nproc 2>/dev/null || echo 2)" -C src
+    emmake make -C src install
+  fi
 fi
 ls -l install-wasm/lib/libRNA.a
 
