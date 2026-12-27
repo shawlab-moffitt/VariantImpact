@@ -85,15 +85,31 @@ echo "source at $WORK/ViennaRNA-$VERSION"
 step "configure and compile RNAlib"
 cd "ViennaRNA-$VERSION"
 if [ ! -f install-wasm/lib/libRNA.a ]; then
-  # Flags follow EternaJS, which has compiled these engines for a production
-  # browser application for years. Nothing speculative is added here: an
-  # unrecognised configure flag is how the previous attempt would have died
-  # next.
+  # --host is the one that matters, and configure said so itself:
+  #   "cannot run C compiled programs. If you meant to cross compile, use
+  #   `--host'."
+  # Autoconf compiles a test program and then tries to RUN it. emcc emits
+  # WebAssembly, which the runner cannot execute, so configure decided the
+  # compiler was broken. Naming a host target puts it in cross-compilation
+  # mode, where it compiles the tests without running them.
+  #
+  # --disable-simd and --disable-lto are defensive rather than diagnosed.
+  # ViennaRNA 2.5+ dispatches on SSE4.1/AVX512, which has no meaning for a
+  # wasm target, and emscripten's LTO is a common source of link-time
+  # surprises. Autoconf treats an unrecognised --disable-* as a warning, not
+  # an error, so neither can break a build that did not need them.
+  #
+  # The rest follow EternaJS, which has compiled these engines for a
+  # production browser application for years.
   emconfigure ./configure \
+    --host=wasm32-unknown-emscripten \
     --without-perl --without-python --without-forester \
     --without-kinfold --without-rnalocmin --without-gsl \
+    --without-swig --without-doc \
+    --disable-simd --disable-lto \
     --disable-openmp --disable-shared --enable-static \
-    --prefix="$(pwd)/install-wasm"
+    --prefix="$(pwd)/install-wasm" \
+    || { echo "--- config.log tail ---" >&2; tail -40 config.log >&2; exit 1; }
   emmake make -j"$(nproc 2>/dev/null || echo 2)" -C src
   emmake make -C src install
 fi
