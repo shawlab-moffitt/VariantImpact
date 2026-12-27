@@ -20,14 +20,31 @@
 #include <ViennaRNA/model.h>
 #include <ViennaRNA/utils/basic.h>
 
-/* Structure layout. The header moved between versions, so both spellings
-   are tried rather than assuming one. */
+/*
+ * Structure layout.
+ *
+ * The build installs no plotting header: `make -C src/ViennaRNA install`
+ * puts utils/, loops/ and the rest in place but not plotting/, so both
+ * spellings of the layout header are absent. The function is still in
+ * libRNA.a, so it is declared here instead.
+ *
+ * Declaring a function whose header is missing is normally a way to get a
+ * silent mismatch. It is safe in this one case because the signature has
+ * been stable across ViennaRNA 2.x, and because a wrong one cannot pass
+ * quietly: the link either resolves the symbol or fails loudly, and the
+ * build checks the symbol is present before trying.
+ */
 #if defined(__has_include)
 #  if __has_include(<ViennaRNA/plotting/layouts.h>)
 #    include <ViennaRNA/plotting/layouts.h>
+#    define VI_HAVE_LAYOUT_HEADER 1
 #  elif __has_include(<ViennaRNA/plot_layouts.h>)
 #    include <ViennaRNA/plot_layouts.h>
+#    define VI_HAVE_LAYOUT_HEADER 1
 #  endif
+#endif
+#ifndef VI_HAVE_LAYOUT_HEADER
+extern int naview_xy_coordinates(short *pair_table, float *X, float *Y);
 #endif
 #if defined(__has_include)
 #  if __has_include(<ViennaRNA/utils/structures.h>)

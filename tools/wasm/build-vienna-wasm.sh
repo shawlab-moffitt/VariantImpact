@@ -139,10 +139,25 @@ fi
 ls -l install-wasm/lib/libRNA.a
 
 step "check the glue against the installed headers"
-echo "layout headers present:"
+echo "installed ViennaRNA headers (top level):"
+ls "ViennaRNA-$VERSION/install-wasm/include/ViennaRNA/" 2>/dev/null | head -30
+echo "layout header:"
 ls "ViennaRNA-$VERSION/install-wasm/include/ViennaRNA/plotting/layouts.h" \
    "ViennaRNA-$VERSION/install-wasm/include/ViennaRNA/plot_layouts.h" 2>/dev/null \
-   || echo "  NONE FOUND -- vi_naview_coords will not compile"
+   || echo "  none installed -- the glue declares naview_xy_coordinates itself"
+
+# The declaration above is only safe if the symbol is really in the archive.
+# Checking here turns a missing symbol into one clear line instead of a wall
+# of wasm-ld output.
+echo "layout symbol in libRNA.a:"
+if command -v emnm >/dev/null; then NM=emnm; elif command -v llvm-nm >/dev/null; then NM=llvm-nm; else NM=""; fi
+if [ -n "$NM" ]; then
+  "$NM" "ViennaRNA-$VERSION/install-wasm/lib/libRNA.a" 2>/dev/null \
+    | grep -c "naview_xy_coordinates" \
+    | xargs -I{} echo "  naview_xy_coordinates occurrences: {}"
+else
+  echo "  (no nm available; the link will decide)"
+fi
 # The previous run failed here on an API that changed between versions.
 # Printing the declarations the compiler will actually see makes the next
 # mismatch obvious from the log instead of costing another round trip.
