@@ -62,7 +62,7 @@ export async function loadGeneRecord(symbol) {
     const res = await fetch(`${CACHE_DIR}${entry.file}`, { headers: { Accept: 'application/json' } });
     if (!res.ok) return null;
     const rec = await res.json();
-    if (!rec || rec.schemaVersion !== 1 || !rec.model) return null;
+    if (!rec || ![1, 2].includes(rec.schemaVersion) || !rec.model) return null;
     recordCache.set(key, rec);
     return rec;
   } catch {
@@ -74,10 +74,42 @@ export async function loadGeneRecord(symbol) {
  * Build a Transcript from a cached record.
  * @returns {{tx:Transcript, meta:Object, provenance:Object}|null}
  */
+/**
+ * Flatten a record's stored sequence into one string for Transcript.
+ *
+ * Schema 2 stores exon neighbourhoods, not a contiguous block, so the gaps
+ * between them are filled with N. That is the whole mechanism by which
+ * "beyond the stored flank" stays distinguishable from sequence: N is not a
+ * base, so anything that reads one can tell it has nothing, and the splice
+ * scorer refuses windows containing them instead of scoring noise. Padding
+ * with a real base, or silently shifting coordinates to close the gaps,
+ * would turn an absence into a confident wrong answer.
+ *
+ * Schema 1 records hold a single contiguous block and pass through unchanged.
+ */
+export function assembleSequence(model) {
+  if (model?.locus?.seq) {                                  // schema 1
+    return { seq: model.locus.seq, start: model.locus.start, gaps: 0 };
+  }
+  const segs = model?.sequence?.segments;
+  if (!Array.isArray(segs) || !segs.length) return null;
+  const start = segs[0].start;
+  let seq = '';
+  let cursor = start;
+  let gaps = 0;
+  for (const g of segs) {
+    if (g.start > cursor) { seq += 'N'.repeat(g.start - cursor); gaps++; }
+    seq += g.seq;
+    cursor = g.end + 1;
+  }
+  return { seq, start, gaps, storedNt: model.sequence.storedNt, flank: model.sequence.flank };
+}
+
 export function transcriptFromRecord(rec, { transcriptId = null } = {}) {
   const m = rec.model;
   if (transcriptId && transcriptId !== m.id) return null;   // only the primary is cached
-  if (!m.locus) return null;                                // sequence was too large to cache
+  const assembled = assembleSequence(m);
+  if (!assembled) return null;                              // no sequence in this record
   const age = ageDays(rec.provenance.retrievedAt);
   const tx = new Transcript({
     id: m.id,
@@ -87,8 +119,8 @@ export function transcriptFromRecord(rec, { transcriptId = null } = {}) {
     exons: m.exons,
     cdsStart: m.cdsStart,
     cdsEnd: m.cdsEnd,
-    genomicSeq: m.locus.seq,
-    genomicSeqStart: m.locus.start,
+    genomicSeq: assembled.seq,
+    genomicSeqStart: assembled.start,
     source:
       `${rec.provenance.source} ${m.id}, retrieved ${rec.provenance.retrievedAt.slice(0, 10)} ` +
       `(repository cache)`,

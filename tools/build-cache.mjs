@@ -41,11 +41,45 @@ const LIST_FILE = join(OUT_DIR, 'genes.txt');
 
 const ENSEMBL = 'https://rest.ensembl.org';
 const ASSEMBLY = 'GRCh38';
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
-/** Genes larger than this are cached without their locus sequence. */
+/**
+ * Sequence storage (schema 2)
+ *
+ * Schema 1 stored one contiguous block spanning every exon plus a small
+ * flank, which for a gene like NF1 is 277 kB of mostly intron. At 25 genes
+ * that was 88% of the cache; at 600+ it would be most of a hundred
+ * megabytes, and it would make a precomputed splice table unshippable.
+ *
+ * Schema 2 stores exon neighbourhoods instead: each exon widened by FLANK,
+ * overlapping ones merged. That is 4.7x smaller at FLANK 300 and 2.4x at
+ * FLANK 1000, which is the value used here because it reaches most branch
+ * points and polypyrimidine tracts rather than only the core splice sites.
+ *
+ * The REQUEST pattern is deliberately unchanged for ordinary genes: one
+ * contiguous fetch, sliced locally. Ensembl's reliability, not bandwidth, is
+ * the constraint -- roughly half of cold requests return 5xx -- so trading
+ * one request for nine would make the build far more fragile to save
+ * download that costs nothing. Genes whose span exceeds the single-request
+ * limit are the exception: schema 1 stored no sequence for them at all
+ * (ALK, 728 kb, was cached with none), and they now fetch per segment.
+ */
 const MAX_LOCUS_NT = 600_000;
-const FLANK = 300;
+const FLANK = 1_000;
+
+/** Exons widened by `flank`, overlapping ones merged, ascending. */
+export function exonSegments(exons, flank = FLANK) {
+  const iv = exons
+    .map((e) => [Math.max(1, Math.min(e.start, e.end) - flank), Math.max(e.start, e.end) + flank])
+    .sort((a, b) => a[0] - b[0]);
+  const out = [];
+  for (const v of iv) {
+    const last = out[out.length - 1];
+    if (last && v[0] <= last[1] + 1) last[1] = Math.max(last[1], v[1]);
+    else out.push([...v]);
+  }
+  return out.map(([start, end]) => ({ start, end }));
+}
 
 const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
@@ -152,6 +186,15 @@ export async function buildGene(symbol, { deadline = Date.now() + retryPolicy.pe
     (b.isManeSelect - a.isManeSelect) || (b.isCanonical - a.isCanonical) || (b.isMane - a.isMane) ||
     ((b.biotype === 'protein_coding') - (a.biotype === 'protein_coding')) || (b.length - a.length));
 
+  // Keep coding transcripts and anything MANE or canonical. The discarded
+  // ones (retained_intron, processed_transcript and the like) were listed in
+  // the UI but never analysed, and at this gene count they are megabytes of
+  // cache. The counts are recorded so the report can say what was dropped
+  // rather than implying the gene has fewer transcripts than it does.
+  const transcriptsAll = transcripts.length;
+  const keptTranscripts = transcripts.filter(
+    (t) => t.biotype === 'protein_coding' || t.isMane || t.isCanonical);
+
   const primary = transcripts.find((t) => t.hasTranslation);
   if (!primary) throw new Error(`${symbol}: no protein-coding transcript`);
 
@@ -176,16 +219,37 @@ export async function buildGene(symbol, { deadline = Date.now() + retryPolicy.pe
   const hi = Math.max(...exons.map((e) => e.end)) + FLANK;
   const span = hi - lo + 1;
 
-  let locus = null;
-  if (span <= MAX_LOCUS_NT) {
-    const seqUrl = hit(`${ENSEMBL}/sequence/region/human/${chrom}:${lo}..${hi}:1` +
+  const segments = exonSegments(exons, FLANK);
+  const storedNt = segments.reduce((n, g) => n + (g.end - g.start + 1), 0);
+  const fetchSeq = async (a, b, label) => {
+    const url = hit(`${ENSEMBL}/sequence/region/human/${chrom}:${a}..${b}:1` +
       `?content-type=application/json&coord_system_version=${ASSEMBLY}`);
-    const s = await getJSON(seqUrl, { label: `${symbol} sequence`, deadline });
-    if (!s?.seq) throw new Error(`${symbol}: no sequence returned`);
-    if (s.seq.length !== span) {
-      throw new Error(`${symbol}: sequence length ${s.seq.length} != requested ${span}`);
+    const s = await getJSON(url, { label, deadline });
+    if (!s?.seq) throw new Error(`${symbol}: no sequence returned for ${a}..${b}`);
+    if (s.seq.length !== b - a + 1) {
+      throw new Error(`${symbol}: sequence length ${s.seq.length} != requested ${b - a + 1}`);
     }
-    locus = { start: lo, end: hi, seq: s.seq.toUpperCase() };
+    return s.seq.toUpperCase();
+  };
+
+  let sequence = null;
+  if (span <= MAX_LOCUS_NT) {
+    // One request, sliced locally: cheapest in requests, which is what fails.
+    const whole = await fetchSeq(lo, hi, `${symbol} sequence`);
+    for (const g of segments) g.seq = whole.slice(g.start - lo, g.end - lo + 1);
+    sequence = { flank: FLANK, span, storedNt, fetchedAs: 'single-region', segments };
+  } else {
+    // Too large for one request. Schema 1 gave up here and stored nothing;
+    // fetching each exon neighbourhood separately costs more requests but
+    // means large genes are cached at all.
+    for (const [i, g] of segments.entries()) {
+      g.seq = await fetchSeq(g.start, g.end, `${symbol} segment ${i + 1}/${segments.length}`);
+      await sleep(retryPolicy.politeDelayMs);
+    }
+    sequence = { flank: FLANK, span, storedNt, fetchedAs: 'per-segment', segments };
+  }
+  for (const g of segments) {
+    if (g.seq.length !== g.end - g.start + 1) throw new Error(`${symbol}: segment length mismatch`);
   }
 
   // Reference protein, kept so the app can verify its own reconstruction
@@ -210,7 +274,12 @@ export async function buildGene(symbol, { deadline = Date.now() + retryPolicy.pe
       description: g.description || null, biotype: g.biotype || null,
     },
     primary: primary.id,
-    transcripts,
+    transcripts: keptTranscripts,
+    transcriptFilter: {
+      total: transcriptsAll,
+      kept: keptTranscripts.length,
+      rule: 'protein_coding, MANE or canonical; other biotypes omitted from the cache',
+    },
     model: {
       id: primary.id,
       exons,
@@ -219,13 +288,15 @@ export async function buildGene(symbol, { deadline = Date.now() + retryPolicy.pe
       translationId: translation.id,
       proteinLength: translation.length,
       proteinSeq: String(prot.seq || '').toUpperCase() || null,
-      locus,
-      locusOmittedBecause: locus ? null
-        : `locus span ${span} nt exceeds the ${MAX_LOCUS_NT} nt cache limit; ` +
-          `this gene falls back to a live sequence fetch`,
+      sequence,
+      sequenceNote:
+        `exon neighbourhoods only: each exon widened by ${FLANK} nt, overlaps merged. ` +
+        `${storedNt} of ${span} nt in the exon span are stored. Positions between ` +
+        `segments are NOT in this record; a reader must treat them as unavailable ` +
+        `rather than as sequence.`,
     },
     checksums: {
-      locus: locus ? sha256(locus.seq) : null,
+      sequence: sha256(segments.map((g) => g.seq).join('')),
       protein: prot.seq ? sha256(prot.seq) : null,
     },
   };
@@ -269,12 +340,22 @@ export function verify(rec) {
   }
   if (m.cdsStart > m.cdsEnd) problems.push('cdsStart > cdsEnd');
   const spliced = m.exons.reduce((n, e) => n + (e.end - e.start + 1), 0);
-  if (m.locus) {
-    if (m.locus.seq.length !== m.locus.end - m.locus.start + 1) problems.push('locus length mismatch');
-    if (!/^[ACGTN]+$/.test(m.locus.seq)) problems.push('locus has non-ACGTN characters');
-    const covers = m.locus.start <= Math.min(...m.exons.map((e) => e.start)) &&
-                   m.locus.end >= Math.max(...m.exons.map((e) => e.end));
-    if (!covers) problems.push('locus does not cover every exon');
+  if (m.sequence) {
+    const segs = m.sequence.segments || [];
+    if (!segs.length) problems.push('sequence has no segments');
+    let prevEnd = -Infinity;
+    for (const g of segs) {
+      if (g.seq.length !== g.end - g.start + 1) problems.push(`segment ${g.start} length mismatch`);
+      if (!/^[ACGTN]+$/.test(g.seq)) problems.push(`segment ${g.start} has non-ACGTN characters`);
+      if (g.start <= prevEnd) problems.push('segments overlap or are unsorted');
+      prevEnd = g.end;
+    }
+    // Every exonic base must be stored; the flank is allowed to be clipped at
+    // the start of a chromosome but an exon falling in a gap is a real fault.
+    for (const e of m.exons) {
+      const covered = segs.some((g) => g.start <= e.start && g.end >= e.end);
+      if (!covered) problems.push(`exon ${e.start}-${e.end} is not fully stored`);
+    }
   }
   if (m.proteinSeq && m.proteinLength && m.proteinSeq.length !== m.proteinLength) {
     problems.push(`protein length ${m.proteinSeq.length} != stated ${m.proteinLength}`);
@@ -341,12 +422,12 @@ export async function main() {
         chrom: rec.gene.chrom,
         strand: rec.gene.strand,
         proteinLength: rec.model.proteinLength,
-        hasLocus: !!rec.model.locus,
+        hasSequence: !!rec.model.sequence,
         retrievedAt: rec.provenance.retrievedAt,
         sizeKb: kb,
       };
       console.log(`ok  ${rec.primary}  ${rec.model.proteinLength} aa  ${kb} KB` +
-        (rec.model.locus ? '' : '  (no locus: too large)'));
+        (rec.model.sequence ? '' : '  (no sequence)'));
     } catch (e) {
       failures.push({ symbol: sym, error: e.message, budget: !!e.budget });
       console.log((e.budget ? 'TIMED OUT  ' : 'FAILED  ') + e.message);

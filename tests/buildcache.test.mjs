@@ -20,9 +20,11 @@ const realFetch = globalThis.fetch;
  *   CDS   5050 .. 5650  (genomic order, as Ensembl reports Translation)
  */
 const EXONS = [{ start: 5001, end: 5100 }, { start: 5301, end: 5400 }, { start: 5601, end: 5700 }];
-const LOCUS_START = 5001 - 300, LOCUS_END = 5700 + 300;
-const LOCUS_SEQ = 'ACGT'.repeat(Math.ceil((LOCUS_END - LOCUS_START + 1) / 4))
-  .slice(0, LOCUS_END - LOCUS_START + 1);
+const FLANK = 1000;
+const LOCUS_START = 5001 - FLANK, LOCUS_END = 5700 + FLANK;
+/** Sentinel: the stub replaces this with a sequence of the requested length. */
+const AUTO_SEQ = '<auto>';
+const LOCUS_SEQ = AUTO_SEQ;
 
 function routes(overrides = {}) {
   return {
@@ -58,7 +60,17 @@ function stub(r, { fail = null } = {}) {
     const key = Object.keys(r).find((k) => String(url).includes(k));
     if (!key) return { ok: false, status: 404, statusText: 'Not Found',
                        headers: { get: () => null }, json: async () => ({}) };
-    return { ok: true, status: 200, headers: { get: () => null }, json: async () => r[key] };
+    let body = r[key];
+    // Generate a sequence of exactly the length the URL asks for, unless the
+    // test deliberately overrode it to check the length guard. Hard-coding a
+    // length here tied the fixture to the flank constant and broke when the
+    // flank changed.
+    if (key === 'sequence/region' && body.seq === AUTO_SEQ) {
+      const m = /:(\d+)\.\.(\d+):/.exec(String(url));
+      const n = m ? Number(m[2]) - Number(m[1]) + 1 : body.seq.length;
+      body = { ...body, seq: 'ACGT'.repeat(Math.ceil(n / 4)).slice(0, n) };
+    }
+    return { ok: true, status: 200, headers: { get: () => null }, json: async () => body };
   };
   return calls;
 }
@@ -108,13 +120,59 @@ describe('Cache builder', () => {
     restore();
   });
 
-  itAsync('fetches the locus with flank and checks its length', async () => {
+  itAsync('stores exon neighbourhoods, merging those that overlap', async () => {
     stub(routes());
     const rec = await buildGene('TESTG');
-    eq(rec.model.locus.start, LOCUS_START);
-    eq(rec.model.locus.end, LOCUS_END);
-    eq(rec.model.locus.seq.length, LOCUS_END - LOCUS_START + 1);
+    const segs = rec.model.sequence.segments;
+    // These three exons are within 2 x FLANK of each other, so they merge
+    // into one block spanning the whole gene.
+    eq(segs.length, 1);
+    eq(segs[0].start, LOCUS_START);
+    eq(segs[0].end, LOCUS_END);
+    eq(segs[0].seq.length, LOCUS_END - LOCUS_START + 1);
+    eq(rec.model.sequence.flank, FLANK);
+    eq(rec.model.sequence.fetchedAs, 'single-region');
     restore();
+  });
+
+  itAsync('leaves a gap between exons further apart than twice the flank', async () => {
+    const far = [{ start: 5001, end: 5100 }, { start: 90001, end: 90100 }];
+    stub(routes({
+      'lookup/symbol': {
+        id: 'ENSG_TEST', display_name: 'TESTG', seq_region_name: '9',
+        start: 5001, end: 90100, strand: 1, biotype: 'protein_coding',
+        assembly_name: 'GRCh38', canonical_transcript: 'ENST_MANE.1',
+        Transcript: [{
+          id: 'ENST_MANE', display_name: 'TESTG-201', biotype: 'protein_coding',
+          is_canonical: 1, length: 200, start: 5001, end: 90100,
+          MANE: [{ type: 'MANE_Select', refseq_match: 'NM_1.1' }],
+          Translation: { id: 'ENSP_TEST', start: 5050, end: 90050, length: 100 },
+          Exon: far,
+        }],
+      },
+    }));
+    const rec = await buildGene('TESTG');
+    const segs = rec.model.sequence.segments;
+    eq(segs.length, 2, 'distant exons must not be merged');
+    eq(segs[0].end, 5100 + FLANK);
+    eq(segs[1].start, 90001 - FLANK);
+    ok(rec.model.sequence.storedNt < rec.model.sequence.span,
+      'storing neighbourhoods must be smaller than the span');
+    // The honesty requirement: the record has to say the gap is not sequence.
+    ok(/NOT in this record/.test(rec.model.sequenceNote));
+    restore();
+  });
+
+  itAsync('fills gaps with N when the reader flattens the segments', async () => {
+    const { assembleSequence } = await import('../src/data/genecache.js');
+    const a = assembleSequence({
+      sequence: { flank: FLANK, storedNt: 6,
+                  segments: [{ start: 100, end: 102, seq: 'ACG' },
+                             { start: 110, end: 112, seq: 'TTT' }] },
+    });
+    eq(a.seq, 'ACGNNNNNNNTTT');
+    eq(a.start, 100);
+    eq(a.gaps, 1);
   });
 
   itAsync('refuses a sequence whose length disagrees with the request', async () => {
@@ -144,7 +202,7 @@ describe('Cache builder', () => {
   itAsync('computes checksums for the stored sequences', async () => {
     stub(routes());
     const rec = await buildGene('TESTG');
-    ok(/^[0-9a-f]{16}$/.test(rec.checksums.locus), rec.checksums.locus);
+    ok(/^[0-9a-f]{16}$/.test(rec.checksums.sequence), rec.checksums.sequence);
     ok(/^[0-9a-f]{16}$/.test(rec.checksums.protein));
     restore();
   });
@@ -155,7 +213,8 @@ describe('Cache record verification', () => {
     model: {
       exons: [{ start: 10, end: 20 }, { start: 31, end: 40 }],
       cdsStart: 12, cdsEnd: 38,
-      locus: { start: 5, end: 45, seq: 'A'.repeat(41) },
+      sequence: { flank: 2, span: 41, storedNt: 41,
+                  segments: [{ start: 5, end: 45, seq: 'A'.repeat(41) }] },
       proteinSeq: 'MKP', proteinLength: 3,
     },
   });
@@ -172,18 +231,19 @@ describe('Cache record verification', () => {
     ok(verify(r).some((p) => p.includes('cdsStart')));
   });
 
-  it('rejects a locus that does not cover every exon', () => {
-    const r = good(); r.model.locus = { start: 15, end: 45, seq: 'A'.repeat(31) };
-    ok(verify(r).some((p) => p.includes('cover')), JSON.stringify(verify(r)));
+  it('rejects stored sequence that does not cover every exon', () => {
+    const r = good();
+    r.model.sequence.segments = [{ start: 15, end: 45, seq: 'A'.repeat(31) }];
+    ok(verify(r).some((p) => p.includes('not fully stored')), JSON.stringify(verify(r)));
   });
 
-  it('rejects a locus whose length disagrees with its coordinates', () => {
-    const r = good(); r.model.locus.seq = 'A'.repeat(10);
+  it('rejects a segment whose length disagrees with its coordinates', () => {
+    const r = good(); r.model.sequence.segments[0].seq = 'A'.repeat(10);
     ok(verify(r).some((p) => p.includes('length mismatch')));
   });
 
-  it('rejects non-nucleotide characters in the locus', () => {
-    const r = good(); r.model.locus.seq = 'A'.repeat(40) + 'Z';
+  it('rejects non-nucleotide characters in a segment', () => {
+    const r = good(); r.model.sequence.segments[0].seq = 'A'.repeat(40) + 'Z';
     ok(verify(r).some((p) => p.includes('non-ACGTN')));
   });
 

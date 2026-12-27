@@ -288,12 +288,20 @@ export function scanCrypticSites(tx, mutTx, variant, models, { flank = 100, thre
       continue;
     }
     const hits = [];
+    let scored = 0, unscorable = 0;
+    const attempted = mutSeq.length - win.length + 1;
     for (let i = 0; i + win.length <= mutSeq.length; i++) {
       const mw = mutSeq.slice(i, i + win.length);
       const ww = wtSeq.slice(i, i + win.length);
-      if (!/^[ACGT]+$/.test(mw) || !/^[ACGT]+$/.test(ww)) continue;
+      // A window containing N cannot be scored. Since schema 2 stores exon
+      // neighbourhoods and pads the rest with N, that now happens routinely
+      // near the edge of a stored segment -- so these are counted and
+      // reported rather than skipped quietly. A scan that could not read
+      // most of its window must not come back looking like a clean negative.
+      if (!/^[ACGT]+$/.test(mw) || !/^[ACGT]+$/.test(ww)) { unscorable++; continue; }
       const sm = scoreWindow(mw, pwm), sw = scoreWindow(ww, pwm);
-      if (sm === null || sw === null) continue;
+      if (sm === null || sw === null) { unscorable++; continue; }
+      scored++;
       if (sm >= thr && sm > sw) {
         hits.push({
           genomicPos: lo + i,
@@ -309,7 +317,22 @@ export function scanCrypticSites(tx, mutTx, variant, models, { flank = 100, thre
         `windows within ±${flank} nt scoring at or above the weakest authentic ` +
         `${kind} site in the training set (${thr.toFixed(2)} bits) and higher ` +
         `than wild-type at the same position`,
-      detail: { thresholdBits: thr, scanned: mutSeq.length - win.length + 1, calibratedOn: 'weakest authentic site' },
+      detail: {
+        thresholdBits: thr,
+        scanned: scored,
+        windowsAttempted: attempted,
+        windowsUnscorable: unscorable,
+        coverage: attempted ? scored / attempted : 0,
+        calibratedOn: 'weakest authentic site',
+        ...(unscorable ? {
+          incomplete: true,
+          caveat:
+            `${unscorable} of ${attempted} windows could not be scored because the ` +
+            `reference sequence there is not stored (the cache keeps exon ` +
+            `neighbourhoods, not whole introns). Those positions were NOT ` +
+            `assessed; an empty result here is not evidence against a cryptic site.`,
+        } : {}),
+      },
     });
   }
   return out;
