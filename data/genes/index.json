@@ -1,9 +1,9 @@
 {
  "schemaVersion": 2,
  "assembly": "GRCh38",
- "builtAt": "2026-12-27T12:21:23.429Z",
+ "builtAt": "2026-12-27T15:01:24.897Z",
  "note": "Derived from the record files present in this directory, not accumulated across runs.",
- "geneCount": 633,
+ "geneCount": 634,
  "pendingRefetch": [
   "AKT1",
   "ALK",
@@ -3816,6 +3816,17 @@
    "hasSequence": true,
    "storedNt": 9831,
    "proteinLength": 379
+  },
+  "MAPT": {
+   "symbol": "MAPT",
+   "ensemblGene": "ENSG00000186868",
+   "chrom": "17",
+   "primary": "ENST00000262410",
+   "retrievedAt": "2026-12-27T15:00:53.987Z",
+   "schemaVersion": 2,
+   "hasSequence": true,
+   "storedNt": 32199,
+   "proteinLength": 833
   },
   "MAX": {
    "symbol": "MAX",
