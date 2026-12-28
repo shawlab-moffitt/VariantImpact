@@ -1,0 +1,2814 @@
+{
+ "schemaVersion": 1,
+ "assembly": "GRCh38",
+ "builtAt": "2026-12-28T14:37:04.634Z",
+ "source": "ENCODE eCLIP, Output type \"peaks\", bed narrowPeak, GRCh38",
+ "thresholds": {
+  "minLog2FoldChange": 3,
+  "minNegLog10P": 3,
+  "note": "applied here; ENCODE does not release an IDR-thresholded eCLIP peak set, and this download has one file per experiment so IDR cannot be run"
+ },
+ "experiments": 252,
+ "genes": {
+  "ABCB1": {
+   "file": "ABCB1.json",
+   "peaks": 49,
+   "rbps": 16
+  },
+  "ABCC4": {
+   "file": "ABCC4.json",
+   "peaks": 362,
+   "rbps": 67
+  },
+  "ABCG2": {
+   "file": "ABCG2.json",
+   "peaks": 7,
+   "rbps": 3
+  },
+  "ABL1": {
+   "file": "ABL1.json",
+   "peaks": 612,
+   "rbps": 90
+  },
+  "ABL2": {
+   "file": "ABL2.json",
+   "peaks": 174,
+   "rbps": 62
+  },
+  "ABRAXAS1": {
+   "file": "ABRAXAS1.json",
+   "peaks": 33,
+   "rbps": 12
+  },
+  "ACVR1": {
+   "file": "ACVR1.json",
+   "peaks": 154,
+   "rbps": 41
+  },
+  "ACVR1B": {
+   "file": "ACVR1B.json",
+   "peaks": 68,
+   "rbps": 22
+  },
+  "ADGRA2": {
+   "file": "ADGRA2.json",
+   "peaks": 10,
+   "rbps": 6
+  },
+  "AFDN": {
+   "file": "AFDN.json",
+   "peaks": 911,
+   "rbps": 106
+  },
+  "AKT1": {
+   "file": "AKT1.json",
+   "peaks": 1359,
+   "rbps": 96
+  },
+  "AKT2": {
+   "file": "AKT2.json",
+   "peaks": 628,
+   "rbps": 97
+  },
+  "AKT3": {
+   "file": "AKT3.json",
+   "peaks": 8,
+   "rbps": 5
+  },
+  "ALK": {
+   "file": "ALK.json",
+   "peaks": 4,
+   "rbps": 2
+  },
+  "ALOX12B": {
+   "file": "ALOX12B.json",
+   "peaks": 2,
+   "rbps": 2
+  },
+  "AMER1": {
+   "file": "AMER1.json",
+   "peaks": 11,
+   "rbps": 9
+  },
+  "APC": {
+   "file": "APC.json",
+   "peaks": 86,
+   "rbps": 33
+  },
+  "ARAF": {
+   "file": "ARAF.json",
+   "peaks": 81,
+   "rbps": 32
+  },
+  "ARFRP1": {
+   "file": "ARFRP1.json",
+   "peaks": 610,
+   "rbps": 84
+  },
+  "ARHGAP26": {
+   "file": "ARHGAP26.json",
+   "peaks": 102,
+   "rbps": 37
+  },
+  "ARID1A": {
+   "file": "ARID1A.json",
+   "peaks": 846,
+   "rbps": 109
+  },
+  "ARID1B": {
+   "file": "ARID1B.json",
+   "peaks": 849,
+   "rbps": 96
+  },
+  "ARID2": {
+   "file": "ARID2.json",
+   "peaks": 255,
+   "rbps": 60
+  },
+  "ARID5B": {
+   "file": "ARID5B.json",
+   "peaks": 85,
+   "rbps": 32
+  },
+  "ASXL1": {
+   "file": "ASXL1.json",
+   "peaks": 688,
+   "rbps": 98
+  },
+  "ASXL2": {
+   "file": "ASXL2.json",
+   "peaks": 179,
+   "rbps": 55
+  },
+  "ATM": {
+   "file": "ATM.json",
+   "peaks": 393,
+   "rbps": 55
+  },
+  "ATR": {
+   "file": "ATR.json",
+   "peaks": 131,
+   "rbps": 34
+  },
+  "ATRX": {
+   "file": "ATRX.json",
+   "peaks": 386,
+   "rbps": 59
+  },
+  "AURKA": {
+   "file": "AURKA.json",
+   "peaks": 110,
+   "rbps": 45
+  },
+  "AURKB": {
+   "file": "AURKB.json",
+   "peaks": 131,
+   "rbps": 37
+  },
+  "AXIN1": {
+   "file": "AXIN1.json",
+   "peaks": 454,
+   "rbps": 81
+  },
+  "AXIN2": {
+   "file": "AXIN2.json",
+   "peaks": 324,
+   "rbps": 71
+  },
+  "AXL": {
+   "file": "AXL.json",
+   "peaks": 29,
+   "rbps": 13
+  },
+  "B2M": {
+   "file": "B2M.json",
+   "peaks": 130,
+   "rbps": 45
+  },
+  "BACH1": {
+   "file": "BACH1.json",
+   "peaks": 235,
+   "rbps": 62
+  },
+  "BAP1": {
+   "file": "BAP1.json",
+   "peaks": 107,
+   "rbps": 33
+  },
+  "BARD1": {
+   "file": "BARD1.json",
+   "peaks": 49,
+   "rbps": 22
+  },
+  "BBC3": {
+   "file": "BBC3.json",
+   "peaks": 694,
+   "rbps": 79
+  },
+  "BCL10": {
+   "file": "BCL10.json",
+   "peaks": 11,
+   "rbps": 10
+  },
+  "BCL11B": {
+   "file": "BCL11B.json",
+   "peaks": 3,
+   "rbps": 2
+  },
+  "BCL2": {
+   "file": "BCL2.json",
+   "peaks": 2,
+   "rbps": 1
+  },
+  "BCL2L1": {
+   "file": "BCL2L1.json",
+   "peaks": 330,
+   "rbps": 66
+  },
+  "BCL2L11": {
+   "file": "BCL2L11.json",
+   "peaks": 111,
+   "rbps": 38
+  },
+  "BCL2L12": {
+   "file": "BCL2L12.json",
+   "peaks": 146,
+   "rbps": 49
+  },
+  "BCL2L2": {
+   "file": "BCL2L2.json",
+   "peaks": 185,
+   "rbps": 59
+  },
+  "BCL6": {
+   "file": "BCL6.json",
+   "peaks": 413,
+   "rbps": 85
+  },
+  "BCOR": {
+   "file": "BCOR.json",
+   "peaks": 1132,
+   "rbps": 104
+  },
+  "BCORL1": {
+   "file": "BCORL1.json",
+   "peaks": 153,
+   "rbps": 41
+  },
+  "BCR": {
+   "file": "BCR.json",
+   "peaks": 1136,
+   "rbps": 108
+  },
+  "BIRC2": {
+   "file": "BIRC2.json",
+   "peaks": 111,
+   "rbps": 42
+  },
+  "BIRC3": {
+   "file": "BIRC3.json",
+   "peaks": 2,
+   "rbps": 2
+  },
+  "BLM": {
+   "file": "BLM.json",
+   "peaks": 66,
+   "rbps": 25
+  },
+  "BMPR1A": {
+   "file": "BMPR1A.json",
+   "peaks": 132,
+   "rbps": 37
+  },
+  "BRAF": {
+   "file": "BRAF.json",
+   "peaks": 331,
+   "rbps": 69
+  },
+  "BRCA1": {
+   "file": "BRCA1.json",
+   "peaks": 216,
+   "rbps": 69
+  },
+  "BRCA2": {
+   "file": "BRCA2.json",
+   "peaks": 26,
+   "rbps": 15
+  },
+  "BRD4": {
+   "file": "BRD4.json",
+   "peaks": 876,
+   "rbps": 112
+  },
+  "BRIP1": {
+   "file": "BRIP1.json",
+   "peaks": 262,
+   "rbps": 58
+  },
+  "BTG1": {
+   "file": "BTG1.json",
+   "peaks": 50,
+   "rbps": 21
+  },
+  "BTK": {
+   "file": "BTK.json",
+   "peaks": 65,
+   "rbps": 24
+  },
+  "BUB1B": {
+   "file": "BUB1B.json",
+   "peaks": 173,
+   "rbps": 48
+  },
+  "CALR": {
+   "file": "CALR.json",
+   "peaks": 443,
+   "rbps": 67
+  },
+  "CARD11": {
+   "file": "CARD11.json",
+   "peaks": 57,
+   "rbps": 23
+  },
+  "CASP8": {
+   "file": "CASP8.json",
+   "peaks": 57,
+   "rbps": 30
+  },
+  "CBFA2T3": {
+   "file": "CBFA2T3.json",
+   "peaks": 4214,
+   "rbps": 106
+  },
+  "CBFB": {
+   "file": "CBFB.json",
+   "peaks": 89,
+   "rbps": 42
+  },
+  "CBL": {
+   "file": "CBL.json",
+   "peaks": 117,
+   "rbps": 43
+  },
+  "CBLB": {
+   "file": "CBLB.json",
+   "peaks": 120,
+   "rbps": 35
+  },
+  "CBLC": {
+   "file": "CBLC.json",
+   "peaks": 4,
+   "rbps": 3
+  },
+  "CCND1": {
+   "file": "CCND1.json",
+   "peaks": 197,
+   "rbps": 51
+  },
+  "CCND2": {
+   "file": "CCND2.json",
+   "peaks": 82,
+   "rbps": 31
+  },
+  "CCND3": {
+   "file": "CCND3.json",
+   "peaks": 117,
+   "rbps": 41
+  },
+  "CCNE1": {
+   "file": "CCNE1.json",
+   "peaks": 27,
+   "rbps": 11
+  },
+  "CD276": {
+   "file": "CD276.json",
+   "peaks": 109,
+   "rbps": 31
+  },
+  "CD33": {
+   "file": "CD33.json",
+   "peaks": 8,
+   "rbps": 7
+  },
+  "CD58": {
+   "file": "CD58.json",
+   "peaks": 71,
+   "rbps": 30
+  },
+  "CDC73": {
+   "file": "CDC73.json",
+   "peaks": 316,
+   "rbps": 61
+  },
+  "CDH1": {
+   "file": "CDH1.json",
+   "peaks": 33,
+   "rbps": 19
+  },
+  "CDH11": {
+   "file": "CDH11.json",
+   "peaks": 5,
+   "rbps": 2
+  },
+  "CDK12": {
+   "file": "CDK12.json",
+   "peaks": 353,
+   "rbps": 70
+  },
+  "CDK2": {
+   "file": "CDK2.json",
+   "peaks": 97,
+   "rbps": 36
+  },
+  "CDK4": {
+   "file": "CDK4.json",
+   "peaks": 122,
+   "rbps": 46
+  },
+  "CDK6": {
+   "file": "CDK6.json",
+   "peaks": 593,
+   "rbps": 88
+  },
+  "CDK8": {
+   "file": "CDK8.json",
+   "peaks": 106,
+   "rbps": 34
+  },
+  "CDKN1A": {
+   "file": "CDKN1A.json",
+   "peaks": 123,
+   "rbps": 55
+  },
+  "CDKN1B": {
+   "file": "CDKN1B.json",
+   "peaks": 94,
+   "rbps": 35
+  },
+  "CDKN1C": {
+   "file": "CDKN1C.json",
+   "peaks": 56,
+   "rbps": 24
+  },
+  "CDKN2A": {
+   "file": "CDKN2A.json",
+   "peaks": 2,
+   "rbps": 2
+  },
+  "CDKN2B": {
+   "file": "CDKN2B.json",
+   "peaks": 1,
+   "rbps": 1
+  },
+  "CDKN2C": {
+   "file": "CDKN2C.json",
+   "peaks": 18,
+   "rbps": 14
+  },
+  "CEBPA": {
+   "file": "CEBPA.json",
+   "peaks": 78,
+   "rbps": 20
+  },
+  "CHD2": {
+   "file": "CHD2.json",
+   "peaks": 1025,
+   "rbps": 87
+  },
+  "CHD4": {
+   "file": "CHD4.json",
+   "peaks": 1072,
+   "rbps": 102
+  },
+  "CHEK1": {
+   "file": "CHEK1.json",
+   "peaks": 146,
+   "rbps": 44
+  },
+  "CHEK2": {
+   "file": "CHEK2.json",
+   "peaks": 58,
+   "rbps": 31
+  },
+  "CHUK": {
+   "file": "CHUK.json",
+   "peaks": 53,
+   "rbps": 19
+  },
+  "CIC": {
+   "file": "CIC.json",
+   "peaks": 474,
+   "rbps": 81
+  },
+  "CIITA": {
+   "file": "CIITA.json",
+   "peaks": 25,
+   "rbps": 14
+  },
+  "COL1A1": {
+   "file": "COL1A1.json",
+   "peaks": 5,
+   "rbps": 2
+  },
+  "COP1": {
+   "file": "COP1.json",
+   "peaks": 379,
+   "rbps": 58
+  },
+  "CRBN": {
+   "file": "CRBN.json",
+   "peaks": 89,
+   "rbps": 23
+  },
+  "CREBBP": {
+   "file": "CREBBP.json",
+   "peaks": 472,
+   "rbps": 86
+  },
+  "CRKL": {
+   "file": "CRKL.json",
+   "peaks": 293,
+   "rbps": 56
+  },
+  "CRTC1": {
+   "file": "CRTC1.json",
+   "peaks": 450,
+   "rbps": 71
+  },
+  "CSF1R": {
+   "file": "CSF1R.json",
+   "peaks": 10,
+   "rbps": 2
+  },
+  "CSF3R": {
+   "file": "CSF3R.json",
+   "peaks": 25,
+   "rbps": 13
+  },
+  "CTCF": {
+   "file": "CTCF.json",
+   "peaks": 172,
+   "rbps": 64
+  },
+  "CTNNA1": {
+   "file": "CTNNA1.json",
+   "peaks": 329,
+   "rbps": 71
+  },
+  "CTNNB1": {
+   "file": "CTNNB1.json",
+   "peaks": 538,
+   "rbps": 99
+  },
+  "CUL3": {
+   "file": "CUL3.json",
+   "peaks": 234,
+   "rbps": 55
+  },
+  "CUL4A": {
+   "file": "CUL4A.json",
+   "peaks": 506,
+   "rbps": 82
+  },
+  "CUX1": {
+   "file": "CUX1.json",
+   "peaks": 914,
+   "rbps": 124
+  },
+  "CXCR4": {
+   "file": "CXCR4.json",
+   "peaks": 1,
+   "rbps": 1
+  },
+  "CYLD": {
+   "file": "CYLD.json",
+   "peaks": 7,
+   "rbps": 4
+  },
+  "CYP17A1": {
+   "file": "CYP17A1.json",
+   "peaks": 5,
+   "rbps": 1
+  },
+  "CYP1B1": {
+   "file": "CYP1B1.json",
+   "peaks": 3,
+   "rbps": 1
+  },
+  "CYP2D6": {
+   "file": "CYP2D6.json",
+   "peaks": 7,
+   "rbps": 6
+  },
+  "CYP3A5": {
+   "file": "CYP3A5.json",
+   "peaks": 21,
+   "rbps": 11
+  },
+  "DAXX": {
+   "file": "DAXX.json",
+   "peaks": 105,
+   "rbps": 37
+  },
+  "DCUN1D1": {
+   "file": "DCUN1D1.json",
+   "peaks": 55,
+   "rbps": 25
+  },
+  "DDB2": {
+   "file": "DDB2.json",
+   "peaks": 100,
+   "rbps": 40
+  },
+  "DDR1": {
+   "file": "DDR1.json",
+   "peaks": 168,
+   "rbps": 53
+  },
+  "DDR2": {
+   "file": "DDR2.json",
+   "peaks": 8,
+   "rbps": 1
+  },
+  "DDX3X": {
+   "file": "DDX3X.json",
+   "peaks": 323,
+   "rbps": 76
+  },
+  "DICER1": {
+   "file": "DICER1.json",
+   "peaks": 181,
+   "rbps": 48
+  },
+  "DIS3": {
+   "file": "DIS3.json",
+   "peaks": 79,
+   "rbps": 26
+  },
+  "DNAJB1": {
+   "file": "DNAJB1.json",
+   "peaks": 177,
+   "rbps": 56
+  },
+  "DNM2": {
+   "file": "DNM2.json",
+   "peaks": 875,
+   "rbps": 106
+  },
+  "DNMT1": {
+   "file": "DNMT1.json",
+   "peaks": 638,
+   "rbps": 74
+  },
+  "DNMT3A": {
+   "file": "DNMT3A.json",
+   "peaks": 225,
+   "rbps": 55
+  },
+  "DNMT3B": {
+   "file": "DNMT3B.json",
+   "peaks": 145,
+   "rbps": 46
+  },
+  "DOT1L": {
+   "file": "DOT1L.json",
+   "peaks": 1629,
+   "rbps": 117
+  },
+  "DPYD": {
+   "file": "DPYD.json",
+   "peaks": 23,
+   "rbps": 4
+  },
+  "E2F3": {
+   "file": "E2F3.json",
+   "peaks": 364,
+   "rbps": 83
+  },
+  "EED": {
+   "file": "EED.json",
+   "peaks": 109,
+   "rbps": 47
+  },
+  "EGFL7": {
+   "file": "EGFL7.json",
+   "peaks": 1024,
+   "rbps": 89
+  },
+  "EGFR": {
+   "file": "EGFR.json",
+   "peaks": 140,
+   "rbps": 29
+  },
+  "EIF1AX": {
+   "file": "EIF1AX.json",
+   "peaks": 133,
+   "rbps": 47
+  },
+  "EIF4A2": {
+   "file": "EIF4A2.json",
+   "peaks": 429,
+   "rbps": 71
+  },
+  "EIF4E": {
+   "file": "EIF4E.json",
+   "peaks": 120,
+   "rbps": 46
+  },
+  "EIF4EBP1": {
+   "file": "EIF4EBP1.json",
+   "peaks": 46,
+   "rbps": 17
+  },
+  "ELOC": {
+   "file": "ELOC.json",
+   "peaks": 49,
+   "rbps": 26
+  },
+  "EMSY": {
+   "file": "EMSY.json",
+   "peaks": 152,
+   "rbps": 46
+  },
+  "EP300": {
+   "file": "EP300.json",
+   "peaks": 420,
+   "rbps": 85
+  },
+  "EPCAM": {
+   "file": "EPCAM.json",
+   "peaks": 85,
+   "rbps": 27
+  },
+  "EPHA2": {
+   "file": "EPHA2.json",
+   "peaks": 253,
+   "rbps": 54
+  },
+  "EPHA4": {
+   "file": "EPHA4.json",
+   "peaks": 1,
+   "rbps": 1
+  },
+  "EPHA6": {
+   "file": "EPHA6.json",
+   "peaks": 1,
+   "rbps": 1
+  },
+  "EPHB4": {
+   "file": "EPHB4.json",
+   "peaks": 247,
+   "rbps": 64
+  },
+  "EPHB6": {
+   "file": "EPHB6.json",
+   "peaks": 20,
+   "rbps": 11
+  },
+  "ERBB2": {
+   "file": "ERBB2.json",
+   "peaks": 240,
+   "rbps": 56
+  },
+  "ERBB3": {
+   "file": "ERBB3.json",
+   "peaks": 241,
+   "rbps": 53
+  },
+  "ERBB4": {
+   "file": "ERBB4.json",
+   "peaks": 5,
+   "rbps": 3
+  },
+  "ERCC1": {
+   "file": "ERCC1.json",
+   "peaks": 216,
+   "rbps": 63
+  },
+  "ERCC2": {
+   "file": "ERCC2.json",
+   "peaks": 278,
+   "rbps": 68
+  },
+  "ERCC3": {
+   "file": "ERCC3.json",
+   "peaks": 186,
+   "rbps": 44
+  },
+  "ERCC4": {
+   "file": "ERCC4.json",
+   "peaks": 15,
+   "rbps": 9
+  },
+  "ERCC5": {
+   "file": "ERCC5.json",
+   "peaks": 56,
+   "rbps": 20
+  },
+  "ERG": {
+   "file": "ERG.json",
+   "peaks": 1,
+   "rbps": 1
+  },
+  "ERRFI1": {
+   "file": "ERRFI1.json",
+   "peaks": 170,
+   "rbps": 51
+  },
+  "ESR1": {
+   "file": "ESR1.json",
+   "peaks": 5,
+   "rbps": 2
+  },
+  "ESR2": {
+   "file": "ESR2.json",
+   "peaks": 72,
+   "rbps": 11
+  },
+  "ETS1": {
+   "file": "ETS1.json",
+   "peaks": 8,
+   "rbps": 6
+  },
+  "ETV1": {
+   "file": "ETV1.json",
+   "peaks": 8,
+   "rbps": 5
+  },
+  "ETV4": {
+   "file": "ETV4.json",
+   "peaks": 254,
+   "rbps": 66
+  },
+  "ETV5": {
+   "file": "ETV5.json",
+   "peaks": 129,
+   "rbps": 46
+  },
+  "ETV6": {
+   "file": "ETV6.json",
+   "peaks": 66,
+   "rbps": 18
+  },
+  "EWSR1": {
+   "file": "EWSR1.json",
+   "peaks": 336,
+   "rbps": 76
+  },
+  "EXT1": {
+   "file": "EXT1.json",
+   "peaks": 222,
+   "rbps": 38
+  },
+  "EXT2": {
+   "file": "EXT2.json",
+   "peaks": 124,
+   "rbps": 42
+  },
+  "EZH2": {
+   "file": "EZH2.json",
+   "peaks": 498,
+   "rbps": 90
+  },
+  "FANCA": {
+   "file": "FANCA.json",
+   "peaks": 838,
+   "rbps": 89
+  },
+  "FANCC": {
+   "file": "FANCC.json",
+   "peaks": 61,
+   "rbps": 29
+  },
+  "FANCD2": {
+   "file": "FANCD2.json",
+   "peaks": 230,
+   "rbps": 44
+  },
+  "FANCE": {
+   "file": "FANCE.json",
+   "peaks": 25,
+   "rbps": 11
+  },
+  "FANCF": {
+   "file": "FANCF.json",
+   "peaks": 2,
+   "rbps": 1
+  },
+  "FANCG": {
+   "file": "FANCG.json",
+   "peaks": 73,
+   "rbps": 21
+  },
+  "FANCI": {
+   "file": "FANCI.json",
+   "peaks": 308,
+   "rbps": 60
+  },
+  "FANCL": {
+   "file": "FANCL.json",
+   "peaks": 389,
+   "rbps": 59
+  },
+  "FANCM": {
+   "file": "FANCM.json",
+   "peaks": 18,
+   "rbps": 11
+  },
+  "FAS": {
+   "file": "FAS.json",
+   "peaks": 10,
+   "rbps": 6
+  },
+  "FAT1": {
+   "file": "FAT1.json",
+   "peaks": 480,
+   "rbps": 66
+  },
+  "FBXO11": {
+   "file": "FBXO11.json",
+   "peaks": 558,
+   "rbps": 101
+  },
+  "FBXW7": {
+   "file": "FBXW7.json",
+   "peaks": 176,
+   "rbps": 47
+  },
+  "FGD1": {
+   "file": "FGD1.json",
+   "peaks": 3,
+   "rbps": 2
+  },
+  "FGF12": {
+   "file": "FGF12.json",
+   "peaks": 6,
+   "rbps": 2
+  },
+  "FGF14": {
+   "file": "FGF14.json",
+   "peaks": 3,
+   "rbps": 3
+  },
+  "FGFR1": {
+   "file": "FGFR1.json",
+   "peaks": 191,
+   "rbps": 46
+  },
+  "FGFR2": {
+   "file": "FGFR2.json",
+   "peaks": 6,
+   "rbps": 5
+  },
+  "FGFR3": {
+   "file": "FGFR3.json",
+   "peaks": 1004,
+   "rbps": 107
+  },
+  "FGFR4": {
+   "file": "FGFR4.json",
+   "peaks": 359,
+   "rbps": 66
+  },
+  "FH": {
+   "file": "FH.json",
+   "peaks": 88,
+   "rbps": 36
+  },
+  "FLCN": {
+   "file": "FLCN.json",
+   "peaks": 201,
+   "rbps": 51
+  },
+  "FLT1": {
+   "file": "FLT1.json",
+   "peaks": 4,
+   "rbps": 1
+  },
+  "FLT4": {
+   "file": "FLT4.json",
+   "peaks": 7,
+   "rbps": 1
+  },
+  "FOXA1": {
+   "file": "FOXA1.json",
+   "peaks": 84,
+   "rbps": 32
+  },
+  "FOXL2": {
+   "file": "FOXL2.json",
+   "peaks": 9,
+   "rbps": 6
+  },
+  "FOXO1": {
+   "file": "FOXO1.json",
+   "peaks": 191,
+   "rbps": 44
+  },
+  "FOXO3": {
+   "file": "FOXO3.json",
+   "peaks": 126,
+   "rbps": 48
+  },
+  "FOXP1": {
+   "file": "FOXP1.json",
+   "peaks": 528,
+   "rbps": 75
+  },
+  "FRS2": {
+   "file": "FRS2.json",
+   "peaks": 101,
+   "rbps": 31
+  },
+  "FUBP1": {
+   "file": "FUBP1.json",
+   "peaks": 395,
+   "rbps": 66
+  },
+  "FUS": {
+   "file": "FUS.json",
+   "peaks": 804,
+   "rbps": 101
+  },
+  "FYN": {
+   "file": "FYN.json",
+   "peaks": 35,
+   "rbps": 18
+  },
+  "GATA1": {
+   "file": "GATA1.json",
+   "peaks": 121,
+   "rbps": 46
+  },
+  "GATA2": {
+   "file": "GATA2.json",
+   "peaks": 659,
+   "rbps": 94
+  },
+  "GATA3": {
+   "file": "GATA3.json",
+   "peaks": 1,
+   "rbps": 1
+  },
+  "GATA4": {
+   "file": "GATA4.json",
+   "peaks": 68,
+   "rbps": 32
+  },
+  "GATA6": {
+   "file": "GATA6.json",
+   "peaks": 3,
+   "rbps": 2
+  },
+  "GEN1": {
+   "file": "GEN1.json",
+   "peaks": 116,
+   "rbps": 35
+  },
+  "GID4": {
+   "file": "GID4.json",
+   "peaks": 16,
+   "rbps": 12
+  },
+  "GLI1": {
+   "file": "GLI1.json",
+   "peaks": 2,
+   "rbps": 1
+  },
+  "GLI2": {
+   "file": "GLI2.json",
+   "peaks": 2,
+   "rbps": 1
+  },
+  "GLI3": {
+   "file": "GLI3.json",
+   "peaks": 2,
+   "rbps": 1
+  },
+  "GNA11": {
+   "file": "GNA11.json",
+   "peaks": 500,
+   "rbps": 74
+  },
+  "GNA13": {
+   "file": "GNA13.json",
+   "peaks": 61,
+   "rbps": 26
+  },
+  "GNAQ": {
+   "file": "GNAQ.json",
+   "peaks": 222,
+   "rbps": 59
+  },
+  "GNAS": {
+   "file": "GNAS.json",
+   "peaks": 487,
+   "rbps": 94
+  },
+  "GPC3": {
+   "file": "GPC3.json",
+   "peaks": 1103,
+   "rbps": 80
+  },
+  "GPS2": {
+   "file": "GPS2.json",
+   "peaks": 287,
+   "rbps": 56
+  },
+  "GRIN2A": {
+   "file": "GRIN2A.json",
+   "peaks": 2,
+   "rbps": 1
+  },
+  "GSK3B": {
+   "file": "GSK3B.json",
+   "peaks": 228,
+   "rbps": 50
+  },
+  "GSTP1": {
+   "file": "GSTP1.json",
+   "peaks": 178,
+   "rbps": 37
+  },
+  "H1-2": {
+   "file": "H1-2.json",
+   "peaks": 201,
+   "rbps": 40
+  },
+  "H2BC4": {
+   "file": "H2BC4.json",
+   "peaks": 139,
+   "rbps": 51
+  },
+  "H2BC5": {
+   "file": "H2BC5.json",
+   "peaks": 57,
+   "rbps": 30
+  },
+  "H3-3A": {
+   "file": "H3-3A.json",
+   "peaks": 71,
+   "rbps": 27
+  },
+  "H3-3B": {
+   "file": "H3-3B.json",
+   "peaks": 182,
+   "rbps": 57
+  },
+  "H3C2": {
+   "file": "H3C2.json",
+   "peaks": 28,
+   "rbps": 12
+  },
+  "H3C3": {
+   "file": "H3C3.json",
+   "peaks": 12,
+   "rbps": 6
+  },
+  "H3C4": {
+   "file": "H3C4.json",
+   "peaks": 49,
+   "rbps": 21
+  },
+  "HGF": {
+   "file": "HGF.json",
+   "peaks": 2,
+   "rbps": 1
+  },
+  "HIF1A": {
+   "file": "HIF1A.json",
+   "peaks": 171,
+   "rbps": 56
+  },
+  "HLA-A": {
+   "file": "HLA-A.json",
+   "peaks": 73,
+   "rbps": 19
+  },
+  "HLA-B": {
+   "file": "HLA-B.json",
+   "peaks": 41,
+   "rbps": 12
+  },
+  "HMGA2": {
+   "file": "HMGA2.json",
+   "peaks": 278,
+   "rbps": 52
+  },
+  "HNF1A": {
+   "file": "HNF1A.json",
+   "peaks": 181,
+   "rbps": 43
+  },
+  "HRAS": {
+   "file": "HRAS.json",
+   "peaks": 55,
+   "rbps": 22
+  },
+  "HSP90AA1": {
+   "file": "HSP90AA1.json",
+   "peaks": 639,
+   "rbps": 76
+  },
+  "ID3": {
+   "file": "ID3.json",
+   "peaks": 70,
+   "rbps": 26
+  },
+  "IDH1": {
+   "file": "IDH1.json",
+   "peaks": 188,
+   "rbps": 53
+  },
+  "IDH2": {
+   "file": "IDH2.json",
+   "peaks": 97,
+   "rbps": 38
+  },
+  "IFNGR1": {
+   "file": "IFNGR1.json",
+   "peaks": 71,
+   "rbps": 29
+  },
+  "IGF1": {
+   "file": "IGF1.json",
+   "peaks": 45,
+   "rbps": 18
+  },
+  "IGF1R": {
+   "file": "IGF1R.json",
+   "peaks": 544,
+   "rbps": 75
+  },
+  "IGF2": {
+   "file": "IGF2.json",
+   "peaks": 2926,
+   "rbps": 66
+  },
+  "IKBKE": {
+   "file": "IKBKE.json",
+   "peaks": 16,
+   "rbps": 6
+  },
+  "IKZF1": {
+   "file": "IKZF1.json",
+   "peaks": 286,
+   "rbps": 56
+  },
+  "IKZF3": {
+   "file": "IKZF3.json",
+   "peaks": 2,
+   "rbps": 1
+  },
+  "INPP4A": {
+   "file": "INPP4A.json",
+   "peaks": 181,
+   "rbps": 58
+  },
+  "INPP4B": {
+   "file": "INPP4B.json",
+   "peaks": 9,
+   "rbps": 3
+  },
+  "INSR": {
+   "file": "INSR.json",
+   "peaks": 249,
+   "rbps": 56
+  },
+  "IRF1": {
+   "file": "IRF1.json",
+   "peaks": 44,
+   "rbps": 17
+  },
+  "IRS1": {
+   "file": "IRS1.json",
+   "peaks": 106,
+   "rbps": 30
+  },
+  "IRS2": {
+   "file": "IRS2.json",
+   "peaks": 26,
+   "rbps": 14
+  },
+  "ITK": {
+   "file": "ITK.json",
+   "peaks": 1,
+   "rbps": 1
+  },
+  "ITPA": {
+   "file": "ITPA.json",
+   "peaks": 141,
+   "rbps": 52
+  },
+  "JAK1": {
+   "file": "JAK1.json",
+   "peaks": 173,
+   "rbps": 55
+  },
+  "JAK2": {
+   "file": "JAK2.json",
+   "peaks": 253,
+   "rbps": 57
+  },
+  "JAK3": {
+   "file": "JAK3.json",
+   "peaks": 60,
+   "rbps": 19
+  },
+  "JAZF1": {
+   "file": "JAZF1.json",
+   "peaks": 16,
+   "rbps": 4
+  },
+  "JUN": {
+   "file": "JUN.json",
+   "peaks": 150,
+   "rbps": 50
+  },
+  "KAT6A": {
+   "file": "KAT6A.json",
+   "peaks": 308,
+   "rbps": 71
+  },
+  "KDM5A": {
+   "file": "KDM5A.json",
+   "peaks": 289,
+   "rbps": 57
+  },
+  "KDM5C": {
+   "file": "KDM5C.json",
+   "peaks": 430,
+   "rbps": 73
+  },
+  "KDM6A": {
+   "file": "KDM6A.json",
+   "peaks": 479,
+   "rbps": 80
+  },
+  "KEAP1": {
+   "file": "KEAP1.json",
+   "peaks": 89,
+   "rbps": 34
+  },
+  "KIT": {
+   "file": "KIT.json",
+   "peaks": 3,
+   "rbps": 2
+  },
+  "KLF6": {
+   "file": "KLF6.json",
+   "peaks": 148,
+   "rbps": 41
+  },
+  "KLHL6": {
+   "file": "KLHL6.json",
+   "peaks": 3,
+   "rbps": 1
+  },
+  "KMT2A": {
+   "file": "KMT2A.json",
+   "peaks": 575,
+   "rbps": 81
+  },
+  "KMT2B": {
+   "file": "KMT2B.json",
+   "peaks": 543,
+   "rbps": 76
+  },
+  "KMT2C": {
+   "file": "KMT2C.json",
+   "peaks": 991,
+   "rbps": 92
+  },
+  "KMT2D": {
+   "file": "KMT2D.json",
+   "peaks": 1330,
+   "rbps": 96
+  },
+  "KRAS": {
+   "file": "KRAS.json",
+   "peaks": 39,
+   "rbps": 19
+  },
+  "LATS1": {
+   "file": "LATS1.json",
+   "peaks": 136,
+   "rbps": 42
+  },
+  "LATS2": {
+   "file": "LATS2.json",
+   "peaks": 53,
+   "rbps": 25
+  },
+  "LCK": {
+   "file": "LCK.json",
+   "peaks": 2,
+   "rbps": 1
+  },
+  "LDHA": {
+   "file": "LDHA.json",
+   "peaks": 305,
+   "rbps": 54
+  },
+  "LDLR": {
+   "file": "LDLR.json",
+   "peaks": 455,
+   "rbps": 71
+  },
+  "LMO2": {
+   "file": "LMO2.json",
+   "peaks": 50,
+   "rbps": 23
+  },
+  "LRP1B": {
+   "file": "LRP1B.json",
+   "peaks": 7,
+   "rbps": 4
+  },
+  "LYN": {
+   "file": "LYN.json",
+   "peaks": 116,
+   "rbps": 44
+  },
+  "LZTR1": {
+   "file": "LZTR1.json",
+   "peaks": 367,
+   "rbps": 73
+  },
+  "MAF": {
+   "file": "MAF.json",
+   "peaks": 1,
+   "rbps": 1
+  },
+  "MAGI2": {
+   "file": "MAGI2.json",
+   "peaks": 255,
+   "rbps": 39
+  },
+  "MALT1": {
+   "file": "MALT1.json",
+   "peaks": 104,
+   "rbps": 30
+  },
+  "MAN1B1": {
+   "file": "MAN1B1.json",
+   "peaks": 287,
+   "rbps": 54
+  },
+  "MAP2K1": {
+   "file": "MAP2K1.json",
+   "peaks": 121,
+   "rbps": 57
+  },
+  "MAP2K2": {
+   "file": "MAP2K2.json",
+   "peaks": 251,
+   "rbps": 56
+  },
+  "MAP2K4": {
+   "file": "MAP2K4.json",
+   "peaks": 132,
+   "rbps": 34
+  },
+  "MAP3K1": {
+   "file": "MAP3K1.json",
+   "peaks": 99,
+   "rbps": 46
+  },
+  "MAP3K13": {
+   "file": "MAP3K13.json",
+   "peaks": 68,
+   "rbps": 33
+  },
+  "MAP3K14": {
+   "file": "MAP3K14.json",
+   "peaks": 56,
+   "rbps": 19
+  },
+  "MAP3K7": {
+   "file": "MAP3K7.json",
+   "peaks": 175,
+   "rbps": 46
+  },
+  "MAP3K8": {
+   "file": "MAP3K8.json",
+   "peaks": 25,
+   "rbps": 14
+  },
+  "MAPK1": {
+   "file": "MAPK1.json",
+   "peaks": 481,
+   "rbps": 88
+  },
+  "MAPK3": {
+   "file": "MAPK3.json",
+   "peaks": 89,
+   "rbps": 33
+  },
+  "MAPT": {
+   "file": "MAPT.json",
+   "peaks": 22,
+   "rbps": 11
+  },
+  "MAX": {
+   "file": "MAX.json",
+   "peaks": 143,
+   "rbps": 56
+  },
+  "MCL1": {
+   "file": "MCL1.json",
+   "peaks": 173,
+   "rbps": 58
+  },
+  "MDC1": {
+   "file": "MDC1.json",
+   "peaks": 269,
+   "rbps": 66
+  },
+  "MDM2": {
+   "file": "MDM2.json",
+   "peaks": 270,
+   "rbps": 74
+  },
+  "MDM4": {
+   "file": "MDM4.json",
+   "peaks": 127,
+   "rbps": 45
+  },
+  "MECOM": {
+   "file": "MECOM.json",
+   "peaks": 2,
+   "rbps": 1
+  },
+  "MED12": {
+   "file": "MED12.json",
+   "peaks": 146,
+   "rbps": 39
+  },
+  "MEF2B": {
+   "file": "MEF2B.json",
+   "peaks": 50,
+   "rbps": 22
+  },
+  "MEN1": {
+   "file": "MEN1.json",
+   "peaks": 93,
+   "rbps": 34
+  },
+  "MET": {
+   "file": "MET.json",
+   "peaks": 46,
+   "rbps": 18
+  },
+  "MGA": {
+   "file": "MGA.json",
+   "peaks": 299,
+   "rbps": 61
+  },
+  "MITF": {
+   "file": "MITF.json",
+   "peaks": 64,
+   "rbps": 25
+  },
+  "MLH1": {
+   "file": "MLH1.json",
+   "peaks": 130,
+   "rbps": 44
+  },
+  "MLST8": {
+   "file": "MLST8.json",
+   "peaks": 120,
+   "rbps": 32
+  },
+  "MRE11": {
+   "file": "MRE11.json",
+   "peaks": 191,
+   "rbps": 48
+  },
+  "MSH2": {
+   "file": "MSH2.json",
+   "peaks": 146,
+   "rbps": 51
+  },
+  "MSH3": {
+   "file": "MSH3.json",
+   "peaks": 59,
+   "rbps": 25
+  },
+  "MSH6": {
+   "file": "MSH6.json",
+   "peaks": 380,
+   "rbps": 81
+  },
+  "MSI2": {
+   "file": "MSI2.json",
+   "peaks": 1070,
+   "rbps": 103
+  },
+  "MST1": {
+   "file": "MST1.json",
+   "peaks": 158,
+   "rbps": 28
+  },
+  "MST1R": {
+   "file": "MST1R.json",
+   "peaks": 44,
+   "rbps": 23
+  },
+  "MTAP": {
+   "file": "MTAP.json",
+   "peaks": 108,
+   "rbps": 31
+  },
+  "MTHFR": {
+   "file": "MTHFR.json",
+   "peaks": 297,
+   "rbps": 63
+  },
+  "MTOR": {
+   "file": "MTOR.json",
+   "peaks": 367,
+   "rbps": 55
+  },
+  "MUTYH": {
+   "file": "MUTYH.json",
+   "peaks": 46,
+   "rbps": 16
+  },
+  "MYB": {
+   "file": "MYB.json",
+   "peaks": 166,
+   "rbps": 47
+  },
+  "MYBL1": {
+   "file": "MYBL1.json",
+   "peaks": 3,
+   "rbps": 3
+  },
+  "MYC": {
+   "file": "MYC.json",
+   "peaks": 249,
+   "rbps": 67
+  },
+  "MYCL": {
+   "file": "MYCL.json",
+   "peaks": 9,
+   "rbps": 4
+  },
+  "MYD88": {
+   "file": "MYD88.json",
+   "peaks": 42,
+   "rbps": 18
+  },
+  "MYH9": {
+   "file": "MYH9.json",
+   "peaks": 936,
+   "rbps": 87
+  },
+  "NBN": {
+   "file": "NBN.json",
+   "peaks": 84,
+   "rbps": 37
+  },
+  "NCOA2": {
+   "file": "NCOA2.json",
+   "peaks": 290,
+   "rbps": 70
+  },
+  "NCOA3": {
+   "file": "NCOA3.json",
+   "peaks": 433,
+   "rbps": 83
+  },
+  "NCOR1": {
+   "file": "NCOR1.json",
+   "peaks": 557,
+   "rbps": 75
+  },
+  "NCOR2": {
+   "file": "NCOR2.json",
+   "peaks": 2061,
+   "rbps": 115
+  },
+  "NEGR1": {
+   "file": "NEGR1.json",
+   "peaks": 5,
+   "rbps": 2
+  },
+  "NF1": {
+   "file": "NF1.json",
+   "peaks": 593,
+   "rbps": 68
+  },
+  "NF2": {
+   "file": "NF2.json",
+   "peaks": 84,
+   "rbps": 33
+  },
+  "NFE2L2": {
+   "file": "NFE2L2.json",
+   "peaks": 657,
+   "rbps": 115
+  },
+  "NFKB1": {
+   "file": "NFKB1.json",
+   "peaks": 41,
+   "rbps": 24
+  },
+  "NFKB2": {
+   "file": "NFKB2.json",
+   "peaks": 38,
+   "rbps": 15
+  },
+  "NFKBIA": {
+   "file": "NFKBIA.json",
+   "peaks": 148,
+   "rbps": 50
+  },
+  "NFKBIZ": {
+   "file": "NFKBIZ.json",
+   "peaks": 72,
+   "rbps": 23
+  },
+  "NKX3-1": {
+   "file": "NKX3-1.json",
+   "peaks": 1,
+   "rbps": 1
+  },
+  "NOTCH1": {
+   "file": "NOTCH1.json",
+   "peaks": 304,
+   "rbps": 44
+  },
+  "NOTCH2": {
+   "file": "NOTCH2.json",
+   "peaks": 40,
+   "rbps": 16
+  },
+  "NOTCH3": {
+   "file": "NOTCH3.json",
+   "peaks": 1,
+   "rbps": 1
+  },
+  "NPM1": {
+   "file": "NPM1.json",
+   "peaks": 370,
+   "rbps": 86
+  },
+  "NQO1": {
+   "file": "NQO1.json",
+   "peaks": 258,
+   "rbps": 54
+  },
+  "NR4A3": {
+   "file": "NR4A3.json",
+   "peaks": 1,
+   "rbps": 1
+  },
+  "NRAS": {
+   "file": "NRAS.json",
+   "peaks": 100,
+   "rbps": 32
+  },
+  "NSD1": {
+   "file": "NSD1.json",
+   "peaks": 150,
+   "rbps": 36
+  },
+  "NSD2": {
+   "file": "NSD2.json",
+   "peaks": 847,
+   "rbps": 120
+  },
+  "NSD3": {
+   "file": "NSD3.json",
+   "peaks": 276,
+   "rbps": 68
+  },
+  "NT5C2": {
+   "file": "NT5C2.json",
+   "peaks": 105,
+   "rbps": 38
+  },
+  "NTRK1": {
+   "file": "NTRK1.json",
+   "peaks": 80,
+   "rbps": 24
+  },
+  "NTRK2": {
+   "file": "NTRK2.json",
+   "peaks": 1,
+   "rbps": 1
+  },
+  "NUP93": {
+   "file": "NUP93.json",
+   "peaks": 146,
+   "rbps": 44
+  },
+  "NUP98": {
+   "file": "NUP98.json",
+   "peaks": 394,
+   "rbps": 66
+  },
+  "PAK1": {
+   "file": "PAK1.json",
+   "peaks": 4,
+   "rbps": 1
+  },
+  "PAK5": {
+   "file": "PAK5.json",
+   "peaks": 2,
+   "rbps": 1
+  },
+  "PALB2": {
+   "file": "PALB2.json",
+   "peaks": 50,
+   "rbps": 23
+  },
+  "PARP1": {
+   "file": "PARP1.json",
+   "peaks": 412,
+   "rbps": 62
+  },
+  "PARP2": {
+   "file": "PARP2.json",
+   "peaks": 89,
+   "rbps": 27
+  },
+  "PARP3": {
+   "file": "PARP3.json",
+   "peaks": 21,
+   "rbps": 13
+  },
+  "PARP4": {
+   "file": "PARP4.json",
+   "peaks": 155,
+   "rbps": 48
+  },
+  "PBRM1": {
+   "file": "PBRM1.json",
+   "peaks": 148,
+   "rbps": 41
+  },
+  "PCBP1": {
+   "file": "PCBP1.json",
+   "peaks": 130,
+   "rbps": 42
+  },
+  "PDGFB": {
+   "file": "PDGFB.json",
+   "peaks": 14,
+   "rbps": 11
+  },
+  "PDGFRA": {
+   "file": "PDGFRA.json",
+   "peaks": 10,
+   "rbps": 2
+  },
+  "PDGFRB": {
+   "file": "PDGFRB.json",
+   "peaks": 11,
+   "rbps": 7
+  },
+  "PDK1": {
+   "file": "PDK1.json",
+   "peaks": 224,
+   "rbps": 52
+  },
+  "PDPK1": {
+   "file": "PDPK1.json",
+   "peaks": 194,
+   "rbps": 61
+  },
+  "PHF6": {
+   "file": "PHF6.json",
+   "peaks": 58,
+   "rbps": 24
+  },
+  "PIK3C2B": {
+   "file": "PIK3C2B.json",
+   "peaks": 7,
+   "rbps": 6
+  },
+  "PIK3C3": {
+   "file": "PIK3C3.json",
+   "peaks": 88,
+   "rbps": 30
+  },
+  "PIK3CA": {
+   "file": "PIK3CA.json",
+   "peaks": 97,
+   "rbps": 31
+  },
+  "PIK3CB": {
+   "file": "PIK3CB.json",
+   "peaks": 331,
+   "rbps": 72
+  },
+  "PIK3CD": {
+   "file": "PIK3CD.json",
+   "peaks": 160,
+   "rbps": 43
+  },
+  "PIK3CG": {
+   "file": "PIK3CG.json",
+   "peaks": 43,
+   "rbps": 17
+  },
+  "PIK3R1": {
+   "file": "PIK3R1.json",
+   "peaks": 45,
+   "rbps": 19
+  },
+  "PIK3R2": {
+   "file": "PIK3R2.json",
+   "peaks": 128,
+   "rbps": 38
+  },
+  "PIK3R3": {
+   "file": "PIK3R3.json",
+   "peaks": 13,
+   "rbps": 6
+  },
+  "PIM1": {
+   "file": "PIM1.json",
+   "peaks": 352,
+   "rbps": 62
+  },
+  "PLAG1": {
+   "file": "PLAG1.json",
+   "peaks": 57,
+   "rbps": 14
+  },
+  "PLCG1": {
+   "file": "PLCG1.json",
+   "peaks": 602,
+   "rbps": 76
+  },
+  "PLCG2": {
+   "file": "PLCG2.json",
+   "peaks": 45,
+   "rbps": 18
+  },
+  "PLK2": {
+   "file": "PLK2.json",
+   "peaks": 4,
+   "rbps": 3
+  },
+  "PMAIP1": {
+   "file": "PMAIP1.json",
+   "peaks": 13,
+   "rbps": 11
+  },
+  "PML": {
+   "file": "PML.json",
+   "peaks": 59,
+   "rbps": 26
+  },
+  "PMS1": {
+   "file": "PMS1.json",
+   "peaks": 97,
+   "rbps": 34
+  },
+  "PMS2": {
+   "file": "PMS2.json",
+   "peaks": 15,
+   "rbps": 9
+  },
+  "PNRC1": {
+   "file": "PNRC1.json",
+   "peaks": 83,
+   "rbps": 37
+  },
+  "POLD1": {
+   "file": "POLD1.json",
+   "peaks": 368,
+   "rbps": 69
+  },
+  "POLE": {
+   "file": "POLE.json",
+   "peaks": 837,
+   "rbps": 87
+  },
+  "POT1": {
+   "file": "POT1.json",
+   "peaks": 108,
+   "rbps": 33
+  },
+  "PPARG": {
+   "file": "PPARG.json",
+   "peaks": 73,
+   "rbps": 26
+  },
+  "PPM1D": {
+   "file": "PPM1D.json",
+   "peaks": 50,
+   "rbps": 27
+  },
+  "PPP2R1A": {
+   "file": "PPP2R1A.json",
+   "peaks": 215,
+   "rbps": 43
+  },
+  "PPP6C": {
+   "file": "PPP6C.json",
+   "peaks": 45,
+   "rbps": 22
+  },
+  "PREX2": {
+   "file": "PREX2.json",
+   "peaks": 3,
+   "rbps": 1
+  },
+  "PRF1": {
+   "file": "PRF1.json",
+   "peaks": 3,
+   "rbps": 2
+  },
+  "PRKAR1A": {
+   "file": "PRKAR1A.json",
+   "peaks": 219,
+   "rbps": 63
+  },
+  "PRKCI": {
+   "file": "PRKCI.json",
+   "peaks": 46,
+   "rbps": 25
+  },
+  "PRKCZ": {
+   "file": "PRKCZ.json",
+   "peaks": 636,
+   "rbps": 66
+  },
+  "PRKDC": {
+   "file": "PRKDC.json",
+   "peaks": 1594,
+   "rbps": 104
+  },
+  "PRKN": {
+   "file": "PRKN.json",
+   "peaks": 70,
+   "rbps": 24
+  },
+  "PRSS8": {
+   "file": "PRSS8.json",
+   "peaks": 22,
+   "rbps": 11
+  },
+  "PTCH1": {
+   "file": "PTCH1.json",
+   "peaks": 42,
+   "rbps": 19
+  },
+  "PTEN": {
+   "file": "PTEN.json",
+   "peaks": 161,
+   "rbps": 36
+  },
+  "PTK2": {
+   "file": "PTK2.json",
+   "peaks": 830,
+   "rbps": 91
+  },
+  "PTK2B": {
+   "file": "PTK2B.json",
+   "peaks": 176,
+   "rbps": 47
+  },
+  "PTPN11": {
+   "file": "PTPN11.json",
+   "peaks": 136,
+   "rbps": 40
+  },
+  "PTPRD": {
+   "file": "PTPRD.json",
+   "peaks": 1,
+   "rbps": 1
+  },
+  "PTPRS": {
+   "file": "PTPRS.json",
+   "peaks": 402,
+   "rbps": 92
+  },
+  "PTPRT": {
+   "file": "PTPRT.json",
+   "peaks": 9,
+   "rbps": 6
+  },
+  "QKI": {
+   "file": "QKI.json",
+   "peaks": 485,
+   "rbps": 92
+  },
+  "RAC1": {
+   "file": "RAC1.json",
+   "peaks": 146,
+   "rbps": 48
+  },
+  "RAD21": {
+   "file": "RAD21.json",
+   "peaks": 257,
+   "rbps": 61
+  },
+  "RAD50": {
+   "file": "RAD50.json",
+   "peaks": 212,
+   "rbps": 46
+  },
+  "RAD51": {
+   "file": "RAD51.json",
+   "peaks": 29,
+   "rbps": 17
+  },
+  "RAD51B": {
+   "file": "RAD51B.json",
+   "peaks": 546,
+   "rbps": 54
+  },
+  "RAD51C": {
+   "file": "RAD51C.json",
+   "peaks": 28,
+   "rbps": 14
+  },
+  "RAD51D": {
+   "file": "RAD51D.json",
+   "peaks": 42,
+   "rbps": 20
+  },
+  "RAD52": {
+   "file": "RAD52.json",
+   "peaks": 69,
+   "rbps": 31
+  },
+  "RAD54L": {
+   "file": "RAD54L.json",
+   "peaks": 256,
+   "rbps": 58
+  },
+  "RAF1": {
+   "file": "RAF1.json",
+   "peaks": 235,
+   "rbps": 63
+  },
+  "RANBP2": {
+   "file": "RANBP2.json",
+   "peaks": 303,
+   "rbps": 55
+  },
+  "RARA": {
+   "file": "RARA.json",
+   "peaks": 138,
+   "rbps": 33
+  },
+  "RASA1": {
+   "file": "RASA1.json",
+   "peaks": 194,
+   "rbps": 60
+  },
+  "RB1": {
+   "file": "RB1.json",
+   "peaks": 95,
+   "rbps": 40
+  },
+  "RBM10": {
+   "file": "RBM10.json",
+   "peaks": 315,
+   "rbps": 69
+  },
+  "RECQL4": {
+   "file": "RECQL4.json",
+   "peaks": 277,
+   "rbps": 61
+  },
+  "REL": {
+   "file": "REL.json",
+   "peaks": 54,
+   "rbps": 25
+  },
+  "RELA": {
+   "file": "RELA.json",
+   "peaks": 111,
+   "rbps": 33
+  },
+  "RHEB": {
+   "file": "RHEB.json",
+   "peaks": 168,
+   "rbps": 65
+  },
+  "RHOA": {
+   "file": "RHOA.json",
+   "peaks": 141,
+   "rbps": 45
+  },
+  "RHOH": {
+   "file": "RHOH.json",
+   "peaks": 16,
+   "rbps": 11
+  },
+  "RICTOR": {
+   "file": "RICTOR.json",
+   "peaks": 443,
+   "rbps": 76
+  },
+  "RIT1": {
+   "file": "RIT1.json",
+   "peaks": 49,
+   "rbps": 26
+  },
+  "RNF43": {
+   "file": "RNF43.json",
+   "peaks": 272,
+   "rbps": 65
+  },
+  "ROBO1": {
+   "file": "ROBO1.json",
+   "peaks": 477,
+   "rbps": 58
+  },
+  "ROR2": {
+   "file": "ROR2.json",
+   "peaks": 658,
+   "rbps": 69
+  },
+  "ROS1": {
+   "file": "ROS1.json",
+   "peaks": 3,
+   "rbps": 1
+  },
+  "RPA1": {
+   "file": "RPA1.json",
+   "peaks": 95,
+   "rbps": 38
+  },
+  "RPS6KA4": {
+   "file": "RPS6KA4.json",
+   "peaks": 98,
+   "rbps": 24
+  },
+  "RPS6KB2": {
+   "file": "RPS6KB2.json",
+   "peaks": 154,
+   "rbps": 41
+  },
+  "RPTOR": {
+   "file": "RPTOR.json",
+   "peaks": 1074,
+   "rbps": 103
+  },
+  "RRAS": {
+   "file": "RRAS.json",
+   "peaks": 5,
+   "rbps": 4
+  },
+  "RRAS2": {
+   "file": "RRAS2.json",
+   "peaks": 80,
+   "rbps": 37
+  },
+  "RUNX1": {
+   "file": "RUNX1.json",
+   "peaks": 467,
+   "rbps": 70
+  },
+  "RYBP": {
+   "file": "RYBP.json",
+   "peaks": 185,
+   "rbps": 47
+  },
+  "SBDS": {
+   "file": "SBDS.json",
+   "peaks": 23,
+   "rbps": 17
+  },
+  "SDHA": {
+   "file": "SDHA.json",
+   "peaks": 171,
+   "rbps": 52
+  },
+  "SDHAF2": {
+   "file": "SDHAF2.json",
+   "peaks": 51,
+   "rbps": 21
+  },
+  "SDHB": {
+   "file": "SDHB.json",
+   "peaks": 68,
+   "rbps": 24
+  },
+  "SDHC": {
+   "file": "SDHC.json",
+   "peaks": 50,
+   "rbps": 29
+  },
+  "SDHD": {
+   "file": "SDHD.json",
+   "peaks": 46,
+   "rbps": 19
+  },
+  "SETBP1": {
+   "file": "SETBP1.json",
+   "peaks": 31,
+   "rbps": 11
+  },
+  "SETD2": {
+   "file": "SETD2.json",
+   "peaks": 405,
+   "rbps": 80
+  },
+  "SETDB1": {
+   "file": "SETDB1.json",
+   "peaks": 131,
+   "rbps": 34
+  },
+  "SF3B1": {
+   "file": "SF3B1.json",
+   "peaks": 614,
+   "rbps": 70
+  },
+  "SGK1": {
+   "file": "SGK1.json",
+   "peaks": 70,
+   "rbps": 24
+  },
+  "SH2B3": {
+   "file": "SH2B3.json",
+   "peaks": 181,
+   "rbps": 48
+  },
+  "SHQ1": {
+   "file": "SHQ1.json",
+   "peaks": 31,
+   "rbps": 13
+  },
+  "SLC19A1": {
+   "file": "SLC19A1.json",
+   "peaks": 1781,
+   "rbps": 118
+  },
+  "SLIT2": {
+   "file": "SLIT2.json",
+   "peaks": 5,
+   "rbps": 1
+  },
+  "SLX4": {
+   "file": "SLX4.json",
+   "peaks": 10,
+   "rbps": 5
+  },
+  "SMAD2": {
+   "file": "SMAD2.json",
+   "peaks": 160,
+   "rbps": 52
+  },
+  "SMAD3": {
+   "file": "SMAD3.json",
+   "peaks": 336,
+   "rbps": 74
+  },
+  "SMAD4": {
+   "file": "SMAD4.json",
+   "peaks": 127,
+   "rbps": 49
+  },
+  "SMARCA4": {
+   "file": "SMARCA4.json",
+   "peaks": 756,
+   "rbps": 79
+  },
+  "SMARCB1": {
+   "file": "SMARCB1.json",
+   "peaks": 120,
+   "rbps": 43
+  },
+  "SMARCD1": {
+   "file": "SMARCD1.json",
+   "peaks": 159,
+   "rbps": 43
+  },
+  "SMC1A": {
+   "file": "SMC1A.json",
+   "peaks": 511,
+   "rbps": 69
+  },
+  "SMC3": {
+   "file": "SMC3.json",
+   "peaks": 145,
+   "rbps": 45
+  },
+  "SMO": {
+   "file": "SMO.json",
+   "peaks": 75,
+   "rbps": 35
+  },
+  "SNCAIP": {
+   "file": "SNCAIP.json",
+   "peaks": 1,
+   "rbps": 1
+  },
+  "SOCS1": {
+   "file": "SOCS1.json",
+   "peaks": 54,
+   "rbps": 24
+  },
+  "SOD2": {
+   "file": "SOD2.json",
+   "peaks": 388,
+   "rbps": 82
+  },
+  "SOS1": {
+   "file": "SOS1.json",
+   "peaks": 325,
+   "rbps": 73
+  },
+  "SOX10": {
+   "file": "SOX10.json",
+   "peaks": 5,
+   "rbps": 3
+  },
+  "SOX9": {
+   "file": "SOX9.json",
+   "peaks": 156,
+   "rbps": 40
+  },
+  "SPEN": {
+   "file": "SPEN.json",
+   "peaks": 664,
+   "rbps": 98
+  },
+  "SPOP": {
+   "file": "SPOP.json",
+   "peaks": 94,
+   "rbps": 41
+  },
+  "SPTA1": {
+   "file": "SPTA1.json",
+   "peaks": 381,
+   "rbps": 50
+  },
+  "SRC": {
+   "file": "SRC.json",
+   "peaks": 454,
+   "rbps": 72
+  },
+  "SRSF2": {
+   "file": "SRSF2.json",
+   "peaks": 266,
+   "rbps": 68
+  },
+  "SS18": {
+   "file": "SS18.json",
+   "peaks": 167,
+   "rbps": 38
+  },
+  "STAG1": {
+   "file": "STAG1.json",
+   "peaks": 169,
+   "rbps": 40
+  },
+  "STAG2": {
+   "file": "STAG2.json",
+   "peaks": 377,
+   "rbps": 63
+  },
+  "STAT3": {
+   "file": "STAT3.json",
+   "peaks": 248,
+   "rbps": 60
+  },
+  "STAT5A": {
+   "file": "STAT5A.json",
+   "peaks": 265,
+   "rbps": 59
+  },
+  "STAT5B": {
+   "file": "STAT5B.json",
+   "peaks": 531,
+   "rbps": 98
+  },
+  "STAT6": {
+   "file": "STAT6.json",
+   "peaks": 259,
+   "rbps": 64
+  },
+  "STK11": {
+   "file": "STK11.json",
+   "peaks": 448,
+   "rbps": 90
+  },
+  "STK40": {
+   "file": "STK40.json",
+   "peaks": 202,
+   "rbps": 55
+  },
+  "SUFU": {
+   "file": "SUFU.json",
+   "peaks": 33,
+   "rbps": 21
+  },
+  "SULT1A1": {
+   "file": "SULT1A1.json",
+   "peaks": 40,
+   "rbps": 19
+  },
+  "SUZ12": {
+   "file": "SUZ12.json",
+   "peaks": 125,
+   "rbps": 46
+  },
+  "SYK": {
+   "file": "SYK.json",
+   "peaks": 19,
+   "rbps": 6
+  },
+  "TAF1": {
+   "file": "TAF1.json",
+   "peaks": 465,
+   "rbps": 79
+  },
+  "TAL1": {
+   "file": "TAL1.json",
+   "peaks": 447,
+   "rbps": 69
+  },
+  "TBK1": {
+   "file": "TBK1.json",
+   "peaks": 77,
+   "rbps": 21
+  },
+  "TBL1XR1": {
+   "file": "TBL1XR1.json",
+   "peaks": 465,
+   "rbps": 76
+  },
+  "TBX3": {
+   "file": "TBX3.json",
+   "peaks": 75,
+   "rbps": 27
+  },
+  "TCF3": {
+   "file": "TCF3.json",
+   "peaks": 992,
+   "rbps": 107
+  },
+  "TCF7L2": {
+   "file": "TCF7L2.json",
+   "peaks": 405,
+   "rbps": 60
+  },
+  "TENT5C": {
+   "file": "TENT5C.json",
+   "peaks": 31,
+   "rbps": 16
+  },
+  "TERT": {
+   "file": "TERT.json",
+   "peaks": 116,
+   "rbps": 27
+  },
+  "TET1": {
+   "file": "TET1.json",
+   "peaks": 179,
+   "rbps": 51
+  },
+  "TET2": {
+   "file": "TET2.json",
+   "peaks": 57,
+   "rbps": 23
+  },
+  "TFE3": {
+   "file": "TFE3.json",
+   "peaks": 70,
+   "rbps": 27
+  },
+  "TGFBR1": {
+   "file": "TGFBR1.json",
+   "peaks": 102,
+   "rbps": 50
+  },
+  "TGFBR2": {
+   "file": "TGFBR2.json",
+   "peaks": 281,
+   "rbps": 55
+  },
+  "TIPARP": {
+   "file": "TIPARP.json",
+   "peaks": 30,
+   "rbps": 18
+  },
+  "TMEM127": {
+   "file": "TMEM127.json",
+   "peaks": 63,
+   "rbps": 25
+  },
+  "TMPRSS2": {
+   "file": "TMPRSS2.json",
+   "peaks": 3,
+   "rbps": 2
+  },
+  "TNFAIP3": {
+   "file": "TNFAIP3.json",
+   "peaks": 94,
+   "rbps": 34
+  },
+  "TNFRSF14": {
+   "file": "TNFRSF14.json",
+   "peaks": 47,
+   "rbps": 27
+  },
+  "TNK2": {
+   "file": "TNK2.json",
+   "peaks": 508,
+   "rbps": 68
+  },
+  "TOP1": {
+   "file": "TOP1.json",
+   "peaks": 457,
+   "rbps": 70
+  },
+  "TOP2A": {
+   "file": "TOP2A.json",
+   "peaks": 575,
+   "rbps": 77
+  },
+  "TP53": {
+   "file": "TP53.json",
+   "peaks": 71,
+   "rbps": 29
+  },
+  "TP53BP1": {
+   "file": "TP53BP1.json",
+   "peaks": 172,
+   "rbps": 51
+  },
+  "TP63": {
+   "file": "TP63.json",
+   "peaks": 4,
+   "rbps": 2
+  },
+  "TPMT": {
+   "file": "TPMT.json",
+   "peaks": 20,
+   "rbps": 16
+  },
+  "TRAF2": {
+   "file": "TRAF2.json",
+   "peaks": 281,
+   "rbps": 67
+  },
+  "TRAF3": {
+   "file": "TRAF3.json",
+   "peaks": 99,
+   "rbps": 41
+  },
+  "TRAF7": {
+   "file": "TRAF7.json",
+   "peaks": 618,
+   "rbps": 79
+  },
+  "TRRAP": {
+   "file": "TRRAP.json",
+   "peaks": 1013,
+   "rbps": 109
+  },
+  "TSC1": {
+   "file": "TSC1.json",
+   "peaks": 150,
+   "rbps": 44
+  },
+  "TSC2": {
+   "file": "TSC2.json",
+   "peaks": 480,
+   "rbps": 78
+  },
+  "TYK2": {
+   "file": "TYK2.json",
+   "peaks": 414,
+   "rbps": 77
+  },
+  "TYMS": {
+   "file": "TYMS.json",
+   "peaks": 197,
+   "rbps": 60
+  },
+  "U2AF1": {
+   "file": "U2AF1.json",
+   "peaks": 10,
+   "rbps": 6
+  },
+  "U2AF2": {
+   "file": "U2AF2.json",
+   "peaks": 570,
+   "rbps": 90
+  },
+  "UBR5": {
+   "file": "UBR5.json",
+   "peaks": 881,
+   "rbps": 106
+  },
+  "UMPS": {
+   "file": "UMPS.json",
+   "peaks": 54,
+   "rbps": 23
+  },
+  "VEGFA": {
+   "file": "VEGFA.json",
+   "peaks": 659,
+   "rbps": 108
+  },
+  "VHL": {
+   "file": "VHL.json",
+   "peaks": 134,
+   "rbps": 37
+  },
+  "WAS": {
+   "file": "WAS.json",
+   "peaks": 14,
+   "rbps": 10
+  },
+  "WRN": {
+   "file": "WRN.json",
+   "peaks": 346,
+   "rbps": 58
+  },
+  "WT1": {
+   "file": "WT1.json",
+   "peaks": 40,
+   "rbps": 20
+  },
+  "XBP1": {
+   "file": "XBP1.json",
+   "peaks": 162,
+   "rbps": 45
+  },
+  "XIAP": {
+   "file": "XIAP.json",
+   "peaks": 114,
+   "rbps": 45
+  },
+  "XPA": {
+   "file": "XPA.json",
+   "peaks": 80,
+   "rbps": 29
+  },
+  "XPC": {
+   "file": "XPC.json",
+   "peaks": 150,
+   "rbps": 44
+  },
+  "XPO1": {
+   "file": "XPO1.json",
+   "peaks": 717,
+   "rbps": 106
+  },
+  "XRCC2": {
+   "file": "XRCC2.json",
+   "peaks": 39,
+   "rbps": 25
+  },
+  "XRCC3": {
+   "file": "XRCC3.json",
+   "peaks": 144,
+   "rbps": 46
+  },
+  "YAP1": {
+   "file": "YAP1.json",
+   "peaks": 172,
+   "rbps": 59
+  },
+  "YES1": {
+   "file": "YES1.json",
+   "peaks": 172,
+   "rbps": 56
+  },
+  "ZFHX3": {
+   "file": "ZFHX3.json",
+   "peaks": 603,
+   "rbps": 93
+  },
+  "ZMYM3": {
+   "file": "ZMYM3.json",
+   "peaks": 265,
+   "rbps": 53
+  },
+  "ZNF217": {
+   "file": "ZNF217.json",
+   "peaks": 218,
+   "rbps": 59
+  },
+  "ZNF703": {
+   "file": "ZNF703.json",
+   "peaks": 17,
+   "rbps": 10
+  },
+  "ZNRF3": {
+   "file": "ZNRF3.json",
+   "peaks": 491,
+   "rbps": 70
+  },
+  "ZRSR2": {
+   "file": "ZRSR2.json",
+   "peaks": 36,
+   "rbps": 18
+  }
+ }
+}
