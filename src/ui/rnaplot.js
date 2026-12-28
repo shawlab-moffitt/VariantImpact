@@ -50,10 +50,12 @@ export function pairsFromStructure(structure) {
  * @param {string} o.structure   dot-bracket, same length as sequence
  * @param {Array<{x:number,y:number}>} o.coords  one per base
  * @param {number} [o.highlight] 0-based index of the variant
+ * @param {Array<{index:number,type:string}>} [o.junctions] splice sites to mark
  * @param {string} [o.title]
  * @param {number} [o.size]      px for the longer edge
  */
-export function drawStructure({ sequence, structure, coords, highlight = -1, title = '', size = 320 }) {
+export function drawStructure({ sequence, structure, coords, highlight = -1,
+                                junctions = [], title = '', size = 320 }) {
   if (!sequence || !structure || !coords || coords.length !== sequence.length) return null;
 
   const xs = coords.map((c) => c.x), ys = coords.map((c) => c.y);
@@ -96,13 +98,32 @@ export function drawStructure({ sequence, structure, coords, highlight = -1, tit
   const r = Math.max(spacing * 0.32, 0.8);
   const showLetters = coords.length <= 120;
 
+  const junctionAt = new Map(
+    junctions.filter((j) => j.index >= 0 && j.index < coords.length)
+             .map((j) => [j.index, j.type || 'junction']));
+
   const bases = svgEl('g', { class: 'rna-bases' });
   coords.forEach((c, i) => {
     const isVar = i === highlight;
+    const jt = junctionAt.get(i);
     bases.appendChild(svgEl('circle', {
-      cx: c.x.toFixed(2), cy: c.y.toFixed(2), r: (isVar ? r * 1.5 : r).toFixed(2),
-      class: `rna-base${structure[i] === '.' ? ' unpaired' : ' paired'}${isVar ? ' variant' : ''}`,
+      cx: c.x.toFixed(2), cy: c.y.toFixed(2),
+      r: (isVar ? r * 1.5 : r).toFixed(2),
+      class: `rna-base${structure[i] === '.' ? ' unpaired' : ' paired'}` +
+             `${jt && !isVar ? ' junction' : ''}${isVar ? ' variant' : ''}`,
     }));
+    // A junction is marked even when the variant sits on it: the variant
+    // keeps the filled base and the ring, the junction adds an outer arc, so
+    // neither fact is hidden by the other.
+    if (jt) {
+      const mark = svgEl('circle', {
+        cx: c.x.toFixed(2), cy: c.y.toFixed(2), r: (r * 1.9).toFixed(2),
+        class: `rna-junction-mark ${jt}`, fill: 'none',
+      });
+      mark.appendChild(svgEl('title')).textContent =
+        `${jt} splice site${structure[i] === '.' ? ', unpaired' : ', base-paired'}`;
+      bases.appendChild(mark);
+    }
     if (showLetters) {
       const t = svgEl('text', {
         x: c.x.toFixed(2), y: c.y.toFixed(2),

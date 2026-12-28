@@ -235,3 +235,8 @@ details.raw pre {
   margin-left: .4rem; padding: .15rem .6rem; font: inherit; cursor: pointer;
   border: 1px solid var(--line); border-radius: 4px; background: var(--bg);
 }
+/* A splice site is marked by an arc rather than a fill: the variant owns the
+   filled base, and a junction must stay legible when the variant is on it. */
+.rna-base.junction { stroke: var(--exon); stroke-width: .9; }
+.rna-junction-mark { stroke: var(--exon); stroke-width: 1; opacity: .85; stroke-dasharray: 2 1.5; }
+.rna-junction-mark.acceptor { stroke: var(--utr); }

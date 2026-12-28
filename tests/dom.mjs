@@ -306,3 +306,44 @@ if (fail) process.exitCode = 1;
   globalThis.fetch = realFetch;
   setMeta(null);
 }
+
+// ---- junction marks --------------------------------------------------
+{
+  const { drawStructure } = await import('../src/ui/rnaplot.js');
+  const sequence = 'GGGAAACCC', structure = '(((...)))';
+  const coords = sequence.split('').map((_, i) => ({ x: i * 10, y: (i % 2) * 10 }));
+
+  t('marks a splice site with its own arc', () => {
+    const svg = drawStructure({ sequence, structure, coords, junctions: [{ index: 2, type: 'donor' }] });
+    const marks = svg.querySelectorAll('circle.rna-junction-mark');
+    if (marks.length !== 1) throw new Error(`${marks.length} junction marks, expected 1`);
+    if (!marks[0].classList.contains('donor')) throw new Error('type must reach the class');
+  });
+
+  t('distinguishes donor from acceptor', () => {
+    const svg = drawStructure({ sequence, structure, coords,
+      junctions: [{ index: 1, type: 'donor' }, { index: 7, type: 'acceptor' }] });
+    if (svg.querySelectorAll('.rna-junction-mark.donor').length !== 1) throw new Error('donor');
+    if (svg.querySelectorAll('.rna-junction-mark.acceptor').length !== 1) throw new Error('acceptor');
+  });
+
+  t('shows both when the variant sits on the junction', () => {
+    // The CD33 case is 3 nt from an acceptor; a variant ON a site is not far
+    // off, and neither fact may hide the other.
+    const svg = drawStructure({ sequence, structure, coords, highlight: 4,
+      junctions: [{ index: 4, type: 'acceptor' }] });
+    if (!svg.querySelector('circle.rna-variant-ring')) throw new Error('variant ring lost');
+    if (!svg.querySelector('circle.rna-junction-mark')) throw new Error('junction mark lost');
+  });
+
+  t('ignores a junction outside the drawn range', () => {
+    const svg = drawStructure({ sequence, structure, coords, junctions: [{ index: 99, type: 'donor' }] });
+    if (svg.querySelectorAll('.rna-junction-mark').length) throw new Error('out of range must not draw');
+  });
+
+  t('says in the tooltip whether the site is paired', () => {
+    const svg = drawStructure({ sequence, structure, coords, junctions: [{ index: 4, type: 'donor' }] });
+    const txt = svg.querySelector('.rna-junction-mark title').textContent;
+    if (!/unpaired/.test(txt)) throw new Error(`index 4 is '.' so it is unpaired: ${txt}`);
+  });
+}

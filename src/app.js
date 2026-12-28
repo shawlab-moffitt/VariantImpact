@@ -315,7 +315,28 @@ export class Pipeline {
             const o = rnafold.toTranscriptOrientation(
               ctx, Math.min(rnafold.CONTEXT_NT, variant.pos - 1),
               variant.alt, tx.strand);
-            report.stages.rnaFolding = await rnafold.foldingChange(o.seq, o.index, o.alt);
+
+            // Splice sites inside the slice, so the diagram can show the
+            // thing the hairpin acts on. Without them the picture shows a
+            // structure changing and leaves the reader to guess whether the
+            // donor is sequestered, which is the entire question.
+            const sliceStart = variant.pos - rnafold.CONTEXT_NT;
+            const junctions = [];
+            for (const ex of tx.structure()) {
+              for (const [g, type] of [[ex.donorGenomic, 'donor'],
+                                       [ex.acceptorGenomic, 'acceptor']]) {
+                if (g === null || g === undefined) continue;
+                const i = g - sliceStart;
+                if (i < 0 || i >= ctx.length) continue;
+                // Mirror into transcript orientation exactly as the sequence was.
+                junctions.push({
+                  index: tx.strand === -1 ? ctx.length - 1 - i : i,
+                  type, exonNumber: ex.number, genomic: g,
+                });
+              }
+            }
+            report.stages.rnaFolding =
+              await rnafold.foldingChange(o.seq, o.index, o.alt, { junctions });
             const f = report.stages.rnaFolding;
             this.step('rna folding', f.reason ? 'warning' : 'ok',
               f.reason ? f.reason.slice(0, 110)

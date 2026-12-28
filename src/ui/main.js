@@ -393,6 +393,7 @@ function renderReport(r) {
                 structure: L[side].structure,
                 coords: L[side].coords,
                 highlight: L.variantIndex,
+                junctions: L.junctions || [],
                 title: `${label} structure, variant marked`,
                 size: 300,
               });
@@ -406,7 +407,9 @@ function renderReport(r) {
               el('div', { class: 'method' },
                 'Minimum free energy structure only. That is one member of an ' +
                 'ensemble, not the shape the molecule holds — a clean diagram ' +
-                'invites the opposite conclusion. The ringed base is the variant.'));
+                'invites the opposite conclusion. The ringed base is the variant; '  +
+                'dashed arcs mark splice sites, which are what the structure '  +
+                'acts on.'));
           }
           const w = e.detail.windows.find((x) => x.flank === e.detail.quotedWindow)
                  || e.detail.windows[0];

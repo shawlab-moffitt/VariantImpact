@@ -234,7 +234,8 @@ export async function foldPair(context, index, alt, flank) {
  * different result, and quoting one window of it would be a choice
  * presented as a measurement.
  */
-export async function foldingChange(context, index, alt, { windows = WINDOWS } = {}) {
+export async function foldingChange(context, index, alt,
+                                    { windows = WINDOWS, junctions = [] } = {}) {
   let results;
   try {
     results = await Promise.all(windows.map((f) => foldPair(context, index, alt, f)));
@@ -268,9 +269,19 @@ export async function foldingChange(context, index, alt, { windows = WINDOWS } =
       layoutCoords(quoted.alternate.structure),
     ]);
     if (rc && ac) {
+      // Junction positions, moved from full-context into window coordinates
+      // and dropped when they fall outside it. Clamping one to an edge would
+      // draw the splice site at a nucleotide it is not at, which is worse
+      // than not drawing it: the whole reason to show the junction is that
+      // the hairpin sequesters it, so a junction in the wrong place argues
+      // for a mechanism that is not there.
+      const inWindow = junctions
+        .map((j) => ({ ...j, index: j.index - quoted.window.start }))
+        .filter((j) => j.index >= 0 && j.index < quoted.reference.sequence.length);
       layout = {
         flank: quoted.flank,
         variantIndex: quoted.variantIndex,
+        junctions: inWindow,
         reference: { sequence: quoted.reference.sequence, structure: quoted.reference.structure, coords: rc },
         alternate: { sequence: quoted.alternate.sequence, structure: quoted.alternate.structure, coords: ac },
       };

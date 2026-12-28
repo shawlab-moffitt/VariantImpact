@@ -295,3 +295,35 @@ describe('Strand: RNA folds as it is transcribed', () => {
       `a sequence and its reverse complement folded identically (${a.mfe} vs ${b.mfe})`);
   });
 });
+
+describe('Splice sites on the diagram', () => {
+  // The hairpin's function is to sequester the 5' splice site, so a picture
+  // of the structure without the junction leaves out the thing the structure
+  // acts on. Marking it wrongly would be worse than omitting it: a junction
+  // drawn at the wrong base argues for a mechanism that is not there.
+  itAsync('maps a junction into window coordinates', async () => {
+    const e = await foldingChange(MAPT, DONOR + 19, 'G',
+      { windows: [20], junctions: [{ index: DONOR, type: 'donor', exonNumber: 10 }] });
+    if (!e.detail.layout) return;                 // older engine, no layout
+    const [j] = e.detail.layout.junctions;
+    ok(j, 'the donor is inside a +/-20 window of a +19 variant');
+    eq(j.type, 'donor');
+    // The spacing must survive the mapping: the variant is 19 nt from it.
+    eq(e.detail.layout.variantIndex - j.index, 19);
+  });
+
+  itAsync('drops a junction that falls outside the window', async () => {
+    const e = await foldingChange(MAPT, DONOR + 19, 'G',
+      { windows: [5], junctions: [{ index: DONOR, type: 'donor' }] });
+    if (!e.detail.layout) return;
+    eq(e.detail.layout.junctions.length, 0,
+      'a junction 19 nt away cannot be in a +/-5 window; clamping it would place ' +
+      'the splice site at a base it is not at');
+  });
+
+  itAsync('reports no junctions when none are given', async () => {
+    const e = await foldingChange(MAPT, DONOR + 19, 'G');
+    if (!e.detail.layout) return;
+    eq(e.detail.layout.junctions.length, 0);
+  });
+});
