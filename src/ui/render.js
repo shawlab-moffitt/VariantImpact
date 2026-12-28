@@ -365,3 +365,121 @@ export async function renderStructure(container, pdbText, selection = [], opts =
   }
   return { viewer, focused, variantResidue: variant?.resSeq ?? null, contactCount: contacts.length };
 }
+
+/* ------------------------------------------------------------------ */
+/* Membrane topology                                                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Which side of the membrane a UniProt topological domain lies on.
+ * Returns 'out', 'in', or null when the description does not say. Null is
+ * drawn neutrally rather than guessed: for an antibody or CAR epitope the
+ * side is the whole question, and a confident guess at it would be worse
+ * than an honest gap.
+ */
+export function membraneSide(description = '') {
+  const d = String(description).toLowerCase();
+  if (/extracellular|lumenal|luminal|exoplasmic|periplasmic|intravacuolar|vesicular/.test(d)) return 'out';
+  if (/cytoplasmic|cytosolic|matrix|nuclear|stromal/.test(d)) return 'in';
+  return null;
+}
+
+const TM_TYPES = new Set(['TRANSMEM', 'Transmembrane', 'INTRAMEM', 'Intramembrane']);
+const TOPO_TYPES = new Set(['TOPO_DOM', 'Topological domain']);
+const SIGNAL_TYPES = new Set(['SIGNAL', 'Signal']);
+
+/**
+ * A linear membrane-topology diagram: extracellular above the bilayer,
+ * cytoplasmic below, transmembrane segments crossing it. The x axis is
+ * residue number, so it lines up with the other tracks.
+ *
+ * Returns null when the protein has no membrane annotation at all -- an
+ * empty bilayer drawn for a soluble protein would assert a membrane that
+ * is not there.
+ */
+export function membraneTopology(features, proteinLength, position, { width = 760 } = {}) {
+  const tm = features.filter((f) => TM_TYPES.has(f.type) && f.start != null);
+  const topo = features.filter((f) => TOPO_TYPES.has(f.type) && f.start != null);
+  const signal = features.filter((f) => SIGNAL_TYPES.has(f.type) && f.start != null);
+  if (!tm.length && !topo.length) return null;
+
+  const pad = 16, innerW = width - pad * 2;
+  const height = 150;
+  const midY = 74, memH = 26;                 // the bilayer band
+  const outY = midY - memH / 2 - 20;          // extracellular lane
+  const inY = midY + memH / 2 + 8;            // cytoplasmic lane
+  const x = (p) => pad + ((p - 1) / Math.max(1, proteinLength - 1)) * innerW;
+
+  const kids = [];
+  const sided = topo.map((f) => ({ ...f, side: membraneSide(f.description) }));
+  const anySide = sided.some((f) => f.side);
+
+  // The bilayer
+  kids.push(svgEl('rect', { x: pad, y: midY - memH / 2, width: innerW, height: memH,
+                            class: 'mem-bilayer' }));
+  // Labels at the right edge: a signal peptide sits at the N-terminus and
+  // would otherwise be drawn straight through the left-hand label.
+  kids.push(svgEl('text', { x: width - pad - 2, y: outY - 6, class: 'mem-label',
+                            'text-anchor': 'end' },
+    document.createTextNode(anySide ? 'extracellular' : 'one side (not annotated)')));
+  kids.push(svgEl('text', { x: width - pad - 2, y: inY + 24, class: 'mem-label',
+                            'text-anchor': 'end' },
+    document.createTextNode(anySide ? 'cytoplasmic' : 'other side (not annotated)')));
+
+  // Topological domains, placed by side
+  for (const f of sided) {
+    const xa = x(f.start), xb = x(f.end ?? f.start);
+    const y = f.side === 'out' ? outY : f.side === 'in' ? inY : midY - 4;
+    kids.push(svgEl('rect', {
+      x: xa, y, width: Math.max(2, xb - xa), height: 12, rx: 2,
+      class: `mem-topo mem-${f.side || 'unknown'}${f.hasExperimentalEvidence ? ' feat-exp' : ''}`,
+    }, svgEl('title', {}, document.createTextNode(
+      `${f.description || 'topological domain'} ${f.start}-${f.end ?? f.start}` +
+      `${f.side ? '' : '\nside not stated in the annotation'}` +
+      `${f.evidence ? `\nEvidence: ${f.evidence}` : ''}`))));
+  }
+
+  // Transmembrane segments, crossing the bilayer
+  for (const f of tm) {
+    const xa = x(f.start), xb = x(f.end ?? f.start);
+    kids.push(svgEl('rect', {
+      x: xa, y: midY - memH / 2 - 4, width: Math.max(3, xb - xa), height: memH + 8, rx: 2,
+      class: `mem-tm${f.hasExperimentalEvidence ? ' feat-exp' : ''}`,
+    }, svgEl('title', {}, document.createTextNode(
+      `${f.type} ${f.start}-${f.end ?? f.start}: ${f.description || 'helical'}` +
+      `${f.evidence ? `\nEvidence: ${f.evidence}` : ''}`))));
+  }
+
+  // Signal peptide, which is cleaved and so is drawn apart from the chain
+  for (const f of signal) {
+    kids.push(svgEl('rect', {
+      x: x(f.start), y: outY - 16, width: Math.max(3, x(f.end ?? f.start) - x(f.start)),
+      height: 10, rx: 2, class: 'mem-signal',
+    }, svgEl('title', {}, document.createTextNode(
+      `signal peptide ${f.start}-${f.end ?? f.start} (cleaved)`))));
+  }
+
+  // The variant, in whichever compartment it falls
+  if (position) {
+    const vx = x(position);
+    const inTM = tm.some((f) => position >= f.start && position <= (f.end ?? f.start));
+    const dom = sided.find((f) => position >= f.start && position <= (f.end ?? f.start));
+    const where = inTM ? 'in a transmembrane segment'
+      : dom && dom.side === 'out' ? 'on the extracellular side'
+      : dom && dom.side === 'in' ? 'on the cytoplasmic side'
+      : dom ? 'in a topological domain whose side is not annotated'
+      : 'outside any annotated topological domain';
+    kids.push(svgEl('line', { x1: vx, y1: 14, x2: vx, y2: height - 22, class: 'variant-mark' }));
+    kids.push(svgEl('circle', { cx: vx, cy: 14, r: 4, class: 'variant-dot' },
+      svgEl('title', {}, document.createTextNode(`residue ${position}: ${where}`))));
+    kids.push(svgEl('text', { x: vx, y: height - 8, class: 'axis', 'text-anchor': 'middle' },
+      document.createTextNode(`${position} \u2014 ${where}`)));
+  }
+
+  const svg = svgEl('svg', { viewBox: `0 0 ${width} ${height}`, class: 'track mem-track',
+                             role: 'img' }, kids);
+  svg.setAttribute('aria-label',
+    `Membrane topology over ${proteinLength} residues: ${tm.length} transmembrane ` +
+    `segment(s), ${topo.length} topological domain(s)`);
+  return svg;
+}

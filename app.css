@@ -258,3 +258,13 @@ details.raw pre {
    row for the structure and the others for variations on it. */
 .rnafigs-head { margin: 1rem 0 .1rem; font-size: .76rem; letter-spacing: .04em;
                 text-transform: uppercase; color: var(--ink-3); text-align: center; }
+/* Membrane topology. Extracellular above the bilayer, cytoplasmic below;
+   a segment with no annotated side sits on the membrane, not on a guess. */
+.mem-bilayer { fill: color-mix(in srgb, var(--ink-3) 14%, var(--surface)); stroke: var(--line); }
+.mem-label   { font-size: 9px; fill: var(--ink-3); font-family: var(--mono); }
+.mem-topo.mem-out     { fill: var(--exon); opacity: .75; }
+.mem-topo.mem-in      { fill: var(--utr); opacity: .85; }
+.mem-topo.mem-unknown { fill: var(--line); stroke: var(--ink-3); stroke-dasharray: 2 2; }
+.mem-tm      { fill: var(--variant); opacity: .55; }
+.mem-signal  { fill: var(--ink-3); opacity: .6; }
+.mem-track .feat-exp { stroke: var(--ink); stroke-width: .8; }

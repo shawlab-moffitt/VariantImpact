@@ -5,7 +5,8 @@
 import { Pipeline } from '../app.js';
 import { drawStructure, structureLegend } from './rnaplot.js';
 import {
-  el, section, evidenceRow, provenanceChip, exonTrack, domainTrack, sequenceLogo,
+  el, section, evidenceRow, provenanceChip, exonTrack, domainTrack, membraneTopology,
+  sequenceLogo,
   seqCompare, renderStructure,
 } from './render.js';
 import { PROVENANCE_META, Provenance, isUnavailable, round } from '../core/evidence.js';
@@ -207,6 +208,21 @@ function renderReport(r) {
                : 'none annotated at this residue'));
   }
   if (r.stages.allFeatures && r.uniprot && c?.proteinChange) {
+    // Membrane topology first, when there is any: the flat feature track puts
+    // an extracellular loop, a cytoplasmic tail and a transmembrane helix in
+    // one undifferentiated row, and which side of the membrane a residue sits
+    // on is the whole question for an antibody or CAR epitope.
+    const memFig = membraneTopology(r.stages.allFeatures, r.uniprot.length,
+                                    c.proteinChange.detail.position);
+    if (memFig) {
+      p2.push(el('div', { class: 'row' },
+        el('div', { class: 'row-label' }, 'Membrane topology'),
+        el('div', { class: 'row-value' }, memFig,
+          el('div', { class: 'method' },
+            'Sides are UniProt topological-domain annotations, not a prediction ' +
+            'made here. A segment whose annotation does not state a side is ' +
+            'drawn on the membrane rather than guessed onto one.'))));
+    }
     p2.push(domainTrack(r.stages.allFeatures, r.uniprot.length, c.proteinChange.detail.position));
   }
   const st = r.stages.structure || {};

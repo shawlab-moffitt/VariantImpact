@@ -431,3 +431,62 @@ if (fail) process.exitCode = 1;
     if (/exon|intron/.test(noR)) throw new Error('must not key regions that are not drawn');
   });
 }
+
+// ---- membrane topology ------------------------------------------------
+{
+  const { membraneTopology, membraneSide } = await import('../src/ui/render.js');
+  const F = (type, start, end, description = '') =>
+    ({ type, group: 'topology', start, end, description, evidence: '', hasExperimentalEvidence: false });
+  // A type I membrane protein: extracellular N-terminus, one TM helix,
+  // cytoplasmic tail -- the CD19/CD33 shape.
+  const typeI = [
+    F('SIGNAL', 1, 20),
+    F('TOPO_DOM', 21, 290, 'Extracellular'),
+    F('TRANSMEM', 291, 311, 'Helical'),
+    F('TOPO_DOM', 312, 400, 'Cytoplasmic'),
+  ];
+
+  t('reads the side from the UniProt description', () => {
+    for (const [d, want] of [['Extracellular', 'out'], ['Lumenal', 'out'],
+                             ['Cytoplasmic', 'in'], ['Mitochondrial matrix', 'in'],
+                             ['', null], ['Helical', null]]) {
+      if (membraneSide(d) !== want) throw new Error(`${d || '(empty)'} -> ${membraneSide(d)}, want ${want}`);
+    }
+  });
+
+  t('draws nothing for a soluble protein', () => {
+    // An empty bilayer would assert a membrane the protein does not sit in.
+    const none = membraneTopology([F('DOMAIN', 1, 50, 'Kinase')], 400, 10);
+    if (none !== null) throw new Error('a protein with no membrane annotation must not get a bilayer');
+  });
+
+  t('places the two sides apart', () => {
+    const svg = membraneTopology(typeI, 400, 100);
+    const out = svg.querySelector('.mem-topo.mem-out');
+    const inn = svg.querySelector('.mem-topo.mem-in');
+    if (!out || !inn) throw new Error('both sides should be drawn');
+    if (!(Number(out.getAttribute('y')) < Number(inn.getAttribute('y')))) {
+      throw new Error('extracellular must sit above cytoplasmic');
+    }
+    if (!svg.querySelector('.mem-tm')) throw new Error('the helix should cross the bilayer');
+  });
+
+  t('says which compartment the variant is in', () => {
+    const ext = membraneTopology(typeI, 400, 100);   // inside the extracellular domain
+    if (!/extracellular side/.test(ext.textContent)) throw new Error(ext.textContent);
+    const tm = membraneTopology(typeI, 400, 300);    // inside the helix
+    if (!/transmembrane segment/.test(tm.textContent)) throw new Error(tm.textContent);
+    const cyt = membraneTopology(typeI, 400, 350);
+    if (!/cytoplasmic side/.test(cyt.textContent)) throw new Error(cyt.textContent);
+  });
+
+  t('does not guess a side it was not given', () => {
+    const vague = [F('TRANSMEM', 50, 70, 'Helical'), F('TOPO_DOM', 1, 49, '')];
+    const svg = membraneTopology(vague, 200, 10);
+    if (!svg.querySelector('.mem-topo.mem-unknown')) throw new Error('unknown side must be drawn as unknown');
+    if (svg.querySelector('.mem-out') || svg.querySelector('.mem-in')) {
+      throw new Error('a side must not be invented');
+    }
+    if (!/not annotated/.test(svg.textContent)) throw new Error('the gap should be stated');
+  });
+}
