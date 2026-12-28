@@ -3,7 +3,7 @@
  */
 
 import { Pipeline } from '../app.js';
-import { drawStructure } from './rnaplot.js';
+import { drawStructure, structureLegend } from './rnaplot.js';
 import {
   el, section, evidenceRow, provenanceChip, exonTrack, domainTrack, sequenceLogo,
   seqCompare, renderStructure,
@@ -394,6 +394,7 @@ function renderReport(r) {
                 coords: L[side].coords,
                 highlight: L.variantIndex,
                 junctions: L.junctions || [],
+                exonic: L.exonic || [],
                 title: `${label} structure, variant marked`,
                 size: 300,
               });
@@ -402,14 +403,22 @@ function renderReport(r) {
               if (svg) box.appendChild(svg);
               return box;
             };
-            return el('div', {},
-              el('div', { class: 'rnafigs' }, panel('reference', 'Reference'), panel('alternate', 'Alternate')),
-              el('div', { class: 'method' },
-                'Minimum free energy structure only. That is one member of an ' +
-                'ensemble, not the shape the molecule holds — a clean diagram ' +
-                'invites the opposite conclusion. The ringed base is the variant; '  +
-                'dashed arcs mark splice sites, which are what the structure '  +
-                'acts on.'));
+            const box = el('div', {},
+              el('div', { class: 'rnafigs' }, panel('reference', 'Reference'), panel('alternate', 'Alternate')));
+            // The key goes directly under the figures, not inside the caveat
+            // below: a reader looking at a coloured mark should not have to
+            // read a paragraph to learn what it is.
+            const key = structureLegend({
+              variant: L.variantIndex >= 0,
+              junctionTypes: [...new Set((L.junctions || []).map((j) => j.type))],
+              regions: (L.exonic || []).length > 0,
+            });
+            if (key) box.appendChild(key);
+            box.appendChild(el('div', { class: 'method' },
+              'Minimum free energy structure only. That is one member of an ' +
+              'ensemble, not the shape the molecule holds — a clean diagram ' +
+              'invites the opposite conclusion.'));
+            return box;
           }
           const w = e.detail.windows.find((x) => x.flank === e.detail.quotedWindow)
                  || e.detail.windows[0];

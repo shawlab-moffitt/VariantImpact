@@ -219,6 +219,10 @@ details.raw pre {
 .rna-pairs line { stroke: var(--ink-3, #74777f); stroke-width: .7; opacity: .5; }
 .rna-base { fill: var(--surface); stroke: var(--line); stroke-width: .5; }
 .rna-base.unpaired { fill: var(--bg); }
+/* Exon shading is a fill, so it never competes with the variant's and the
+   junctions' strokes; intronic bases keep the neutral fill. */
+.rna-base.exonic { fill: #dfe3f4; fill: color-mix(in srgb, var(--exon) 26%, var(--surface)); stroke: var(--exon); stroke-width: .6; }
+.rna-base.exonic.unpaired { fill: #eceef8; fill: color-mix(in srgb, var(--exon) 14%, var(--bg)); }
 .rna-base.variant { fill: var(--variant); stroke: var(--variant); }
 .rna-letter { fill: var(--ink); opacity: .7; font-family: var(--mono); }
 .rna-letter.variant { fill: #fff; opacity: 1; font-weight: 700; }
@@ -237,6 +241,16 @@ details.raw pre {
 }
 /* A splice site is marked by an arc rather than a fill: the variant owns the
    filled base, and a junction must stay legible when the variant is on it. */
-.rna-base.junction { stroke: var(--exon); stroke-width: .9; }
-.rna-junction-mark { stroke: var(--exon); stroke-width: 1; opacity: .85; stroke-dasharray: 2 1.5; }
-.rna-junction-mark.acceptor { stroke: var(--utr); }
+.rna-base.junction { stroke: var(--ink); stroke-width: 1.1; }
+/* Splice sites are marked in ink, not in the exon's blue: the mark sits at
+   the edge of the shaded exon, so a blue ring on blue bases is the one place
+   it would not be seen. Donor solid, acceptor dashed. */
+.rna-junction-mark { stroke: var(--ink); stroke-width: 1.4; opacity: 1; }
+.rna-junction-mark.acceptor { stroke-dasharray: 2.4 1.8; }
+
+/* The key sits under the figures and uses the marks themselves, so there is
+   no second set of colours to keep in step with the diagram. */
+.rna-legend { display: flex; flex-wrap: wrap; gap: 1.1rem; justify-content: center;
+              margin: .2rem 0 .6rem; font-size: .78rem; color: var(--ink-3); }
+.rna-legend-item { display: inline-flex; align-items: center; gap: .3rem; }
+.rna-legend-swatch { width: 14px; height: 14px; flex: none; overflow: visible; }

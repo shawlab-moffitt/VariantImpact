@@ -235,7 +235,7 @@ export async function foldPair(context, index, alt, flank) {
  * presented as a measurement.
  */
 export async function foldingChange(context, index, alt,
-                                    { windows = WINDOWS, junctions = [] } = {}) {
+                                    { windows = WINDOWS, junctions = [], exonic = [] } = {}) {
   let results;
   try {
     results = await Promise.all(windows.map((f) => foldPair(context, index, alt, f)));
@@ -278,10 +278,20 @@ export async function foldingChange(context, index, alt,
       const inWindow = junctions
         .map((j) => ({ ...j, index: j.index - quoted.window.start }))
         .filter((j) => j.index >= 0 && j.index < quoted.reference.sequence.length);
+      // Exonic stretches, clipped to the window. A stretch that only
+      // overlaps it is kept as the overlapping part: the reader is being
+      // shown where the exon is, and a clipped edge at the window border is
+      // honest, where dropping it would paint exon as intron.
+      const len = quoted.reference.sequence.length;
+      const exonBands = exonic
+        .map((r) => ({ start: r.start - quoted.window.start, end: r.end - quoted.window.start }))
+        .map((r) => ({ start: Math.max(0, r.start), end: Math.min(len - 1, r.end) }))
+        .filter((r) => r.start <= r.end);
       layout = {
         flank: quoted.flank,
         variantIndex: quoted.variantIndex,
         junctions: inWindow,
+        exonic: exonBands,
         reference: { sequence: quoted.reference.sequence, structure: quoted.reference.structure, coords: rc },
         alternate: { sequence: quoted.alternate.sequence, structure: quoted.alternate.structure, coords: ac },
       };

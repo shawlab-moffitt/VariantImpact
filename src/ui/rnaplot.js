@@ -55,7 +55,7 @@ export function pairsFromStructure(structure) {
  * @param {number} [o.size]      px for the longer edge
  */
 export function drawStructure({ sequence, structure, coords, highlight = -1,
-                                junctions = [], title = '', size = 320 }) {
+                                junctions = [], exonic = [], title = '', size = 320 }) {
   if (!sequence || !structure || !coords || coords.length !== sequence.length) return null;
 
   const xs = coords.map((c) => c.x), ys = coords.map((c) => c.y);
@@ -98,6 +98,16 @@ export function drawStructure({ sequence, structure, coords, highlight = -1,
   const r = Math.max(spacing * 0.32, 0.8);
   const showLetters = coords.length <= 120;
 
+  // A base is exonic only where a band says so. An unknown base (N, from a
+  // gap in the cached sequence) is in no band, so it is drawn neutral rather
+  // than guessed into one side or the other.
+  const isExonic = new Array(coords.length).fill(false);
+  for (const b of exonic) {
+    for (let i = Math.max(0, b.start); i <= Math.min(coords.length - 1, b.end); i++) {
+      if ((sequence[i] || 'N').toUpperCase() !== 'N') isExonic[i] = true;
+    }
+  }
+
   const junctionAt = new Map(
     junctions.filter((j) => j.index >= 0 && j.index < coords.length)
              .map((j) => [j.index, j.type || 'junction']));
@@ -110,7 +120,8 @@ export function drawStructure({ sequence, structure, coords, highlight = -1,
       cx: c.x.toFixed(2), cy: c.y.toFixed(2),
       r: (isVar ? r * 1.5 : r).toFixed(2),
       class: `rna-base${structure[i] === '.' ? ' unpaired' : ' paired'}` +
-             `${jt && !isVar ? ' junction' : ''}${isVar ? ' variant' : ''}`,
+             `${isExonic[i] && !isVar ? ' exonic' : ''}` +
+             `${jt && !isVar ? ' junction ' + jt : ''}${isVar ? ' variant' : ''}`,
     }));
     // A junction is marked even when the variant sits on it: the variant
     // keeps the filled base and the ring, the junction adds an outer arc, so
@@ -148,4 +159,50 @@ export function drawStructure({ sequence, structure, coords, highlight = -1,
     }));
   }
   return svg;
+}
+
+/**
+ * A key for the marks in a structure diagram. Only the marks actually drawn
+ * are listed: a key naming an acceptor that is not in the window would have
+ * the reader hunting for something that is not there.
+ * @param {object} o
+ * @param {boolean} o.variant whether a variant is marked
+ * @param {string[]} o.junctionTypes which junction types are marked
+ */
+export function structureLegend({ variant = true, junctionTypes = [], regions = false } = {}) {
+  const items = [];
+  if (variant) items.push(['variant', 'variant']);
+  if (regions) { items.push(['exonic', 'exon']); items.push(['intronic', 'intron']); }
+  for (const t of ['donor', 'acceptor']) {
+    if (junctionTypes.includes(t)) items.push([t, `${t} splice site`]);
+  }
+  if (!items.length) return null;
+
+  const wrap = document.createElement('p');
+  wrap.className = 'rna-legend';
+  for (const [kind, label] of items) {
+    const item = document.createElement('span');
+    item.className = 'rna-legend-item';
+
+    const svg = svgEl('svg', { viewBox: '0 0 14 14', class: 'rna-legend-swatch',
+                               'aria-hidden': 'true', focusable: 'false' });
+    if (kind === 'variant') {
+      // Exactly how it is drawn: a filled base inside a ring.
+      svg.appendChild(svgEl('circle', { cx: 7, cy: 7, r: 3, class: 'rna-base variant' }));
+      svg.appendChild(svgEl('circle', { cx: 7, cy: 7, r: 5.2,
+                                        class: 'rna-variant-ring', fill: 'none' }));
+    } else if (kind === 'exonic' || kind === 'intronic') {
+      svg.appendChild(svgEl('circle', { cx: 7, cy: 7, r: 3.4,
+                                        class: `rna-base paired${kind === 'exonic' ? ' exonic' : ''}` }));
+    } else {
+      svg.appendChild(svgEl('circle', { cx: 7, cy: 7, r: 3,
+                                        class: `rna-base junction ${kind}` }));
+      svg.appendChild(svgEl('circle', { cx: 7, cy: 7, r: 5.2,
+                                        class: `rna-junction-mark ${kind}`, fill: 'none' }));
+    }
+    item.appendChild(svg);
+    item.appendChild(document.createTextNode(label));
+    wrap.appendChild(item);
+  }
+  return wrap;
 }

@@ -347,3 +347,87 @@ if (fail) process.exitCode = 1;
     if (!/unpaired/.test(txt)) throw new Error(`index 4 is '.' so it is unpaired: ${txt}`);
   });
 }
+
+// ---- the key under the figures ---------------------------------------
+{
+  const { structureLegend } = await import('../src/ui/rnaplot.js');
+
+  t('names the variant and each junction type present', () => {
+    const p = structureLegend({ variant: true, junctionTypes: ['donor', 'acceptor'] });
+    const txt = p.textContent;
+    for (const w of ['variant', 'donor', 'acceptor']) {
+      if (!txt.includes(w)) throw new Error(`key omits ${w}: ${txt}`);
+    }
+  });
+
+  t('omits a junction type that is not drawn', () => {
+    // Listing an acceptor that is outside the window would send the reader
+    // hunting for a mark that is not on the figure.
+    const p = structureLegend({ variant: true, junctionTypes: ['donor'] });
+    if (p.textContent.includes('acceptor')) throw new Error('acceptor must not be listed');
+    if (!p.textContent.includes('donor')) throw new Error('donor must be listed');
+  });
+
+  t('draws the swatch with the same classes as the figure', () => {
+    // The key must not carry a second set of colours that can drift from
+    // the diagram's.
+    const p = structureLegend({ variant: true, junctionTypes: ['donor'] });
+    if (!p.querySelector('.rna-base.variant')) throw new Error('variant swatch');
+    if (!p.querySelector('.rna-variant-ring')) throw new Error('variant ring swatch');
+    if (!p.querySelector('.rna-junction-mark.donor')) throw new Error('donor swatch');
+  });
+
+  t('returns nothing when there is nothing to label', () => {
+    if (structureLegend({ variant: false, junctionTypes: [] }) !== null) {
+      throw new Error('an empty key should not be rendered');
+    }
+  });
+
+  const { drawStructure: draw2 } = await import('../src/ui/rnaplot.js');
+  t('junction base carries its type so the acceptor colour applies', () => {
+    const sequence = 'GGGAAACCC', structure = '(((...)))';
+    const coords = sequence.split('').map((_, i) => ({ x: i * 10, y: 0 }));
+    const svg = draw2({ sequence, structure, coords,
+      junctions: [{ index: 6, type: 'acceptor' }] });
+    if (!svg.querySelector('circle.rna-base.junction.acceptor')) {
+      throw new Error('base must carry the junction type, or its colour rule misses');
+    }
+  });
+}
+
+// ---- exon shading ----------------------------------------------------
+{
+  const { drawStructure: draw3, structureLegend: key3 } = await import('../src/ui/rnaplot.js');
+  const sequence = 'GGGAAACCCUUU', structure = '((((....))))';
+  const coords = sequence.split('').map((_, i) => ({ x: i * 10, y: 0 }));
+
+  t('shades only the bases inside an exon band', () => {
+    const svg = draw3({ sequence, structure, coords, exonic: [{ start: 0, end: 4 }] });
+    const shaded = svg.querySelectorAll('circle.rna-base.exonic');
+    if (shaded.length !== 5) throw new Error(`${shaded.length} shaded, expected 5`);
+  });
+
+  t('leaves an unknown base out of both regions', () => {
+    // N marks sequence the cache does not store. Painting it exon or intron
+    // would assert a boundary that was never looked up.
+    const seqN = 'GGNAAACCCUUU';
+    const svg = draw3({ sequence: seqN, structure, coords, exonic: [{ start: 0, end: 4 }] });
+    if (svg.querySelectorAll('circle.rna-base.exonic').length !== 4) {
+      throw new Error('the N must not be shaded as exon');
+    }
+  });
+
+  t('keeps the variant mark on top of exon shading', () => {
+    const svg = draw3({ sequence, structure, coords, highlight: 2, exonic: [{ start: 0, end: 4 }] });
+    const v = svg.querySelector('circle.rna-base.variant');
+    if (!v) throw new Error('variant lost under shading');
+    if (v.classList.contains('exonic')) throw new Error('variant fill must not be overpainted');
+  });
+
+  t('keys exon and intron only when regions are drawn', () => {
+    const withR = key3({ variant: true, junctionTypes: [], regions: true }).textContent;
+    if (!/exon/.test(withR) || !/intron/.test(withR)) throw new Error(`key: ${withR}`);
+    const noR = key3({ variant: true, junctionTypes: [], regions: false }).textContent;
+    if (/exon|intron/.test(noR)) throw new Error('must not key regions that are not drawn');
+  });
+}

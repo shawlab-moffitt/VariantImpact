@@ -335,8 +335,20 @@ export class Pipeline {
                 });
               }
             }
+            // Exon extents in the slice, so the picture shows which part of
+            // the structure is exon: the junction is then visible as the
+            // colour changing, not only as a mark on one base.
+            const exonic = [];
+            for (const ex of tx.structure()) {
+              const lo = Math.max(ex.genomicStart, sliceStart) - sliceStart;
+              const hi = Math.min(ex.genomicEnd, sliceStart + ctx.length - 1) - sliceStart;
+              if (lo > hi) continue;
+              exonic.push(tx.strand === -1
+                ? { start: ctx.length - 1 - hi, end: ctx.length - 1 - lo }
+                : { start: lo, end: hi });
+            }
             report.stages.rnaFolding =
-              await rnafold.foldingChange(o.seq, o.index, o.alt, { junctions });
+              await rnafold.foldingChange(o.seq, o.index, o.alt, { junctions, exonic });
             const f = report.stages.rnaFolding;
             this.step('rna folding', f.reason ? 'warning' : 'ok',
               f.reason ? f.reason.slice(0, 110)
