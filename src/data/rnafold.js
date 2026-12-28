@@ -258,45 +258,57 @@ export async function foldingChange(context, index, alt,
   // report would quote is less than half what an equally defensible window
   // says. Magnitude has to be checked too, or the number carries a
   // confidence the windows do not support.
-  // Coordinates for the quoted window only: it is the one the report draws,
-  // and laying out every window would cost three times as much for pictures
-  // nobody sees.
+  // Every window gets coordinates, not just the quoted one. The windows
+  // disagree about the size of the change, sometimes by more than the
+  // quoted value itself, and a report that shows one picture beside a table
+  // of three numbers invites the reader to treat that picture as the
+  // structure. Three pairs make the window-dependence visible instead of
+  // asserting it in a caveat nobody reads. Layout is cheap next to folding,
+  // which has already been done for all three.
+  const layoutFor = async (w) => {
+    const [rc, ac] = await Promise.all([
+      layoutCoords(w.reference.structure),
+      layoutCoords(w.alternate.structure),
+    ]);
+    if (!rc || !ac) return null;
+    // Junction positions, moved from full-context into window coordinates
+    // and dropped when they fall outside it. Clamping one to an edge would
+    // draw the splice site at a nucleotide it is not at, which is worse
+    // than not drawing it: the whole reason to show the junction is that
+    // the hairpin sequesters it, so a junction in the wrong place argues
+    // for a mechanism that is not there.
+    const len = w.reference.sequence.length;
+    const inWindow = junctions
+      .map((j) => ({ ...j, index: j.index - w.window.start }))
+      .filter((j) => j.index >= 0 && j.index < len);
+    // Exonic stretches, clipped to the window. A stretch that only overlaps
+    // it is kept as the overlapping part: the reader is being shown where
+    // the exon is, and a clipped edge at the window border is honest, where
+    // dropping it would paint exon as intron.
+    const exonBands = exonic
+      .map((r) => ({ start: r.start - w.window.start, end: r.end - w.window.start }))
+      .map((r) => ({ start: Math.max(0, r.start), end: Math.min(len - 1, r.end) }))
+      .filter((r) => r.start <= r.end);
+    return {
+      flank: w.flank,
+      ddG: Number(w.ddG.toFixed(2)),
+      variantIndex: w.variantIndex,
+      junctions: inWindow,
+      exonic: exonBands,
+      reference: { sequence: w.reference.sequence, structure: w.reference.structure, coords: rc },
+      alternate: { sequence: w.alternate.sequence, structure: w.alternate.structure, coords: ac },
+    };
+  };
+
   const quoted = ok.find((w) => w.flank === 100) || ok[Math.floor(ok.length / 2)];
+  let layouts = [];
   let layout = null;
   try {
-    const [rc, ac] = await Promise.all([
-      layoutCoords(quoted.reference.structure),
-      layoutCoords(quoted.alternate.structure),
-    ]);
-    if (rc && ac) {
-      // Junction positions, moved from full-context into window coordinates
-      // and dropped when they fall outside it. Clamping one to an edge would
-      // draw the splice site at a nucleotide it is not at, which is worse
-      // than not drawing it: the whole reason to show the junction is that
-      // the hairpin sequesters it, so a junction in the wrong place argues
-      // for a mechanism that is not there.
-      const inWindow = junctions
-        .map((j) => ({ ...j, index: j.index - quoted.window.start }))
-        .filter((j) => j.index >= 0 && j.index < quoted.reference.sequence.length);
-      // Exonic stretches, clipped to the window. A stretch that only
-      // overlaps it is kept as the overlapping part: the reader is being
-      // shown where the exon is, and a clipped edge at the window border is
-      // honest, where dropping it would paint exon as intron.
-      const len = quoted.reference.sequence.length;
-      const exonBands = exonic
-        .map((r) => ({ start: r.start - quoted.window.start, end: r.end - quoted.window.start }))
-        .map((r) => ({ start: Math.max(0, r.start), end: Math.min(len - 1, r.end) }))
-        .filter((r) => r.start <= r.end);
-      layout = {
-        flank: quoted.flank,
-        variantIndex: quoted.variantIndex,
-        junctions: inWindow,
-        exonic: exonBands,
-        reference: { sequence: quoted.reference.sequence, structure: quoted.reference.structure, coords: rc },
-        alternate: { sequence: quoted.alternate.sequence, structure: quoted.alternate.structure, coords: ac },
-      };
-    }
-  } catch { layout = null; }
+    // One window failing to lay out must not cost the others their picture.
+    const settled = await Promise.all(ok.map((w) => layoutFor(w).catch(() => null)));
+    layouts = settled.filter(Boolean);
+    layout = layouts.find((l) => l.flank === quoted.flank) || null;
+  } catch { layouts = []; layout = null; }
 
   const signs = new Set(ok.map((w) => (w.ddG > 0.01 ? '+' : w.ddG < -0.01 ? '-' : '0')));
   const sameSign = signs.size === 1;
@@ -328,6 +340,7 @@ export async function foldingChange(context, index, alt,
       })),
       quotedWindow: mid.flank,
       layout,
+      layouts,
       consistent,
       sameSign,
       spread: Number(spread.toFixed(2)),

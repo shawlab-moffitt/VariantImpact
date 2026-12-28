@@ -385,9 +385,11 @@ function renderReport(r) {
         // faithful representation of nothing a reader can use; the variant's
         // position in them is exactly what they are trying to find.
         (() => {
-          const L = e.detail.layout;
-          if (L) {
-            const panel = (side, label) => {
+          const Ls = e.detail.layouts && e.detail.layouts.length
+            ? e.detail.layouts
+            : (e.detail.layout ? [e.detail.layout] : []);
+          if (Ls.length) {
+            const panel = (L, side, label) => {
               const svg = drawStructure({
                 sequence: L[side].sequence,
                 structure: L[side].structure,
@@ -395,29 +397,42 @@ function renderReport(r) {
                 highlight: L.variantIndex,
                 junctions: L.junctions || [],
                 exonic: L.exonic || [],
-                title: `${label} structure, variant marked`,
+                title: `${label} structure at \u00b1${L.flank} nt, variant marked`,
                 size: 300,
               });
               const box = el('figure', { class: 'rnafig' },
-                el('figcaption', {}, `${label} — \u00b1${L.flank} nt`));
+                el('figcaption', {}, label));
               if (svg) box.appendChild(svg);
               return box;
             };
-            const box = el('div', {},
-              el('div', { class: 'rnafigs' }, panel('reference', 'Reference'), panel('alternate', 'Alternate')));
+
+            const box = el('div', {});
+            // One row per window. Showing all three is the point: they
+            // disagree about the size of the change, and a single picture
+            // beside a table of three numbers reads as the structure.
+            for (const L of Ls) {
+              const dd = Number.isFinite(L.ddG) ? ` \u2014 \u0394\u0394G ${L.ddG.toFixed(2)} kcal/mol` : '';
+              box.appendChild(el('p', { class: 'rnafigs-head' },
+                `\u00b1${L.flank} nt${dd}`));
+              box.appendChild(el('div', { class: 'rnafigs' },
+                panel(L, 'reference', 'Reference'), panel(L, 'alternate', 'Alternate')));
+            }
+
             // The key goes directly under the figures, not inside the caveat
             // below: a reader looking at a coloured mark should not have to
             // read a paragraph to learn what it is.
+            const any = Ls[0];
             const key = structureLegend({
-              variant: L.variantIndex >= 0,
-              junctionTypes: [...new Set((L.junctions || []).map((j) => j.type))],
-              regions: (L.exonic || []).length > 0,
+              variant: any.variantIndex >= 0,
+              junctionTypes: [...new Set(Ls.flatMap((L) => (L.junctions || []).map((j) => j.type)))],
+              regions: Ls.some((L) => (L.exonic || []).length > 0),
             });
             if (key) box.appendChild(key);
             box.appendChild(el('div', { class: 'method' },
               'Minimum free energy structure only. That is one member of an ' +
-              'ensemble, not the shape the molecule holds — a clean diagram ' +
-              'invites the opposite conclusion.'));
+              'ensemble, not the shape the molecule holds \u2014 a clean diagram ' +
+              'invites the opposite conclusion. The windows are nested views of ' +
+              'the same site, not three independent estimates of one structure.'));
             return box;
           }
           const w = e.detail.windows.find((x) => x.flank === e.detail.quotedWindow)

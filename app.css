@@ -254,3 +254,7 @@ details.raw pre {
               margin: .2rem 0 .6rem; font-size: .78rem; color: var(--ink-3); }
 .rna-legend-item { display: inline-flex; align-items: center; gap: .3rem; }
 .rna-legend-swatch { width: 14px; height: 14px; flex: none; overflow: visible; }
+/* Each window's pair gets its own heading, so a reader cannot mistake one
+   row for the structure and the others for variations on it. */
+.rnafigs-head { margin: 1rem 0 .1rem; font-size: .76rem; letter-spacing: .04em;
+                text-transform: uppercase; color: var(--ink-3); text-align: center; }

@@ -327,3 +327,40 @@ describe('Splice sites on the diagram', () => {
     eq(e.detail.layout.junctions.length, 0);
   });
 });
+
+describe('A diagram for every window', () => {
+  // The windows disagree about the size of the change. Drawing only the
+  // quoted one puts a single picture beside a table of three numbers, which
+  // reads as "this is the structure" rather than "this is one view of it".
+  itAsync('lays out each window that folded', async () => {
+    const e = await foldingChange(MAPT, DONOR + 19, 'G', { windows: [20, 40, 60] });
+    if (!e.detail.layouts || !e.detail.layouts.length) return;   // no layout support
+    eq(e.detail.layouts.length, e.detail.windows.length);
+    eq(e.detail.layouts.map((l) => l.flank).join(','), '20,40,60');
+  });
+
+  itAsync('carries each window its own ddG, variant index and bands', async () => {
+    const e = await foldingChange(MAPT, DONOR + 19, 'G', {
+      windows: [20, 60],
+      junctions: [{ index: DONOR, type: 'donor' }],
+      exonic: [{ start: 0, end: DONOR }],
+    });
+    if (!e.detail.layouts || !e.detail.layouts.length) return;
+    for (const L of e.detail.layouts) {
+      const w = e.detail.windows.find((x) => x.flank === L.flank);
+      eq(L.ddG, w.ddG, `layout ddG must match the table at +/-${L.flank}`);
+      // The exon ends where the donor is, in every window, or the two
+      // encodings of the same boundary have drifted apart.
+      const d = L.junctions.find((j) => j.type === 'donor');
+      if (d && L.exonic.length) eq(L.exonic[L.exonic.length - 1].end, d.index);
+      ok(L.variantIndex > 0 && L.variantIndex < L.reference.sequence.length);
+    }
+  });
+
+  itAsync('still exposes the quoted window as layout', async () => {
+    const e = await foldingChange(MAPT, DONOR + 19, 'G');
+    if (!e.detail.layouts || !e.detail.layouts.length) return;
+    ok(e.detail.layout, 'the quoted layout must remain available');
+    eq(e.detail.layout.flank, e.detail.quotedWindow);
+  });
+});
