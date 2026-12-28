@@ -233,3 +233,76 @@ if (fail) process.exitCode = 1;
     if (!svg.getAttribute('aria-label')) throw new Error('needs an aria-label');
   });
 }
+
+// ---- build staleness notice ------------------------------------------
+{
+  const { pageBuild, deployedBuild, reportBuild } = await import('../src/ui/version.js');
+  const realFetch = globalThis.fetch;
+  const setMeta = (v) => {
+    document.querySelectorAll('meta[name="build"]').forEach((m) => m.remove());
+    if (v === null) return;
+    const m = document.createElement('meta');
+    m.setAttribute('name', 'build'); m.setAttribute('content', v);
+    document.head.appendChild(m);
+  };
+  const stub = (commit) => {
+    globalThis.fetch = async () => ({ ok: commit !== null, json: async () => ({ commit }) });
+  };
+
+  t('an unsubstituted placeholder counts as no stamp', () => {
+    setMeta('__BUILD__');
+    if (pageBuild() !== null) throw new Error('a checkout must not look like a build');
+  });
+
+  t('a real stamp is read', () => {
+    setMeta('abc1234def');
+    if (pageBuild() !== 'abc1234def') throw new Error('stamp not read');
+  });
+
+  await (async () => {
+    setMeta('aaaaaaa1111'); stub('bbbbbbb2222');
+    const box = document.createElement('div');
+    const r = await reportBuild(box);
+    t('warns, with a reload control, when the page is behind the deploy', () => {
+      if (!r.stale) throw new Error('should be stale');
+      if (!/cached copy/.test(box.textContent)) throw new Error('must say it is cached');
+      if (!box.querySelector('button')) throw new Error('needs a reload control');
+      if (!/different versions/.test(box.textContent)) {
+        throw new Error('must warn that parts may be mismatched, which is the real risk');
+      }
+    });
+  })();
+
+  await (async () => {
+    setMeta('same777'); stub('same777');
+    const box = document.createElement('div');
+    const r = await reportBuild(box);
+    t('says nothing alarming when the page is current', () => {
+      if (r.stale) throw new Error('should not be stale');
+      if (box.querySelector('.buildstale')) throw new Error('no warning when up to date');
+      if (!/Build same777/.test(box.textContent)) throw new Error('should still show the build');
+    });
+  })();
+
+  await (async () => {
+    setMeta(null); stub('whatever');
+    const box = document.createElement('div');
+    const r = await reportBuild(box);
+    t('stays silent in a checkout rather than nagging', () => {
+      if (r.stale) throw new Error('an unstamped page cannot be known to be stale');
+      if (box.textContent.trim()) throw new Error('should render nothing at all');
+    });
+  })();
+
+  await (async () => {
+    setMeta('aaa111'); globalThis.fetch = async () => { throw new Error('offline'); };
+    const box = document.createElement('div');
+    const r = await reportBuild(box);
+    t('does not claim staleness when it cannot check', () => {
+      if (r.stale) throw new Error('unreachable version.json is not evidence of staleness');
+    });
+  })();
+
+  globalThis.fetch = realFetch;
+  setMeta(null);
+}

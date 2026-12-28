@@ -7,6 +7,9 @@
 <meta name="description" content="Maps a mutation to transcript, protein, domains, structure, PTM motifs and splice-site strength entirely in the browser, with explicit provenance on every value.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%237c4dff'/%3E%3Cpath d='M4 4.5h2.2l1.8 5 1.8-5H12L9 12H7z' fill='white'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./app.css">
+  <!-- Replaced with the commit sha at deploy time; stays __BUILD__ in a
+       checkout, which version.js treats as "no stamp" rather than stale. -->
+  <meta name="build" content="__BUILD__">
 </head>
 <body>
 <div class="wrap">
@@ -59,6 +62,7 @@
   <div class="examples">Examples: <span id="examples"></span></div>
 
   <div class="log" id="log" hidden></div>
+  <div id="buildnotice"></div>
   <div id="results"></div>
 
   <footer class="foot">
@@ -80,7 +84,9 @@
 
 <script type="module">
   import { init } from './src/ui/main.js';
+  import { reportBuild } from './src/ui/version.js';
   init();
+  reportBuild(document.getElementById('buildnotice'));
 </script>
 </body>
 </html>

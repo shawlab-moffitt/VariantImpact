@@ -223,3 +223,15 @@ details.raw pre {
 .rna-letter { fill: var(--ink); opacity: .7; font-family: var(--mono); }
 .rna-letter.variant { fill: #fff; opacity: 1; font-weight: 700; }
 .rna-variant-ring { stroke: var(--variant); stroke-width: 1.2; opacity: .85; }
+
+/* ---- build staleness notice ----------------------------------------- */
+.buildline { color: var(--ink-3, #74777f); font-size: .75rem; margin: .5rem 0 0; }
+.buildstale {
+  border: 1px solid var(--warn); border-left-width: 4px; border-radius: 4px;
+  background: var(--surface); padding: .6rem .8rem; margin: 0 0 1rem;
+  font-size: .9rem;
+}
+.buildstale button {
+  margin-left: .4rem; padding: .15rem .6rem; font: inherit; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--bg);
+}

@@ -4,3 +4,6 @@ node_modules/
 
 # emscripten build scratch
 .wasm-build/
+
+# written by the Pages deploy, never committed
+version.json
