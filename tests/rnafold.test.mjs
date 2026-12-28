@@ -13,7 +13,8 @@
 import { describe, it, itAsync, eq, ok, close } from './harness.mjs';
 import {
   toRNA, pairingDelta, fold, foldPair, foldingChange,
-  loadEngine, engineIdentity, layoutCoords, WINDOWS, ATTRIBUTION,
+  loadEngine, engineIdentity, layoutCoords, toTranscriptOrientation,
+  WINDOWS, ATTRIBUTION,
 } from '../src/data/rnafold.js';
 import { isUnavailable, Provenance } from '../src/core/evidence.js';
 
@@ -241,5 +242,56 @@ describe('Layout coordinates', () => {
     // wrong nucleotide while looking entirely plausible.
     eq(L.reference.sequence[L.variantIndex], 'C');
     eq(L.alternate.sequence[L.variantIndex], 'G');
+  });
+});
+
+describe('Strand: RNA folds as it is transcribed', () => {
+  // Folding is not strand-symmetric. Over 300 random 120-mers a sequence and
+  // its reverse complement gave the same MFE twice; the mean difference was
+  // 5.5 kcal/mol, and a variant's ddG came out with the OPPOSITE SIGN in 81
+  // of 300 cases. Folding the plus strand of a minus-strand gene is not a
+  // worse answer, it is a confident wrong one roughly a quarter of the time.
+  it('leaves a plus-strand slice alone', () => {
+    const o = toTranscriptOrientation('AAAACGGGG', 4, 'T', 1);
+    eq(o.seq, 'AAAACGGGG');
+    eq(o.index, 4);
+    eq(o.alt, 'T');
+  });
+
+  it('flips sequence, index and allele for a minus-strand gene', () => {
+    const o = toTranscriptOrientation('AAAACGGGG', 4, 'T', -1);
+    eq(o.seq, 'CCCCGTTTT');
+    eq(o.index, 4);
+    eq(o.alt, 'A');
+  });
+
+  it('maps the index to the complement of the same base', () => {
+    // Getting this off by one would point the diagram and the substitution
+    // at a neighbouring nucleotide while looking entirely reasonable.
+    const seq = 'ACGTTGCATTACG';
+    const comp = { A: 'T', T: 'A', G: 'C', C: 'G' };
+    for (let i = 0; i < seq.length; i++) {
+      const o = toTranscriptOrientation(seq, i, 'A', -1);
+      eq(o.seq[o.index], comp[seq[i]], `index ${i} maps to the wrong base`);
+    }
+  });
+
+  it('is its own inverse', () => {
+    const once = toTranscriptOrientation('ACGTTGCATTACG', 3, 'G', -1);
+    const twice = toTranscriptOrientation(once.seq, once.index, once.alt, -1);
+    eq(twice.seq, 'ACGTTGCATTACG');
+    eq(twice.index, 3);
+    eq(twice.alt, 'G');
+  });
+
+  itAsync('folds a sequence differently from its reverse complement', async () => {
+    // The fact that makes the orientation matter at all. If this ever stops
+    // being true the tests above are pointless, so it is asserted directly.
+    const seq = 'GGGAGGCGGCAGUGUGAGUACCUUCACACGUCCCAUGCGCCGU';
+    const rc = toTranscriptOrientation(seq, 0, 'A', -1).seq;
+    const [a, b] = await Promise.all([fold(seq), fold(rc)]);
+    ok(a && b);
+    ok(Math.abs(a.mfe - b.mfe) > 0.05,
+      `a sequence and its reverse complement folded identically (${a.mfe} vs ${b.mfe})`);
   });
 });

@@ -308,8 +308,14 @@ export class Pipeline {
           const ctx = tx.genomicSlice(variant.pos - rnafold.CONTEXT_NT,
                                       variant.pos + rnafold.CONTEXT_NT);
           if (ctx) {
-            const idx = Math.min(rnafold.CONTEXT_NT, variant.pos - 1);
-            report.stages.rnaFolding = await rnafold.foldingChange(ctx, idx, variant.alt);
+            // The slice is plus-strand genomic. RNA folds as transcribed, so
+            // a minus-strand gene must be flipped first -- folding the wrong
+            // strand reverses the sign of the change about a quarter of the
+            // time, which is a wrong answer rather than a noisy one.
+            const o = rnafold.toTranscriptOrientation(
+              ctx, Math.min(rnafold.CONTEXT_NT, variant.pos - 1),
+              variant.alt, tx.strand);
+            report.stages.rnaFolding = await rnafold.foldingChange(o.seq, o.index, o.alt);
             const f = report.stages.rnaFolding;
             this.step('rna folding', f.reason ? 'warning' : 'ok',
               f.reason ? f.reason.slice(0, 110)
