@@ -226,6 +226,28 @@ export class Pipeline {
     this.step('phase 1: consequence', 'running');
     const phase1 = analyseConsequence(tx, variant);
     report.stages.consequence = phase1;
+
+    // When the input named the protein change as well as the nucleotide, the
+    // two must agree. A wrong pairing -- a protein name carried over beside
+    // someone else's coordinate -- otherwise yields a confident analysis of
+    // a variant nobody asked about, and the protein name in the input is the
+    // only thing that would have revealed it.
+    if (parsed.assertedProtein && phase1.proteinChange?.value) {
+      const a = parsed.assertedProtein;
+      const want = formatProteinChange(a.from, a.pos, a.to);
+      const got = phase1.proteinChange.value;
+      if (want !== got) {
+        report.fatal =
+          `the input states ${a.gene ? a.gene + ' ' : ''}${want}, but ` +
+          `${tx.chrom}:g.${variant.pos}${variant.ref}>${variant.alt} on ${tx.id} ` +
+          `gives ${got}. One of the two is for a different variant; nothing is ` +
+          `reported until they agree.`;
+        this.step('resolve', 'failed', report.fatal);
+        return report;
+      }
+      this.step('resolve', 'ok',
+        `${want} agrees with ${tx.chrom}:g.${variant.pos}${variant.ref}>${variant.alt}`);
+    }
     if (phase1.error) {
       this.step('phase 1: consequence', 'failed', phase1.error.reason);
       report.fatal = phase1.error.reason;

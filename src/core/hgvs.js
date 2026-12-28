@@ -45,17 +45,47 @@ export function normalizeChrom(c) {
 export function parseVariant(input) {
   const raw = String(input || '').trim();
   if (!raw) { const e = new Error('empty variant input'); e.code = 'UNPARSEABLE'; throw e; }
-  const s = raw.replace(/\s+/g, ' ');
+  let s = raw.replace(/\s+/g, ' ');
+
+  // --- combined: "BRAF V600E chr7:g.140753336A>T" -------------------------
+  // Reports and papers name a variant both ways at once. The genomic part
+  // states the nucleotide, so it is authoritative and the protein part is
+  // kept as an assertion to check the result against -- a wrong pairing is
+  // then caught instead of being silently resolved to whichever half the
+  // parser happened to read.
+  let asserted = null;
+  {
+    const PROT = /(?:^|\s)(?:p\.)?\(?([A-Za-z]{1,3})(\d+)([A-Za-z]{1,3}|\*|=|Ter)\)?(?=\s|$)/;
+    const GEN = /(?:chr)?[0-9XYxyMm][0-9TtAa]?[:\s]+(?:g\.)?\d+\s*[ACGTacgt]+\s*>\s*[ACGTacgt]+/;
+    const g = s.match(GEN);
+    if (g) {
+      const rest = (s.slice(0, g.index) + ' ' + s.slice(g.index + g[0].length)).trim();
+      const pm = rest.match(PROT);
+      if (pm) {
+        const from = aaTo1(pm[1]);
+        const to = pm[3] === '=' ? from : aaTo1(pm[3] === 'Ter' ? '*' : pm[3]);
+        // Only treat it as a protein assertion when both residues decode.
+        // "chr7" itself must never be read as a residue.
+        if (from && to) {
+          asserted = { from, pos: Number(pm[2]), to };
+          const geneTok = rest.replace(PROT, ' ').trim().split(' ')[0];
+          if (geneTok && /^[A-Za-z][A-Za-z0-9orf.-]*$/.test(geneTok)) asserted.gene = geneTok;
+          s = g[0];
+        }
+      }
+    }
+  }
+  const withAssertion = (d) => (asserted ? { ...d, assertedProtein: asserted } : d);
 
   // --- genomic: chr7:g.140753336A>T  or  chr7:140753336 A>T ---
   let m = s.match(/^(?:chr)?([0-9XYxyMm][0-9TtAa]?)[:\s]+(?:g\.)?(\d+)\s*([ACGTacgt]+)\s*>\s*([ACGTacgt]+)$/);
   if (m) {
-    return {
+    return withAssertion({
       kind: VariantKind.GENOMIC, raw,
       chrom: normalizeChrom(m[1]), pos: Number(m[2]),
       ref: normalizeDNA(m[3]), alt: normalizeDNA(m[4]),
       underspecified: false,
-    };
+    });
   }
 
   // --- genomic dash form: 7-140753336-A-T ---

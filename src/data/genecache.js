@@ -24,6 +24,17 @@ export const STALE_AFTER_DAYS = 180;
 let indexPromise = null;
 const recordCache = new Map();
 
+/**
+ * Drop the memoised index and records. The application never needs this --
+ * the cache is immutable for the life of a page -- but a test that installs
+ * its own fetch inherits whatever an earlier one memoised, and a poisoned
+ * index silently sends every lookup to the network instead.
+ */
+export function resetCacheMemo() {
+  indexPromise = null;
+  recordCache.clear();
+}
+
 /** The manifest of cached genes. Absent or unreadable means "no cache". */
 export async function loadIndex({ force = false } = {}) {
   if (indexPromise && !force) return indexPromise;

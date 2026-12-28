@@ -288,10 +288,12 @@ function predictNmd({ mutTx, newStop, stopCdna, distance }) {
       notApplied: 'distance from the PTC to the normal stop codon also attenuates NMD, ' +
                   'but the published effect is defined against a cohort distribution ' +
                   'rather than a fixed threshold, so it is not applied here.',
+      // Evidence keeps free text under detail; a top-level caveat would be
+      // dropped by make() and vanish from the report without a word.
+      caveat: `A prediction from geometry alone: ${summary}. The published rules explain ` +
+              'about three quarters of the non-random variance in NMD efficiency, so ' +
+              'this does not establish what happens to this transcript.',
     },
-    caveat: `A prediction from geometry alone: ${summary}. The published rules explain ` +
-            'about three quarters of the non-random variance in NMD efficiency, so this ' +
-            'does not establish what happens to this transcript.',
   });
 }
 

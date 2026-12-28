@@ -98,3 +98,32 @@ describe('Codon route resolution', () => {
     eq(codonRoutesTo('TGG', 'P', CODON_TABLE), []);
   });
 });
+
+describe('Protein name beside a genomic change', () => {
+  // Reports name a variant both ways at once. The genomic half states the
+  // nucleotide, so it decides; the protein half is kept to check against.
+  it('takes the nucleotide from the genomic half', () => {
+    const p = parseVariant('BRAF V600E chr7:g.140753336A>T');
+    eq(p.kind, 'genomic');
+    eq(p.pos, 140753336); eq(p.ref, 'A'); eq(p.alt, 'T');
+    eq(p.assertedProtein.from, 'V');
+    eq(p.assertedProtein.pos, 600);
+    eq(p.assertedProtein.to, 'E');
+    eq(p.assertedProtein.gene, 'BRAF');
+  });
+
+  it('accepts three-letter and p. forms', () => {
+    const p = parseVariant('p.Val600Glu chr7:g.140753336A>T');
+    eq(p.assertedProtein.from, 'V'); eq(p.assertedProtein.to, 'E');
+  });
+
+  it('does not read the chromosome token as a residue', () => {
+    // "chr7" must not become an asserted protein change.
+    const p = parseVariant('chr7:g.140753336A>T');
+    eq(p.assertedProtein, undefined);
+  });
+
+  it('leaves a protein-only input protein-level', () => {
+    eq(parseVariant('BRAF V600E').kind, 'protein');
+  });
+});

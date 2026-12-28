@@ -18,10 +18,12 @@ import { ESM_MODELS } from '../modules/esm.js';
 const $ = (id) => document.getElementById(id);
 
 const EXAMPLES = [
-  { label: 'BRAF V600E', variant: 'BRAF V600E', gene: 'BRAF' },
+  // Both namings in one input: the genomic half states the nucleotide so
+  // folding can run, and the protein half is checked against it.
+  { label: 'BRAF V600E (chr7:g.140753336A>T)',
+    variant: 'BRAF V600E chr7:g.140753336A>T', gene: 'BRAF' },
   { label: 'PTEN R130*', variant: 'PTEN R130*', gene: 'PTEN' },
   { label: 'TP53 R175H', variant: 'TP53 R175H', gene: 'TP53' },
-  { label: 'chr7:g.140753336A>T', variant: 'chr7:g.140753336A>T', gene: 'BRAF' },
   { label: 'LDLR c.1A>G (start lost)', variant: 'c.1A>G', gene: 'LDLR' },
   { label: 'FGD1 R443H', variant: 'FGD1 R443H', gene: 'FGD1' },
   // A variant whose published effect is on splicing, not on the protein
@@ -186,7 +188,7 @@ function renderReport(r) {
           el('div', {}, el('span', { class: `val ${v === 'triggered' ? 'neg' : ''}` }, v)),
           el('ul', { class: 'method' },
             ...(e.detail.rules || []).map((r) => el('li', {}, r))),
-          el('div', { class: 'reason' }, e.caveat))));
+          el('div', { class: 'reason' }, e.detail.caveat))));
     }
     if (tx) body.push(exonTrack(tx, r.variant?.pos));
     const wtP = c.protein?.wild?.value, mutP = c.protein?.mutant?.value;
