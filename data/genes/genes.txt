@@ -654,3 +654,8 @@ FGD1   # X-linked, minus-strand coordinate test case
 CD33   # chr19:g.51225221C>T rs12459419, the published splicing variant
 MAPT   # exon 10 donor hairpin; intron 10 +14C>T, +16C>T and +19C>G shift
        # exon 10 inclusion in opposite directions, the RNA-folding benchmark
+CD19   # CAR-T target. Exon 2 skipping, and exon 2 frameshift/missense
+       # mutations it rescues, underlie antigen-loss relapse after CART-19
+       # (Sotillo 2015, doi:10.1158/2159-8290.CD-15-1020). Cached so CD19
+       # variants can be analysed; no example variant is listed because the
+       # paper reports its mutations in a table, not as coordinates.

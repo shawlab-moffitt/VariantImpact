@@ -7,3 +7,7 @@ node_modules/
 
 # written by the Pages deploy, never committed
 version.json
+
+# Raw ENCODE eCLIP download: hundreds of files, ~9 GB. Processed into a
+# sparse table under data/rbp/; the raw set is never committed.
+data/eCLIP/
