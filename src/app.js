@@ -206,6 +206,16 @@ export class Pipeline {
       }
       const c = res.candidates[0];
       variant = { pos: c.genomicPos, ref: c.genomicRef, alt: c.genomicAlt };
+      // A protein-level input names a residue, not a base. Even where exactly
+      // one codon change gives that residue, the base was inferred from the
+      // chosen transcript rather than stated, so anything whose answer turns
+      // on the identity of one nucleotide must not be computed from it.
+      report.nucleotideFromProtein = {
+        routes: res.candidates.length,
+        chosen: `${tx.chrom}:g.${variant.pos}${variant.ref}>${variant.alt}`,
+        alternatives: res.candidates.slice(1).map(
+          (x) => `${tx.chrom}:g.${x.genomicPos}${x.genomicRef}>${x.genomicAlt}`),
+      };
       this.step('resolve', 'ok',
         `${formatProteinChange(parsed.from, parsed.pos, parsed.to)} \u2192 ` +
         `${tx.chrom}:g.${variant.pos}${variant.ref}>${variant.alt} (codon ${res.wtCodon}\u2192${c.mutCodon})`);
@@ -304,7 +314,27 @@ export class Pipeline {
       // The engine is therefore fetched on demand, not at page load.
       try {
         const px = report.stages.spliceProximity?.value;
-        if (px && px.distance <= rnafold.NEAR_JUNCTION_NT) {
+        const fromProtein = report.nucleotideFromProtein;
+        if (fromProtein) {
+          // Refused rather than computed. A folding diagram marks one base and
+          // a ddG is the difference one base makes, so both would assert a
+          // nucleotide the input never gave. Where several routes exist the
+          // picture would be of an arbitrary one; where only one exists it
+          // still depends on the transcript chosen here. A warning under a
+          // drawn structure does not undo the structure.
+          const alt = fromProtein.routes > 1
+            ? ` ${fromProtein.routes} single-nucleotide routes give this ` +
+              `substitution (${[fromProtein.chosen, ...fromProtein.alternatives].join(', ')}).`
+            : '';
+          report.stages.rnaFolding = unavailable(
+            'folding needs the exact nucleotide change, and a protein-level ' +
+            `input does not give one.${alt} Enter genomic or cDNA coordinates ` +
+            '(for example chr7:g.140753336A>T or c.1799T>A) to fold this site.',
+            { detail: { notAttempted: true, reasonCode: 'nucleotide-not-specified',
+                        routes: fromProtein.routes } });
+          this.step('rna folding', 'warning',
+            'not folded: the nucleotide change was inferred from a protein-level input');
+        } else if (px && px.distance <= rnafold.NEAR_JUNCTION_NT) {
           const ctx = tx.genomicSlice(variant.pos - rnafold.CONTEXT_NT,
                                       variant.pos + rnafold.CONTEXT_NT);
           if (ctx) {

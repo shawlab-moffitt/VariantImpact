@@ -21,6 +21,7 @@ const suites = [
   './recurrence.test.mjs',
   './structure.test.mjs',
   './esm.test.mjs',
+  './app.test.mjs',
 ];
 for (const s of suites) {
   try { await import(s); }

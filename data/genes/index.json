@@ -1,7 +1,7 @@
 {
  "schemaVersion": 2,
  "assembly": "GRCh38",
- "builtAt": "2026-12-27T15:01:24.897Z",
+ "builtAt": "2026-12-28T10:23:41.298Z",
  "note": "Derived from the record files present in this directory, not accumulated across runs.",
  "geneCount": 634,
  "pendingRefetch": [
@@ -35,6 +35,7 @@
  "genes": {
   "ABCB1": {
    "symbol": "ABCB1",
+   "file": "ABCB1.json",
    "ensemblGene": "ENSG00000085563",
    "chrom": "7",
    "primary": "ENST00000622132",
@@ -46,6 +47,7 @@
   },
   "ABCC4": {
    "symbol": "ABCC4",
+   "file": "ABCC4.json",
    "ensemblGene": "ENSG00000125257",
    "chrom": "13",
    "primary": "ENST00000645237",
@@ -57,6 +59,7 @@
   },
   "ABCG2": {
    "symbol": "ABCG2",
+   "file": "ABCG2.json",
    "ensemblGene": "ENSG00000118777",
    "chrom": "4",
    "primary": "ENST00000237612",
@@ -68,6 +71,7 @@
   },
   "ABL1": {
    "symbol": "ABL1",
+   "file": "ABL1.json",
    "ensemblGene": "ENSG00000097007",
    "chrom": "9",
    "primary": "ENST00000318560",
@@ -79,6 +83,7 @@
   },
   "ABL2": {
    "symbol": "ABL2",
+   "file": "ABL2.json",
    "ensemblGene": "ENSG00000143322",
    "chrom": "1",
    "primary": "ENST00000502732",
@@ -90,6 +95,7 @@
   },
   "ABRAXAS1": {
    "symbol": "ABRAXAS1",
+   "file": "ABRAXAS1.json",
    "ensemblGene": "ENSG00000163322",
    "chrom": "4",
    "primary": "ENST00000321945",
@@ -101,6 +107,7 @@
   },
   "ACVR1": {
    "symbol": "ACVR1",
+   "file": "ACVR1.json",
    "ensemblGene": "ENSG00000115170",
    "chrom": "2",
    "primary": "ENST00000434821",
@@ -112,6 +119,7 @@
   },
   "ACVR1B": {
    "symbol": "ACVR1B",
+   "file": "ACVR1B.json",
    "ensemblGene": "ENSG00000135503",
    "chrom": "12",
    "primary": "ENST00000257963",
@@ -123,6 +131,7 @@
   },
   "ADGRA2": {
    "symbol": "ADGRA2",
+   "file": "ADGRA2.json",
    "ensemblGene": "ENSG00000020181",
    "chrom": "8",
    "primary": "ENST00000412232",
@@ -134,6 +143,7 @@
   },
   "AFDN": {
    "symbol": "AFDN",
+   "file": "AFDN.json",
    "ensemblGene": "ENSG00000130396",
    "chrom": "6",
    "primary": "ENST00000683244",
@@ -145,6 +155,7 @@
   },
   "AKT1": {
    "symbol": "AKT1",
+   "file": "AKT1.json",
    "ensemblGene": "ENSG00000142208",
    "chrom": "14",
    "primary": "ENST00000649815",
@@ -156,6 +167,7 @@
   },
   "AKT2": {
    "symbol": "AKT2",
+   "file": "AKT2.json",
    "ensemblGene": "ENSG00000105221",
    "chrom": "19",
    "primary": "ENST00000392038",
@@ -167,6 +179,7 @@
   },
   "AKT3": {
    "symbol": "AKT3",
+   "file": "AKT3.json",
    "ensemblGene": "ENSG00000117020",
    "chrom": "1",
    "primary": "ENST00000673466",
@@ -178,6 +191,7 @@
   },
   "ALK": {
    "symbol": "ALK",
+   "file": "ALK.json",
    "ensemblGene": "ENSG00000171094",
    "chrom": "2",
    "primary": "ENST00000389048",
@@ -189,6 +203,7 @@
   },
   "ALOX12B": {
    "symbol": "ALOX12B",
+   "file": "ALOX12B.json",
    "ensemblGene": "ENSG00000179477",
    "chrom": "17",
    "primary": "ENST00000647874",
@@ -200,6 +215,7 @@
   },
   "AMER1": {
    "symbol": "AMER1",
+   "file": "AMER1.json",
    "ensemblGene": "ENSG00000184675",
    "chrom": "X",
    "primary": "ENST00000374869",
@@ -211,6 +227,7 @@
   },
   "APC": {
    "symbol": "APC",
+   "file": "APC.json",
    "ensemblGene": "ENSG00000134982",
    "chrom": "5",
    "primary": "ENST00000257430",
@@ -222,6 +239,7 @@
   },
   "AR": {
    "symbol": "AR",
+   "file": "AR.json",
    "ensemblGene": "ENSG00000169083",
    "chrom": "X",
    "primary": "ENST00000374690",
@@ -233,6 +251,7 @@
   },
   "ARAF": {
    "symbol": "ARAF",
+   "file": "ARAF.json",
    "ensemblGene": "ENSG00000078061",
    "chrom": "X",
    "primary": "ENST00000377045",
@@ -244,6 +263,7 @@
   },
   "ARFRP1": {
    "symbol": "ARFRP1",
+   "file": "ARFRP1.json",
    "ensemblGene": "ENSG00000101246",
    "chrom": "20",
    "primary": "ENST00000622789",
@@ -255,6 +275,7 @@
   },
   "ARHGAP26": {
    "symbol": "ARHGAP26",
+   "file": "ARHGAP26.json",
    "ensemblGene": "ENSG00000145819",
    "chrom": "5",
    "primary": "ENST00000645722",
@@ -266,6 +287,7 @@
   },
   "ARID1A": {
    "symbol": "ARID1A",
+   "file": "ARID1A.json",
    "ensemblGene": "ENSG00000117713",
    "chrom": "1",
    "primary": "ENST00000324856",
@@ -277,6 +299,7 @@
   },
   "ARID1B": {
    "symbol": "ARID1B",
+   "file": "ARID1B.json",
    "ensemblGene": "ENSG00000049618",
    "chrom": "6",
    "primary": "ENST00000636930",
@@ -288,6 +311,7 @@
   },
   "ARID2": {
    "symbol": "ARID2",
+   "file": "ARID2.json",
    "ensemblGene": "ENSG00000189079",
    "chrom": "12",
    "primary": "ENST00000334344",
@@ -299,6 +323,7 @@
   },
   "ARID5B": {
    "symbol": "ARID5B",
+   "file": "ARID5B.json",
    "ensemblGene": "ENSG00000150347",
    "chrom": "10",
    "primary": "ENST00000279873",
@@ -310,6 +335,7 @@
   },
   "ASXL1": {
    "symbol": "ASXL1",
+   "file": "ASXL1.json",
    "ensemblGene": "ENSG00000171456",
    "chrom": "20",
    "primary": "ENST00000375687",
@@ -321,6 +347,7 @@
   },
   "ASXL2": {
    "symbol": "ASXL2",
+   "file": "ASXL2.json",
    "ensemblGene": "ENSG00000143970",
    "chrom": "2",
    "primary": "ENST00000435504",
@@ -332,6 +359,7 @@
   },
   "ATM": {
    "symbol": "ATM",
+   "file": "ATM.json",
    "ensemblGene": "ENSG00000149311",
    "chrom": "11",
    "primary": "ENST00000675843",
@@ -343,6 +371,7 @@
   },
   "ATR": {
    "symbol": "ATR",
+   "file": "ATR.json",
    "ensemblGene": "ENSG00000175054",
    "chrom": "3",
    "primary": "ENST00000350721",
@@ -354,6 +383,7 @@
   },
   "ATRX": {
    "symbol": "ATRX",
+   "file": "ATRX.json",
    "ensemblGene": "ENSG00000085224",
    "chrom": "X",
    "primary": "ENST00000373344",
@@ -365,6 +395,7 @@
   },
   "AURKA": {
    "symbol": "AURKA",
+   "file": "AURKA.json",
    "ensemblGene": "ENSG00000087586",
    "chrom": "20",
    "primary": "ENST00000395915",
@@ -376,6 +407,7 @@
   },
   "AURKB": {
    "symbol": "AURKB",
+   "file": "AURKB.json",
    "ensemblGene": "ENSG00000178999",
    "chrom": "17",
    "primary": "ENST00000585124",
@@ -387,6 +419,7 @@
   },
   "AXIN1": {
    "symbol": "AXIN1",
+   "file": "AXIN1.json",
    "ensemblGene": "ENSG00000103126",
    "chrom": "16",
    "primary": "ENST00000262320",
@@ -398,6 +431,7 @@
   },
   "AXIN2": {
    "symbol": "AXIN2",
+   "file": "AXIN2.json",
    "ensemblGene": "ENSG00000168646",
    "chrom": "17",
    "primary": "ENST00000307078",
@@ -409,6 +443,7 @@
   },
   "AXL": {
    "symbol": "AXL",
+   "file": "AXL.json",
    "ensemblGene": "ENSG00000167601",
    "chrom": "19",
    "primary": "ENST00000301178",
@@ -420,6 +455,7 @@
   },
   "B2M": {
    "symbol": "B2M",
+   "file": "B2M.json",
    "ensemblGene": "ENSG00000166710",
    "chrom": "15",
    "primary": "ENST00000648006",
@@ -431,6 +467,7 @@
   },
   "BACH1": {
    "symbol": "BACH1",
+   "file": "BACH1.json",
    "ensemblGene": "ENSG00000156273",
    "chrom": "21",
    "primary": "ENST00000286800",
@@ -442,6 +479,7 @@
   },
   "BAP1": {
    "symbol": "BAP1",
+   "file": "BAP1.json",
    "ensemblGene": "ENSG00000163930",
    "chrom": "3",
    "primary": "ENST00000460680",
@@ -453,6 +491,7 @@
   },
   "BARD1": {
    "symbol": "BARD1",
+   "file": "BARD1.json",
    "ensemblGene": "ENSG00000138376",
    "chrom": "2",
    "primary": "ENST00000260947",
@@ -464,6 +503,7 @@
   },
   "BBC3": {
    "symbol": "BBC3",
+   "file": "BBC3.json",
    "ensemblGene": "ENSG00000105327",
    "chrom": "19",
    "primary": "ENST00000439096",
@@ -475,6 +515,7 @@
   },
   "BCL10": {
    "symbol": "BCL10",
+   "file": "BCL10.json",
    "ensemblGene": "ENSG00000142867",
    "chrom": "1",
    "primary": "ENST00000648566",
@@ -486,6 +527,7 @@
   },
   "BCL11B": {
    "symbol": "BCL11B",
+   "file": "BCL11B.json",
    "ensemblGene": "ENSG00000127152",
    "chrom": "14",
    "primary": "ENST00000357195",
@@ -497,6 +539,7 @@
   },
   "BCL2": {
    "symbol": "BCL2",
+   "file": "BCL2.json",
    "ensemblGene": "ENSG00000171791",
    "chrom": "18",
    "primary": "ENST00000333681",
@@ -508,6 +551,7 @@
   },
   "BCL2L1": {
    "symbol": "BCL2L1",
+   "file": "BCL2L1.json",
    "ensemblGene": "ENSG00000171552",
    "chrom": "20",
    "primary": "ENST00000307677",
@@ -519,6 +563,7 @@
   },
   "BCL2L11": {
    "symbol": "BCL2L11",
+   "file": "BCL2L11.json",
    "ensemblGene": "ENSG00000153094",
    "chrom": "2",
    "primary": "ENST00000393256",
@@ -530,6 +575,7 @@
   },
   "BCL2L12": {
    "symbol": "BCL2L12",
+   "file": "BCL2L12.json",
    "ensemblGene": "ENSG00000126453",
    "chrom": "19",
    "primary": "ENST00000246784",
@@ -541,6 +587,7 @@
   },
   "BCL2L2": {
    "symbol": "BCL2L2",
+   "file": "BCL2L2.json",
    "ensemblGene": "ENSG00000129473",
    "chrom": "14",
    "primary": "ENST00000250405",
@@ -552,6 +599,7 @@
   },
   "BCL6": {
    "symbol": "BCL6",
+   "file": "BCL6.json",
    "ensemblGene": "ENSG00000113916",
    "chrom": "3",
    "primary": "ENST00000406870",
@@ -563,6 +611,7 @@
   },
   "BCOR": {
    "symbol": "BCOR",
+   "file": "BCOR.json",
    "ensemblGene": "ENSG00000183337",
    "chrom": "X",
    "primary": "ENST00000378444",
@@ -574,6 +623,7 @@
   },
   "BCORL1": {
    "symbol": "BCORL1",
+   "file": "BCORL1.json",
    "ensemblGene": "ENSG00000085185",
    "chrom": "X",
    "primary": "ENST00000540052",
@@ -585,6 +635,7 @@
   },
   "BCR": {
    "symbol": "BCR",
+   "file": "BCR.json",
    "ensemblGene": "ENSG00000186716",
    "chrom": "22",
    "primary": "ENST00000305877",
@@ -596,6 +647,7 @@
   },
   "BIRC2": {
    "symbol": "BIRC2",
+   "file": "BIRC2.json",
    "ensemblGene": "ENSG00000110330",
    "chrom": "11",
    "primary": "ENST00000227758",
@@ -607,6 +659,7 @@
   },
   "BIRC3": {
    "symbol": "BIRC3",
+   "file": "BIRC3.json",
    "ensemblGene": "ENSG00000023445",
    "chrom": "11",
    "primary": "ENST00000263464",
@@ -618,6 +671,7 @@
   },
   "BLM": {
    "symbol": "BLM",
+   "file": "BLM.json",
    "ensemblGene": "ENSG00000197299",
    "chrom": "15",
    "primary": "ENST00000355112",
@@ -629,6 +683,7 @@
   },
   "BMPR1A": {
    "symbol": "BMPR1A",
+   "file": "BMPR1A.json",
    "ensemblGene": "ENSG00000107779",
    "chrom": "10",
    "primary": "ENST00000372037",
@@ -640,6 +695,7 @@
   },
   "BRAF": {
    "symbol": "BRAF",
+   "file": "BRAF.json",
    "ensemblGene": "ENSG00000157764",
    "chrom": "7",
    "primary": "ENST00000646891",
@@ -651,6 +707,7 @@
   },
   "BRCA1": {
    "symbol": "BRCA1",
+   "file": "BRCA1.json",
    "ensemblGene": "ENSG00000012048",
    "chrom": "17",
    "primary": "ENST00000357654",
@@ -662,6 +719,7 @@
   },
   "BRCA2": {
    "symbol": "BRCA2",
+   "file": "BRCA2.json",
    "ensemblGene": "ENSG00000139618",
    "chrom": "13",
    "primary": "ENST00000380152",
@@ -673,6 +731,7 @@
   },
   "BRD4": {
    "symbol": "BRD4",
+   "file": "BRD4.json",
    "ensemblGene": "ENSG00000141867",
    "chrom": "19",
    "primary": "ENST00000679869",
@@ -684,6 +743,7 @@
   },
   "BRIP1": {
    "symbol": "BRIP1",
+   "file": "BRIP1.json",
    "ensemblGene": "ENSG00000136492",
    "chrom": "17",
    "primary": "ENST00000259008",
@@ -695,6 +755,7 @@
   },
   "BTG1": {
    "symbol": "BTG1",
+   "file": "BTG1.json",
    "ensemblGene": "ENSG00000133639",
    "chrom": "12",
    "primary": "ENST00000256015",
@@ -706,6 +767,7 @@
   },
   "BTK": {
    "symbol": "BTK",
+   "file": "BTK.json",
    "ensemblGene": "ENSG00000010671",
    "chrom": "X",
    "primary": "ENST00000308731",
@@ -717,6 +779,7 @@
   },
   "BUB1B": {
    "symbol": "BUB1B",
+   "file": "BUB1B.json",
    "ensemblGene": "ENSG00000156970",
    "chrom": "15",
    "primary": "ENST00000287598",
@@ -728,6 +791,7 @@
   },
   "CALR": {
    "symbol": "CALR",
+   "file": "CALR.json",
    "ensemblGene": "ENSG00000179218",
    "chrom": "19",
    "primary": "ENST00000316448",
@@ -739,6 +803,7 @@
   },
   "CARD11": {
    "symbol": "CARD11",
+   "file": "CARD11.json",
    "ensemblGene": "ENSG00000198286",
    "chrom": "7",
    "primary": "ENST00000396946",
@@ -750,6 +815,7 @@
   },
   "CASP8": {
    "symbol": "CASP8",
+   "file": "CASP8.json",
    "ensemblGene": "ENSG00000064012",
    "chrom": "2",
    "primary": "ENST00000673742",
@@ -761,6 +827,7 @@
   },
   "CBFA2T3": {
    "symbol": "CBFA2T3",
+   "file": "CBFA2T3.json",
    "ensemblGene": "ENSG00000129993",
    "chrom": "16",
    "primary": "ENST00000268679",
@@ -772,6 +839,7 @@
   },
   "CBFB": {
    "symbol": "CBFB",
+   "file": "CBFB.json",
    "ensemblGene": "ENSG00000067955",
    "chrom": "16",
    "primary": "ENST00000412916",
@@ -783,6 +851,7 @@
   },
   "CBL": {
    "symbol": "CBL",
+   "file": "CBL.json",
    "ensemblGene": "ENSG00000110395",
    "chrom": "11",
    "primary": "ENST00000264033",
@@ -794,6 +863,7 @@
   },
   "CBLB": {
    "symbol": "CBLB",
+   "file": "CBLB.json",
    "ensemblGene": "ENSG00000114423",
    "chrom": "3",
    "primary": "ENST00000394030",
@@ -805,6 +875,7 @@
   },
   "CBLC": {
    "symbol": "CBLC",
+   "file": "CBLC.json",
    "ensemblGene": "ENSG00000142273",
    "chrom": "19",
    "primary": "ENST00000647358",
@@ -816,6 +887,7 @@
   },
   "CCN6": {
    "symbol": "CCN6",
+   "file": "CCN6.json",
    "ensemblGene": "ENSG00000112761",
    "chrom": "6",
    "primary": "ENST00000368666",
@@ -827,6 +899,7 @@
   },
   "CCND1": {
    "symbol": "CCND1",
+   "file": "CCND1.json",
    "ensemblGene": "ENSG00000110092",
    "chrom": "11",
    "primary": "ENST00000227507",
@@ -838,6 +911,7 @@
   },
   "CCND2": {
    "symbol": "CCND2",
+   "file": "CCND2.json",
    "ensemblGene": "ENSG00000118971",
    "chrom": "12",
    "primary": "ENST00000261254",
@@ -849,6 +923,7 @@
   },
   "CCND3": {
    "symbol": "CCND3",
+   "file": "CCND3.json",
    "ensemblGene": "ENSG00000112576",
    "chrom": "6",
    "primary": "ENST00000372991",
@@ -860,6 +935,7 @@
   },
   "CCNE1": {
    "symbol": "CCNE1",
+   "file": "CCNE1.json",
    "ensemblGene": "ENSG00000105173",
    "chrom": "19",
    "primary": "ENST00000262643",
@@ -871,6 +947,7 @@
   },
   "CD274": {
    "symbol": "CD274",
+   "file": "CD274.json",
    "ensemblGene": "ENSG00000120217",
    "chrom": "9",
    "primary": "ENST00000381577",
@@ -882,6 +959,7 @@
   },
   "CD276": {
    "symbol": "CD276",
+   "file": "CD276.json",
    "ensemblGene": "ENSG00000103855",
    "chrom": "15",
    "primary": "ENST00000318443",
@@ -893,6 +971,7 @@
   },
   "CD33": {
    "symbol": "CD33",
+   "file": "CD33.json",
    "ensemblGene": "ENSG00000105383",
    "chrom": "19",
    "primary": "ENST00000262262",
@@ -904,6 +983,7 @@
   },
   "CD58": {
    "symbol": "CD58",
+   "file": "CD58.json",
    "ensemblGene": "ENSG00000116815",
    "chrom": "1",
    "primary": "ENST00000369489",
@@ -915,6 +995,7 @@
   },
   "CD79A": {
    "symbol": "CD79A",
+   "file": "CD79A.json",
    "ensemblGene": "ENSG00000105369",
    "chrom": "19",
    "primary": "ENST00000221972",
@@ -926,6 +1007,7 @@
   },
   "CD79B": {
    "symbol": "CD79B",
+   "file": "CD79B.json",
    "ensemblGene": "ENSG00000007312",
    "chrom": "17",
    "primary": "ENST00000006750",
@@ -937,6 +1019,7 @@
   },
   "CDC73": {
    "symbol": "CDC73",
+   "file": "CDC73.json",
    "ensemblGene": "ENSG00000134371",
    "chrom": "1",
    "primary": "ENST00000367435",
@@ -948,6 +1031,7 @@
   },
   "CDH1": {
    "symbol": "CDH1",
+   "file": "CDH1.json",
    "ensemblGene": "ENSG00000039068",
    "chrom": "16",
    "primary": "ENST00000261769",
@@ -959,6 +1043,7 @@
   },
   "CDH11": {
    "symbol": "CDH11",
+   "file": "CDH11.json",
    "ensemblGene": "ENSG00000140937",
    "chrom": "16",
    "primary": "ENST00000268603",
@@ -970,6 +1055,7 @@
   },
   "CDK12": {
    "symbol": "CDK12",
+   "file": "CDK12.json",
    "ensemblGene": "ENSG00000167258",
    "chrom": "17",
    "primary": "ENST00000447079",
@@ -981,6 +1067,7 @@
   },
   "CDK2": {
    "symbol": "CDK2",
+   "file": "CDK2.json",
    "ensemblGene": "ENSG00000123374",
    "chrom": "12",
    "primary": "ENST00000266970",
@@ -992,6 +1079,7 @@
   },
   "CDK4": {
    "symbol": "CDK4",
+   "file": "CDK4.json",
    "ensemblGene": "ENSG00000135446",
    "chrom": "12",
    "primary": "ENST00000257904",
@@ -1003,6 +1091,7 @@
   },
   "CDK6": {
    "symbol": "CDK6",
+   "file": "CDK6.json",
    "ensemblGene": "ENSG00000105810",
    "chrom": "7",
    "primary": "ENST00000424848",
@@ -1014,6 +1103,7 @@
   },
   "CDK8": {
    "symbol": "CDK8",
+   "file": "CDK8.json",
    "ensemblGene": "ENSG00000132964",
    "chrom": "13",
    "primary": "ENST00000381527",
@@ -1025,6 +1115,7 @@
   },
   "CDKN1A": {
    "symbol": "CDKN1A",
+   "file": "CDKN1A.json",
    "ensemblGene": "ENSG00000124762",
    "chrom": "6",
    "primary": "ENST00000244741",
@@ -1036,6 +1127,7 @@
   },
   "CDKN1B": {
    "symbol": "CDKN1B",
+   "file": "CDKN1B.json",
    "ensemblGene": "ENSG00000111276",
    "chrom": "12",
    "primary": "ENST00000228872",
@@ -1047,6 +1139,7 @@
   },
   "CDKN1C": {
    "symbol": "CDKN1C",
+   "file": "CDKN1C.json",
    "ensemblGene": "ENSG00000129757",
    "chrom": "11",
    "primary": "ENST00000440480",
@@ -1058,6 +1151,7 @@
   },
   "CDKN2A": {
    "symbol": "CDKN2A",
+   "file": "CDKN2A.json",
    "ensemblGene": "ENSG00000147889",
    "chrom": "9",
    "primary": "ENST00000304494",
@@ -1069,6 +1163,7 @@
   },
   "CDKN2B": {
    "symbol": "CDKN2B",
+   "file": "CDKN2B.json",
    "ensemblGene": "ENSG00000147883",
    "chrom": "9",
    "primary": "ENST00000276925",
@@ -1080,6 +1175,7 @@
   },
   "CDKN2C": {
    "symbol": "CDKN2C",
+   "file": "CDKN2C.json",
    "ensemblGene": "ENSG00000123080",
    "chrom": "1",
    "primary": "ENST00000371761",
@@ -1091,6 +1187,7 @@
   },
   "CEBPA": {
    "symbol": "CEBPA",
+   "file": "CEBPA.json",
    "ensemblGene": "ENSG00000245848",
    "chrom": "19",
    "primary": "ENST00000498907",
@@ -1102,6 +1199,7 @@
   },
   "CHD2": {
    "symbol": "CHD2",
+   "file": "CHD2.json",
    "ensemblGene": "ENSG00000173575",
    "chrom": "15",
    "primary": "ENST00000394196",
@@ -1113,6 +1211,7 @@
   },
   "CHD4": {
    "symbol": "CHD4",
+   "file": "CHD4.json",
    "ensemblGene": "ENSG00000111642",
    "chrom": "12",
    "primary": "ENST00000544040",
@@ -1124,6 +1223,7 @@
   },
   "CHEK1": {
    "symbol": "CHEK1",
+   "file": "CHEK1.json",
    "ensemblGene": "ENSG00000149554",
    "chrom": "11",
    "primary": "ENST00000438015",
@@ -1135,6 +1235,7 @@
   },
   "CHEK2": {
    "symbol": "CHEK2",
+   "file": "CHEK2.json",
    "ensemblGene": "ENSG00000183765",
    "chrom": "22",
    "primary": "ENST00000404276",
@@ -1146,6 +1247,7 @@
   },
   "CHUK": {
    "symbol": "CHUK",
+   "file": "CHUK.json",
    "ensemblGene": "ENSG00000213341",
    "chrom": "10",
    "primary": "ENST00000370397",
@@ -1157,6 +1259,7 @@
   },
   "CIC": {
    "symbol": "CIC",
+   "file": "CIC.json",
    "ensemblGene": "ENSG00000079432",
    "chrom": "19",
    "primary": "ENST00000681038",
@@ -1168,6 +1271,7 @@
   },
   "CIITA": {
    "symbol": "CIITA",
+   "file": "CIITA.json",
    "ensemblGene": "ENSG00000179583",
    "chrom": "16",
    "primary": "ENST00000324288",
@@ -1179,6 +1283,7 @@
   },
   "COL1A1": {
    "symbol": "COL1A1",
+   "file": "COL1A1.json",
    "ensemblGene": "ENSG00000108821",
    "chrom": "17",
    "primary": "ENST00000225964",
@@ -1190,6 +1295,7 @@
   },
   "COP1": {
    "symbol": "COP1",
+   "file": "COP1.json",
    "ensemblGene": "ENSG00000143207",
    "chrom": "1",
    "primary": "ENST00000367669",
@@ -1201,6 +1307,7 @@
   },
   "CRBN": {
    "symbol": "CRBN",
+   "file": "CRBN.json",
    "ensemblGene": "ENSG00000113851",
    "chrom": "3",
    "primary": "ENST00000231948",
@@ -1212,6 +1319,7 @@
   },
   "CREBBP": {
    "symbol": "CREBBP",
+   "file": "CREBBP.json",
    "ensemblGene": "ENSG00000005339",
    "chrom": "16",
    "primary": "ENST00000262367",
@@ -1223,6 +1331,7 @@
   },
   "CRKL": {
    "symbol": "CRKL",
+   "file": "CRKL.json",
    "ensemblGene": "ENSG00000099942",
    "chrom": "22",
    "primary": "ENST00000354336",
@@ -1234,6 +1343,7 @@
   },
   "CRLF2": {
    "symbol": "CRLF2",
+   "file": "CRLF2.json",
    "ensemblGene": "ENSG00000292363",
    "chrom": "Y",
    "primary": "ENST00000711256",
@@ -1245,6 +1355,7 @@
   },
   "CRTC1": {
    "symbol": "CRTC1",
+   "file": "CRTC1.json",
    "ensemblGene": "ENSG00000105662",
    "chrom": "19",
    "primary": "ENST00000321949",
@@ -1256,6 +1367,7 @@
   },
   "CSF1R": {
    "symbol": "CSF1R",
+   "file": "CSF1R.json",
    "ensemblGene": "ENSG00000182578",
    "chrom": "5",
    "primary": "ENST00000675795",
@@ -1267,6 +1379,7 @@
   },
   "CSF3R": {
    "symbol": "CSF3R",
+   "file": "CSF3R.json",
    "ensemblGene": "ENSG00000119535",
    "chrom": "1",
    "primary": "ENST00000373106",
@@ -1278,6 +1391,7 @@
   },
   "CTCF": {
    "symbol": "CTCF",
+   "file": "CTCF.json",
    "ensemblGene": "ENSG00000102974",
    "chrom": "16",
    "primary": "ENST00000264010",
@@ -1289,6 +1403,7 @@
   },
   "CTLA4": {
    "symbol": "CTLA4",
+   "file": "CTLA4.json",
    "ensemblGene": "ENSG00000163599",
    "chrom": "2",
    "primary": "ENST00000648405",
@@ -1300,6 +1415,7 @@
   },
   "CTNNA1": {
    "symbol": "CTNNA1",
+   "file": "CTNNA1.json",
    "ensemblGene": "ENSG00000044115",
    "chrom": "5",
    "primary": "ENST00000302763",
@@ -1311,6 +1427,7 @@
   },
   "CTNNB1": {
    "symbol": "CTNNB1",
+   "file": "CTNNB1.json",
    "ensemblGene": "ENSG00000168036",
    "chrom": "3",
    "primary": "ENST00000349496",
@@ -1322,6 +1439,7 @@
   },
   "CUL3": {
    "symbol": "CUL3",
+   "file": "CUL3.json",
    "ensemblGene": "ENSG00000036257",
    "chrom": "2",
    "primary": "ENST00000264414",
@@ -1333,6 +1451,7 @@
   },
   "CUL4A": {
    "symbol": "CUL4A",
+   "file": "CUL4A.json",
    "ensemblGene": "ENSG00000139842",
    "chrom": "13",
    "primary": "ENST00000375440",
@@ -1344,6 +1463,7 @@
   },
   "CUX1": {
    "symbol": "CUX1",
+   "file": "CUX1.json",
    "ensemblGene": "ENSG00000257923",
    "chrom": "7",
    "primary": "ENST00000292535",
@@ -1355,6 +1475,7 @@
   },
   "CXCR4": {
    "symbol": "CXCR4",
+   "file": "CXCR4.json",
    "ensemblGene": "ENSG00000121966",
    "chrom": "2",
    "primary": "ENST00000241393",
@@ -1366,6 +1487,7 @@
   },
   "CYLD": {
    "symbol": "CYLD",
+   "file": "CYLD.json",
    "ensemblGene": "ENSG00000083799",
    "chrom": "16",
    "primary": "ENST00000427738",
@@ -1377,6 +1499,7 @@
   },
   "CYP17A1": {
    "symbol": "CYP17A1",
+   "file": "CYP17A1.json",
    "ensemblGene": "ENSG00000148795",
    "chrom": "10",
    "primary": "ENST00000369887",
@@ -1388,6 +1511,7 @@
   },
   "CYP1B1": {
    "symbol": "CYP1B1",
+   "file": "CYP1B1.json",
    "ensemblGene": "ENSG00000138061",
    "chrom": "2",
    "primary": "ENST00000610745",
@@ -1399,6 +1523,7 @@
   },
   "CYP2C8": {
    "symbol": "CYP2C8",
+   "file": "CYP2C8.json",
    "ensemblGene": "ENSG00000138115",
    "chrom": "10",
    "primary": "ENST00000371270",
@@ -1410,6 +1535,7 @@
   },
   "CYP2D6": {
    "symbol": "CYP2D6",
+   "file": "CYP2D6.json",
    "ensemblGene": "ENSG00000100197",
    "chrom": "22",
    "primary": "ENST00000645361",
@@ -1421,6 +1547,7 @@
   },
   "CYP3A4": {
    "symbol": "CYP3A4",
+   "file": "CYP3A4.json",
    "ensemblGene": "ENSG00000160868",
    "chrom": "7",
    "primary": "ENST00000651514",
@@ -1432,6 +1559,7 @@
   },
   "CYP3A5": {
    "symbol": "CYP3A5",
+   "file": "CYP3A5.json",
    "ensemblGene": "ENSG00000106258",
    "chrom": "7",
    "primary": "ENST00000222982",
@@ -1443,6 +1571,7 @@
   },
   "DAXX": {
    "symbol": "DAXX",
+   "file": "DAXX.json",
    "ensemblGene": "ENSG00000204209",
    "chrom": "6",
    "primary": "ENST00000374542",
@@ -1454,6 +1583,7 @@
   },
   "DCUN1D1": {
    "symbol": "DCUN1D1",
+   "file": "DCUN1D1.json",
    "ensemblGene": "ENSG00000043093",
    "chrom": "3",
    "primary": "ENST00000292782",
@@ -1465,6 +1595,7 @@
   },
   "DDB2": {
    "symbol": "DDB2",
+   "file": "DDB2.json",
    "ensemblGene": "ENSG00000134574",
    "chrom": "11",
    "primary": "ENST00000256996",
@@ -1476,6 +1607,7 @@
   },
   "DDR1": {
    "symbol": "DDR1",
+   "file": "DDR1.json",
    "ensemblGene": "ENSG00000204580",
    "chrom": "6",
    "primary": "ENST00000376568",
@@ -1487,6 +1619,7 @@
   },
   "DDR2": {
    "symbol": "DDR2",
+   "file": "DDR2.json",
    "ensemblGene": "ENSG00000162733",
    "chrom": "1",
    "primary": "ENST00000367921",
@@ -1498,6 +1631,7 @@
   },
   "DDX3X": {
    "symbol": "DDX3X",
+   "file": "DDX3X.json",
    "ensemblGene": "ENSG00000215301",
    "chrom": "X",
    "primary": "ENST00000644876",
@@ -1509,6 +1643,7 @@
   },
   "DICER1": {
    "symbol": "DICER1",
+   "file": "DICER1.json",
    "ensemblGene": "ENSG00000100697",
    "chrom": "14",
    "primary": "ENST00000343455",
@@ -1520,6 +1655,7 @@
   },
   "DIS3": {
    "symbol": "DIS3",
+   "file": "DIS3.json",
    "ensemblGene": "ENSG00000083520",
    "chrom": "13",
    "primary": "ENST00000377767",
@@ -1531,6 +1667,7 @@
   },
   "DNAJB1": {
    "symbol": "DNAJB1",
+   "file": "DNAJB1.json",
    "ensemblGene": "ENSG00000132002",
    "chrom": "19",
    "primary": "ENST00000254322",
@@ -1542,6 +1679,7 @@
   },
   "DNM2": {
    "symbol": "DNM2",
+   "file": "DNM2.json",
    "ensemblGene": "ENSG00000079805",
    "chrom": "19",
    "primary": "ENST00000389253",
@@ -1553,6 +1691,7 @@
   },
   "DNMT1": {
    "symbol": "DNMT1",
+   "file": "DNMT1.json",
    "ensemblGene": "ENSG00000130816",
    "chrom": "19",
    "primary": "ENST00000359526",
@@ -1564,6 +1703,7 @@
   },
   "DNMT3A": {
    "symbol": "DNMT3A",
+   "file": "DNMT3A.json",
    "ensemblGene": "ENSG00000119772",
    "chrom": "2",
    "primary": "ENST00000321117",
@@ -1575,6 +1715,7 @@
   },
   "DNMT3B": {
    "symbol": "DNMT3B",
+   "file": "DNMT3B.json",
    "ensemblGene": "ENSG00000088305",
    "chrom": "20",
    "primary": "ENST00000328111",
@@ -1586,6 +1727,7 @@
   },
   "DOT1L": {
    "symbol": "DOT1L",
+   "file": "DOT1L.json",
    "ensemblGene": "ENSG00000104885",
    "chrom": "19",
    "primary": "ENST00000398665",
@@ -1597,6 +1739,7 @@
   },
   "DPYD": {
    "symbol": "DPYD",
+   "file": "DPYD.json",
    "ensemblGene": "ENSG00000188641",
    "chrom": "1",
    "primary": "ENST00000370192",
@@ -1608,6 +1751,7 @@
   },
   "E2F3": {
    "symbol": "E2F3",
+   "file": "E2F3.json",
    "ensemblGene": "ENSG00000112242",
    "chrom": "6",
    "primary": "ENST00000346618",
@@ -1619,6 +1763,7 @@
   },
   "EED": {
    "symbol": "EED",
+   "file": "EED.json",
    "ensemblGene": "ENSG00000074266",
    "chrom": "11",
    "primary": "ENST00000263360",
@@ -1630,6 +1775,7 @@
   },
   "EGFL7": {
    "symbol": "EGFL7",
+   "file": "EGFL7.json",
    "ensemblGene": "ENSG00000172889",
    "chrom": "9",
    "primary": "ENST00000308874",
@@ -1641,6 +1787,7 @@
   },
   "EGFR": {
    "symbol": "EGFR",
+   "file": "EGFR.json",
    "ensemblGene": "ENSG00000146648",
    "chrom": "7",
    "primary": "ENST00000275493",
@@ -1652,6 +1799,7 @@
   },
   "EIF1AX": {
    "symbol": "EIF1AX",
+   "file": "EIF1AX.json",
    "ensemblGene": "ENSG00000173674",
    "chrom": "X",
    "primary": "ENST00000379607",
@@ -1663,6 +1811,7 @@
   },
   "EIF4A2": {
    "symbol": "EIF4A2",
+   "file": "EIF4A2.json",
    "ensemblGene": "ENSG00000156976",
    "chrom": "3",
    "primary": "ENST00000323963",
@@ -1674,6 +1823,7 @@
   },
   "EIF4E": {
    "symbol": "EIF4E",
+   "file": "EIF4E.json",
    "ensemblGene": "ENSG00000151247",
    "chrom": "4",
    "primary": "ENST00000450253",
@@ -1685,6 +1835,7 @@
   },
   "EIF4EBP1": {
    "symbol": "EIF4EBP1",
+   "file": "EIF4EBP1.json",
    "ensemblGene": "ENSG00000187840",
    "chrom": "8",
    "primary": "ENST00000338825",
@@ -1696,6 +1847,7 @@
   },
   "ELOC": {
    "symbol": "ELOC",
+   "file": "ELOC.json",
    "ensemblGene": "ENSG00000154582",
    "chrom": "8",
    "primary": "ENST00000520242",
@@ -1707,6 +1859,7 @@
   },
   "EMSY": {
    "symbol": "EMSY",
+   "file": "EMSY.json",
    "ensemblGene": "ENSG00000158636",
    "chrom": "11",
    "primary": "ENST00000695367",
@@ -1718,6 +1871,7 @@
   },
   "EP300": {
    "symbol": "EP300",
+   "file": "EP300.json",
    "ensemblGene": "ENSG00000100393",
    "chrom": "22",
    "primary": "ENST00000263253",
@@ -1729,6 +1883,7 @@
   },
   "EPCAM": {
    "symbol": "EPCAM",
+   "file": "EPCAM.json",
    "ensemblGene": "ENSG00000119888",
    "chrom": "2",
    "primary": "ENST00000263735",
@@ -1740,6 +1895,7 @@
   },
   "EPHA10": {
    "symbol": "EPHA10",
+   "file": "EPHA10.json",
    "ensemblGene": "ENSG00000183317",
    "chrom": "1",
    "primary": "ENST00000373048",
@@ -1751,6 +1907,7 @@
   },
   "EPHA2": {
    "symbol": "EPHA2",
+   "file": "EPHA2.json",
    "ensemblGene": "ENSG00000142627",
    "chrom": "1",
    "primary": "ENST00000358432",
@@ -1762,6 +1919,7 @@
   },
   "EPHA3": {
    "symbol": "EPHA3",
+   "file": "EPHA3.json",
    "ensemblGene": "ENSG00000044524",
    "chrom": "3",
    "primary": "ENST00000336596",
@@ -1773,6 +1931,7 @@
   },
   "EPHA4": {
    "symbol": "EPHA4",
+   "file": "EPHA4.json",
    "ensemblGene": "ENSG00000116106",
    "chrom": "2",
    "primary": "ENST00000281821",
@@ -1784,6 +1943,7 @@
   },
   "EPHA5": {
    "symbol": "EPHA5",
+   "file": "EPHA5.json",
    "ensemblGene": "ENSG00000145242",
    "chrom": "4",
    "primary": "ENST00000613740",
@@ -1795,6 +1955,7 @@
   },
   "EPHA6": {
    "symbol": "EPHA6",
+   "file": "EPHA6.json",
    "ensemblGene": "ENSG00000080224",
    "chrom": "3",
    "primary": "ENST00000389672",
@@ -1806,6 +1967,7 @@
   },
   "EPHA7": {
    "symbol": "EPHA7",
+   "file": "EPHA7.json",
    "ensemblGene": "ENSG00000135333",
    "chrom": "6",
    "primary": "ENST00000369303",
@@ -1817,6 +1979,7 @@
   },
   "EPHA8": {
    "symbol": "EPHA8",
+   "file": "EPHA8.json",
    "ensemblGene": "ENSG00000070886",
    "chrom": "1",
    "primary": "ENST00000166244",
@@ -1828,6 +1991,7 @@
   },
   "EPHB1": {
    "symbol": "EPHB1",
+   "file": "EPHB1.json",
    "ensemblGene": "ENSG00000154928",
    "chrom": "3",
    "primary": "ENST00000398015",
@@ -1839,6 +2003,7 @@
   },
   "EPHB2": {
    "symbol": "EPHB2",
+   "file": "EPHB2.json",
    "ensemblGene": "ENSG00000133216",
    "chrom": "1",
    "primary": "ENST00000374630",
@@ -1850,6 +2015,7 @@
   },
   "EPHB3": {
    "symbol": "EPHB3",
+   "file": "EPHB3.json",
    "ensemblGene": "ENSG00000182580",
    "chrom": "3",
    "primary": "ENST00000330394",
@@ -1861,6 +2027,7 @@
   },
   "EPHB4": {
    "symbol": "EPHB4",
+   "file": "EPHB4.json",
    "ensemblGene": "ENSG00000196411",
    "chrom": "7",
    "primary": "ENST00000358173",
@@ -1872,6 +2039,7 @@
   },
   "EPHB6": {
    "symbol": "EPHB6",
+   "file": "EPHB6.json",
    "ensemblGene": "ENSG00000106123",
    "chrom": "7",
    "primary": "ENST00000652003",
@@ -1883,6 +2051,7 @@
   },
   "ERBB2": {
    "symbol": "ERBB2",
+   "file": "ERBB2.json",
    "ensemblGene": "ENSG00000141736",
    "chrom": "17",
    "primary": "ENST00000269571",
@@ -1894,6 +2063,7 @@
   },
   "ERBB3": {
    "symbol": "ERBB3",
+   "file": "ERBB3.json",
    "ensemblGene": "ENSG00000065361",
    "chrom": "12",
    "primary": "ENST00000267101",
@@ -1905,6 +2075,7 @@
   },
   "ERBB4": {
    "symbol": "ERBB4",
+   "file": "ERBB4.json",
    "ensemblGene": "ENSG00000178568",
    "chrom": "2",
    "primary": "ENST00000342788",
@@ -1916,6 +2087,7 @@
   },
   "ERCC1": {
    "symbol": "ERCC1",
+   "file": "ERCC1.json",
    "ensemblGene": "ENSG00000012061",
    "chrom": "19",
    "primary": "ENST00000300853",
@@ -1927,6 +2099,7 @@
   },
   "ERCC2": {
    "symbol": "ERCC2",
+   "file": "ERCC2.json",
    "ensemblGene": "ENSG00000104884",
    "chrom": "19",
    "primary": "ENST00000391945",
@@ -1938,6 +2111,7 @@
   },
   "ERCC3": {
    "symbol": "ERCC3",
+   "file": "ERCC3.json",
    "ensemblGene": "ENSG00000163161",
    "chrom": "2",
    "primary": "ENST00000285398",
@@ -1949,6 +2123,7 @@
   },
   "ERCC4": {
    "symbol": "ERCC4",
+   "file": "ERCC4.json",
    "ensemblGene": "ENSG00000175595",
    "chrom": "16",
    "primary": "ENST00000311895",
@@ -1960,6 +2135,7 @@
   },
   "ERCC5": {
    "symbol": "ERCC5",
+   "file": "ERCC5.json",
    "ensemblGene": "ENSG00000134899",
    "chrom": "13",
    "primary": "ENST00000652225",
@@ -1971,6 +2147,7 @@
   },
   "ERG": {
    "symbol": "ERG",
+   "file": "ERG.json",
    "ensemblGene": "ENSG00000157554",
    "chrom": "21",
    "primary": "ENST00000288319",
@@ -1982,6 +2159,7 @@
   },
   "ERRFI1": {
    "symbol": "ERRFI1",
+   "file": "ERRFI1.json",
    "ensemblGene": "ENSG00000116285",
    "chrom": "1",
    "primary": "ENST00000377482",
@@ -1993,6 +2171,7 @@
   },
   "ESR1": {
    "symbol": "ESR1",
+   "file": "ESR1.json",
    "ensemblGene": "ENSG00000091831",
    "chrom": "6",
    "primary": "ENST00000206249",
@@ -2004,6 +2183,7 @@
   },
   "ESR2": {
    "symbol": "ESR2",
+   "file": "ESR2.json",
    "ensemblGene": "ENSG00000140009",
    "chrom": "14",
    "primary": "ENST00000341099",
@@ -2015,6 +2195,7 @@
   },
   "ETS1": {
    "symbol": "ETS1",
+   "file": "ETS1.json",
    "ensemblGene": "ENSG00000134954",
    "chrom": "11",
    "primary": "ENST00000392668",
@@ -2026,6 +2207,7 @@
   },
   "ETV1": {
    "symbol": "ETV1",
+   "file": "ETV1.json",
    "ensemblGene": "ENSG00000006468",
    "chrom": "7",
    "primary": "ENST00000430479",
@@ -2037,6 +2219,7 @@
   },
   "ETV4": {
    "symbol": "ETV4",
+   "file": "ETV4.json",
    "ensemblGene": "ENSG00000175832",
    "chrom": "17",
    "primary": "ENST00000319349",
@@ -2048,6 +2231,7 @@
   },
   "ETV5": {
    "symbol": "ETV5",
+   "file": "ETV5.json",
    "ensemblGene": "ENSG00000244405",
    "chrom": "3",
    "primary": "ENST00000306376",
@@ -2059,6 +2243,7 @@
   },
   "ETV6": {
    "symbol": "ETV6",
+   "file": "ETV6.json",
    "ensemblGene": "ENSG00000139083",
    "chrom": "12",
    "primary": "ENST00000396373",
@@ -2070,6 +2255,7 @@
   },
   "EWSR1": {
    "symbol": "EWSR1",
+   "file": "EWSR1.json",
    "ensemblGene": "ENSG00000182944",
    "chrom": "22",
    "primary": "ENST00000397938",
@@ -2081,6 +2267,7 @@
   },
   "EXT1": {
    "symbol": "EXT1",
+   "file": "EXT1.json",
    "ensemblGene": "ENSG00000182197",
    "chrom": "8",
    "primary": "ENST00000378204",
@@ -2092,6 +2279,7 @@
   },
   "EXT2": {
    "symbol": "EXT2",
+   "file": "EXT2.json",
    "ensemblGene": "ENSG00000151348",
    "chrom": "11",
    "primary": "ENST00000533608",
@@ -2103,6 +2291,7 @@
   },
   "EZH2": {
    "symbol": "EZH2",
+   "file": "EZH2.json",
    "ensemblGene": "ENSG00000106462",
    "chrom": "7",
    "primary": "ENST00000320356",
@@ -2114,6 +2303,7 @@
   },
   "FANCA": {
    "symbol": "FANCA",
+   "file": "FANCA.json",
    "ensemblGene": "ENSG00000187741",
    "chrom": "16",
    "primary": "ENST00000389301",
@@ -2125,6 +2315,7 @@
   },
   "FANCC": {
    "symbol": "FANCC",
+   "file": "FANCC.json",
    "ensemblGene": "ENSG00000158169",
    "chrom": "9",
    "primary": "ENST00000289081",
@@ -2136,6 +2327,7 @@
   },
   "FANCD2": {
    "symbol": "FANCD2",
+   "file": "FANCD2.json",
    "ensemblGene": "ENSG00000144554",
    "chrom": "3",
    "primary": "ENST00000675286",
@@ -2147,6 +2339,7 @@
   },
   "FANCE": {
    "symbol": "FANCE",
+   "file": "FANCE.json",
    "ensemblGene": "ENSG00000112039",
    "chrom": "6",
    "primary": "ENST00000229769",
@@ -2158,6 +2351,7 @@
   },
   "FANCF": {
    "symbol": "FANCF",
+   "file": "FANCF.json",
    "ensemblGene": "ENSG00000183161",
    "chrom": "11",
    "primary": "ENST00000327470",
@@ -2169,6 +2363,7 @@
   },
   "FANCG": {
    "symbol": "FANCG",
+   "file": "FANCG.json",
    "ensemblGene": "ENSG00000221829",
    "chrom": "9",
    "primary": "ENST00000378643",
@@ -2180,6 +2375,7 @@
   },
   "FANCI": {
    "symbol": "FANCI",
+   "file": "FANCI.json",
    "ensemblGene": "ENSG00000140525",
    "chrom": "15",
    "primary": "ENST00000310775",
@@ -2191,6 +2387,7 @@
   },
   "FANCL": {
    "symbol": "FANCL",
+   "file": "FANCL.json",
    "ensemblGene": "ENSG00000115392",
    "chrom": "2",
    "primary": "ENST00000233741",
@@ -2202,6 +2399,7 @@
   },
   "FANCM": {
    "symbol": "FANCM",
+   "file": "FANCM.json",
    "ensemblGene": "ENSG00000187790",
    "chrom": "14",
    "primary": "ENST00000267430",
@@ -2213,6 +2411,7 @@
   },
   "FAS": {
    "symbol": "FAS",
+   "file": "FAS.json",
    "ensemblGene": "ENSG00000026103",
    "chrom": "10",
    "primary": "ENST00000652046",
@@ -2224,6 +2423,7 @@
   },
   "FAT1": {
    "symbol": "FAT1",
+   "file": "FAT1.json",
    "ensemblGene": "ENSG00000083857",
    "chrom": "4",
    "primary": "ENST00000441802",
@@ -2235,6 +2435,7 @@
   },
   "FAT3": {
    "symbol": "FAT3",
+   "file": "FAT3.json",
    "ensemblGene": "ENSG00000165323",
    "chrom": "11",
    "primary": "ENST00000525166",
@@ -2246,6 +2447,7 @@
   },
   "FBXO11": {
    "symbol": "FBXO11",
+   "file": "FBXO11.json",
    "ensemblGene": "ENSG00000138081",
    "chrom": "2",
    "primary": "ENST00000403359",
@@ -2257,6 +2459,7 @@
   },
   "FBXW7": {
    "symbol": "FBXW7",
+   "file": "FBXW7.json",
    "ensemblGene": "ENSG00000109670",
    "chrom": "4",
    "primary": "ENST00000281708",
@@ -2268,6 +2471,7 @@
   },
   "FCGR3A": {
    "symbol": "FCGR3A",
+   "file": "FCGR3A.json",
    "ensemblGene": "ENSG00000203747",
    "chrom": "1",
    "primary": "ENST00000443193",
@@ -2279,6 +2483,7 @@
   },
   "FEV": {
    "symbol": "FEV",
+   "file": "FEV.json",
    "ensemblGene": "ENSG00000163497",
    "chrom": "2",
    "primary": "ENST00000295727",
@@ -2290,6 +2495,7 @@
   },
   "FGD1": {
    "symbol": "FGD1",
+   "file": "FGD1.json",
    "ensemblGene": "ENSG00000102302",
    "chrom": "X",
    "primary": "ENST00000375135",
@@ -2301,6 +2507,7 @@
   },
   "FGF10": {
    "symbol": "FGF10",
+   "file": "FGF10.json",
    "ensemblGene": "ENSG00000070193",
    "chrom": "5",
    "primary": "ENST00000264664",
@@ -2312,6 +2519,7 @@
   },
   "FGF12": {
    "symbol": "FGF12",
+   "file": "FGF12.json",
    "ensemblGene": "ENSG00000114279",
    "chrom": "3",
    "primary": "ENST00000445105",
@@ -2323,6 +2531,7 @@
   },
   "FGF14": {
    "symbol": "FGF14",
+   "file": "FGF14.json",
    "ensemblGene": "ENSG00000102466",
    "chrom": "13",
    "primary": "ENST00000376143",
@@ -2334,6 +2543,7 @@
   },
   "FGF19": {
    "symbol": "FGF19",
+   "file": "FGF19.json",
    "ensemblGene": "ENSG00000162344",
    "chrom": "11",
    "primary": "ENST00000294312",
@@ -2345,6 +2555,7 @@
   },
   "FGF23": {
    "symbol": "FGF23",
+   "file": "FGF23.json",
    "ensemblGene": "ENSG00000118972",
    "chrom": "12",
    "primary": "ENST00000237837",
@@ -2356,6 +2567,7 @@
   },
   "FGF3": {
    "symbol": "FGF3",
+   "file": "FGF3.json",
    "ensemblGene": "ENSG00000186895",
    "chrom": "11",
    "primary": "ENST00000334134",
@@ -2367,6 +2579,7 @@
   },
   "FGF4": {
    "symbol": "FGF4",
+   "file": "FGF4.json",
    "ensemblGene": "ENSG00000075388",
    "chrom": "11",
    "primary": "ENST00000168712",
@@ -2378,6 +2591,7 @@
   },
   "FGF6": {
    "symbol": "FGF6",
+   "file": "FGF6.json",
    "ensemblGene": "ENSG00000111241",
    "chrom": "12",
    "primary": "ENST00000228837",
@@ -2389,6 +2603,7 @@
   },
   "FGF7": {
    "symbol": "FGF7",
+   "file": "FGF7.json",
    "ensemblGene": "ENSG00000140285",
    "chrom": "15",
    "primary": "ENST00000267843",
@@ -2400,6 +2615,7 @@
   },
   "FGFR1": {
    "symbol": "FGFR1",
+   "file": "FGFR1.json",
    "ensemblGene": "ENSG00000077782",
    "chrom": "8",
    "primary": "ENST00000447712",
@@ -2411,6 +2627,7 @@
   },
   "FGFR2": {
    "symbol": "FGFR2",
+   "file": "FGFR2.json",
    "ensemblGene": "ENSG00000066468",
    "chrom": "10",
    "primary": "ENST00000358487",
@@ -2422,6 +2639,7 @@
   },
   "FGFR3": {
    "symbol": "FGFR3",
+   "file": "FGFR3.json",
    "ensemblGene": "ENSG00000068078",
    "chrom": "4",
    "primary": "ENST00000440486",
@@ -2433,6 +2651,7 @@
   },
   "FGFR4": {
    "symbol": "FGFR4",
+   "file": "FGFR4.json",
    "ensemblGene": "ENSG00000160867",
    "chrom": "5",
    "primary": "ENST00000292408",
@@ -2444,6 +2663,7 @@
   },
   "FH": {
    "symbol": "FH",
+   "file": "FH.json",
    "ensemblGene": "ENSG00000091483",
    "chrom": "1",
    "primary": "ENST00000366560",
@@ -2455,6 +2675,7 @@
   },
   "FLCN": {
    "symbol": "FLCN",
+   "file": "FLCN.json",
    "ensemblGene": "ENSG00000154803",
    "chrom": "17",
    "primary": "ENST00000285071",
@@ -2466,6 +2687,7 @@
   },
   "FLT1": {
    "symbol": "FLT1",
+   "file": "FLT1.json",
    "ensemblGene": "ENSG00000102755",
    "chrom": "13",
    "primary": "ENST00000282397",
@@ -2477,6 +2699,7 @@
   },
   "FLT3": {
    "symbol": "FLT3",
+   "file": "FLT3.json",
    "ensemblGene": "ENSG00000122025",
    "chrom": "13",
    "primary": "ENST00000241453",
@@ -2488,6 +2711,7 @@
   },
   "FLT4": {
    "symbol": "FLT4",
+   "file": "FLT4.json",
    "ensemblGene": "ENSG00000037280",
    "chrom": "5",
    "primary": "ENST00000261937",
@@ -2499,6 +2723,7 @@
   },
   "FOXA1": {
    "symbol": "FOXA1",
+   "file": "FOXA1.json",
    "ensemblGene": "ENSG00000129514",
    "chrom": "14",
    "primary": "ENST00000250448",
@@ -2510,6 +2735,7 @@
   },
   "FOXL2": {
    "symbol": "FOXL2",
+   "file": "FOXL2.json",
    "ensemblGene": "ENSG00000183770",
    "chrom": "3",
    "primary": "ENST00000648323",
@@ -2521,6 +2747,7 @@
   },
   "FOXO1": {
    "symbol": "FOXO1",
+   "file": "FOXO1.json",
    "ensemblGene": "ENSG00000150907",
    "chrom": "13",
    "primary": "ENST00000379561",
@@ -2532,6 +2759,7 @@
   },
   "FOXO3": {
    "symbol": "FOXO3",
+   "file": "FOXO3.json",
    "ensemblGene": "ENSG00000118689",
    "chrom": "6",
    "primary": "ENST00000406360",
@@ -2543,6 +2771,7 @@
   },
   "FOXP1": {
    "symbol": "FOXP1",
+   "file": "FOXP1.json",
    "ensemblGene": "ENSG00000114861",
    "chrom": "3",
    "primary": "ENST00000649528",
@@ -2554,6 +2783,7 @@
   },
   "FRS2": {
    "symbol": "FRS2",
+   "file": "FRS2.json",
    "ensemblGene": "ENSG00000166225",
    "chrom": "12",
    "primary": "ENST00000549921",
@@ -2565,6 +2795,7 @@
   },
   "FUBP1": {
    "symbol": "FUBP1",
+   "file": "FUBP1.json",
    "ensemblGene": "ENSG00000162613",
    "chrom": "1",
    "primary": "ENST00000370768",
@@ -2576,6 +2807,7 @@
   },
   "FUS": {
    "symbol": "FUS",
+   "file": "FUS.json",
    "ensemblGene": "ENSG00000089280",
    "chrom": "16",
    "primary": "ENST00000254108",
@@ -2587,6 +2819,7 @@
   },
   "FYN": {
    "symbol": "FYN",
+   "file": "FYN.json",
    "ensemblGene": "ENSG00000010810",
    "chrom": "6",
    "primary": "ENST00000354650",
@@ -2598,6 +2831,7 @@
   },
   "GABRA6": {
    "symbol": "GABRA6",
+   "file": "GABRA6.json",
    "ensemblGene": "ENSG00000145863",
    "chrom": "5",
    "primary": "ENST00000274545",
@@ -2609,6 +2843,7 @@
   },
   "GATA1": {
    "symbol": "GATA1",
+   "file": "GATA1.json",
    "ensemblGene": "ENSG00000102145",
    "chrom": "X",
    "primary": "ENST00000376670",
@@ -2620,6 +2855,7 @@
   },
   "GATA2": {
    "symbol": "GATA2",
+   "file": "GATA2.json",
    "ensemblGene": "ENSG00000179348",
    "chrom": "3",
    "primary": "ENST00000341105",
@@ -2631,6 +2867,7 @@
   },
   "GATA3": {
    "symbol": "GATA3",
+   "file": "GATA3.json",
    "ensemblGene": "ENSG00000107485",
    "chrom": "10",
    "primary": "ENST00000379328",
@@ -2642,6 +2879,7 @@
   },
   "GATA4": {
    "symbol": "GATA4",
+   "file": "GATA4.json",
    "ensemblGene": "ENSG00000136574",
    "chrom": "8",
    "primary": "ENST00000532059",
@@ -2653,6 +2891,7 @@
   },
   "GATA6": {
    "symbol": "GATA6",
+   "file": "GATA6.json",
    "ensemblGene": "ENSG00000141448",
    "chrom": "18",
    "primary": "ENST00000269216",
@@ -2664,6 +2903,7 @@
   },
   "GEN1": {
    "symbol": "GEN1",
+   "file": "GEN1.json",
    "ensemblGene": "ENSG00000178295",
    "chrom": "2",
    "primary": "ENST00000381254",
@@ -2675,6 +2915,7 @@
   },
   "GID4": {
    "symbol": "GID4",
+   "file": "GID4.json",
    "ensemblGene": "ENSG00000141034",
    "chrom": "17",
    "primary": "ENST00000268719",
@@ -2686,6 +2927,7 @@
   },
   "GLI1": {
    "symbol": "GLI1",
+   "file": "GLI1.json",
    "ensemblGene": "ENSG00000111087",
    "chrom": "12",
    "primary": "ENST00000228682",
@@ -2697,6 +2939,7 @@
   },
   "GLI2": {
    "symbol": "GLI2",
+   "file": "GLI2.json",
    "ensemblGene": "ENSG00000074047",
    "chrom": "2",
    "primary": "ENST00000361492",
@@ -2708,6 +2951,7 @@
   },
   "GLI3": {
    "symbol": "GLI3",
+   "file": "GLI3.json",
    "ensemblGene": "ENSG00000106571",
    "chrom": "7",
    "primary": "ENST00000395925",
@@ -2719,6 +2963,7 @@
   },
   "GNA11": {
    "symbol": "GNA11",
+   "file": "GNA11.json",
    "ensemblGene": "ENSG00000088256",
    "chrom": "19",
    "primary": "ENST00000078429",
@@ -2730,6 +2975,7 @@
   },
   "GNA13": {
    "symbol": "GNA13",
+   "file": "GNA13.json",
    "ensemblGene": "ENSG00000120063",
    "chrom": "17",
    "primary": "ENST00000439174",
@@ -2741,6 +2987,7 @@
   },
   "GNAQ": {
    "symbol": "GNAQ",
+   "file": "GNAQ.json",
    "ensemblGene": "ENSG00000156052",
    "chrom": "9",
    "primary": "ENST00000286548",
@@ -2752,6 +2999,7 @@
   },
   "GNAS": {
    "symbol": "GNAS",
+   "file": "GNAS.json",
    "ensemblGene": "ENSG00000087460",
    "chrom": "20",
    "primary": "ENST00000371085",
@@ -2763,6 +3011,7 @@
   },
   "GPC3": {
    "symbol": "GPC3",
+   "file": "GPC3.json",
    "ensemblGene": "ENSG00000147257",
    "chrom": "X",
    "primary": "ENST00000370818",
@@ -2774,6 +3023,7 @@
   },
   "GPS2": {
    "symbol": "GPS2",
+   "file": "GPS2.json",
    "ensemblGene": "ENSG00000132522",
    "chrom": "17",
    "primary": "ENST00000380728",
@@ -2785,6 +3035,7 @@
   },
   "GREM1": {
    "symbol": "GREM1",
+   "file": "GREM1.json",
    "ensemblGene": "ENSG00000166923",
    "chrom": "15",
    "primary": "ENST00000651154",
@@ -2796,6 +3047,7 @@
   },
   "GRIN2A": {
    "symbol": "GRIN2A",
+   "file": "GRIN2A.json",
    "ensemblGene": "ENSG00000183454",
    "chrom": "16",
    "primary": "ENST00000330684",
@@ -2807,6 +3059,7 @@
   },
   "GRM3": {
    "symbol": "GRM3",
+   "file": "GRM3.json",
    "ensemblGene": "ENSG00000198822",
    "chrom": "7",
    "primary": "ENST00000361669",
@@ -2818,6 +3071,7 @@
   },
   "GSK3B": {
    "symbol": "GSK3B",
+   "file": "GSK3B.json",
    "ensemblGene": "ENSG00000082701",
    "chrom": "3",
    "primary": "ENST00000264235",
@@ -2829,6 +3083,7 @@
   },
   "GSTP1": {
    "symbol": "GSTP1",
+   "file": "GSTP1.json",
    "ensemblGene": "ENSG00000084207",
    "chrom": "11",
    "primary": "ENST00000398606",
@@ -2840,6 +3095,7 @@
   },
   "H1-2": {
    "symbol": "H1-2",
+   "file": "H1-2.json",
    "ensemblGene": "ENSG00000187837",
    "chrom": "6",
    "primary": "ENST00000343677",
@@ -2851,6 +3107,7 @@
   },
   "H2BC4": {
    "symbol": "H2BC4",
+   "file": "H2BC4.json",
    "ensemblGene": "ENSG00000180596",
    "chrom": "6",
    "primary": "ENST00000396984",
@@ -2862,6 +3119,7 @@
   },
   "H2BC5": {
    "symbol": "H2BC5",
+   "file": "H2BC5.json",
    "ensemblGene": "ENSG00000158373",
    "chrom": "6",
    "primary": "ENST00000377777",
@@ -2873,6 +3131,7 @@
   },
   "H3-3A": {
    "symbol": "H3-3A",
+   "file": "H3-3A.json",
    "ensemblGene": "ENSG00000163041",
    "chrom": "1",
    "primary": "ENST00000366815",
@@ -2884,6 +3143,7 @@
   },
   "H3-3B": {
    "symbol": "H3-3B",
+   "file": "H3-3B.json",
    "ensemblGene": "ENSG00000132475",
    "chrom": "17",
    "primary": "ENST00000254810",
@@ -2895,6 +3155,7 @@
   },
   "H3-5": {
    "symbol": "H3-5",
+   "file": "H3-5.json",
    "ensemblGene": "ENSG00000188375",
    "chrom": "12",
    "primary": "ENST00000340398",
@@ -2906,6 +3167,7 @@
   },
   "H3C2": {
    "symbol": "H3C2",
+   "file": "H3C2.json",
    "ensemblGene": "ENSG00000286522",
    "chrom": "6",
    "primary": "ENST00000621411",
@@ -2917,6 +3179,7 @@
   },
   "H3C3": {
    "symbol": "H3C3",
+   "file": "H3C3.json",
    "ensemblGene": "ENSG00000287080",
    "chrom": "6",
    "primary": "ENST00000612966",
@@ -2928,6 +3191,7 @@
   },
   "H3C4": {
    "symbol": "H3C4",
+   "file": "H3C4.json",
    "ensemblGene": "ENSG00000197409",
    "chrom": "6",
    "primary": "ENST00000356476",
@@ -2939,6 +3203,7 @@
   },
   "H3C8": {
    "symbol": "H3C8",
+   "file": "H3C8.json",
    "ensemblGene": "ENSG00000273983",
    "chrom": "6",
    "primary": "ENST00000614378",
@@ -2950,6 +3215,7 @@
   },
   "HGF": {
    "symbol": "HGF",
+   "file": "HGF.json",
    "ensemblGene": "ENSG00000019991",
    "chrom": "7",
    "primary": "ENST00000222390",
@@ -2961,6 +3227,7 @@
   },
   "HIF1A": {
    "symbol": "HIF1A",
+   "file": "HIF1A.json",
    "ensemblGene": "ENSG00000100644",
    "chrom": "14",
    "primary": "ENST00000337138",
@@ -2972,6 +3239,7 @@
   },
   "HLA-A": {
    "symbol": "HLA-A",
+   "file": "HLA-A.json",
    "ensemblGene": "ENSG00000206503",
    "chrom": "6",
    "primary": "ENST00000376809",
@@ -2983,6 +3251,7 @@
   },
   "HLA-B": {
    "symbol": "HLA-B",
+   "file": "HLA-B.json",
    "ensemblGene": "ENSG00000234745",
    "chrom": "6",
    "primary": "ENST00000412585",
@@ -2994,6 +3263,7 @@
   },
   "HMGA2": {
    "symbol": "HMGA2",
+   "file": "HMGA2.json",
    "ensemblGene": "ENSG00000149948",
    "chrom": "12",
    "primary": "ENST00000403681",
@@ -3005,6 +3275,7 @@
   },
   "HNF1A": {
    "symbol": "HNF1A",
+   "file": "HNF1A.json",
    "ensemblGene": "ENSG00000135100",
    "chrom": "12",
    "primary": "ENST00000257555",
@@ -3016,6 +3287,7 @@
   },
   "HOXB13": {
    "symbol": "HOXB13",
+   "file": "HOXB13.json",
    "ensemblGene": "ENSG00000159184",
    "chrom": "17",
    "primary": "ENST00000290295",
@@ -3027,6 +3299,7 @@
   },
   "HRAS": {
    "symbol": "HRAS",
+   "file": "HRAS.json",
    "ensemblGene": "ENSG00000174775",
    "chrom": "11",
    "primary": "ENST00000311189",
@@ -3038,6 +3311,7 @@
   },
   "HSP90AA1": {
    "symbol": "HSP90AA1",
+   "file": "HSP90AA1.json",
    "ensemblGene": "ENSG00000080824",
    "chrom": "14",
    "primary": "ENST00000216281",
@@ -3049,6 +3323,7 @@
   },
   "ICOSLG": {
    "symbol": "ICOSLG",
+   "file": "ICOSLG.json",
    "ensemblGene": "ENSG00000160223",
    "chrom": "21",
    "primary": "ENST00000407780",
@@ -3060,6 +3335,7 @@
   },
   "ID3": {
    "symbol": "ID3",
+   "file": "ID3.json",
    "ensemblGene": "ENSG00000117318",
    "chrom": "1",
    "primary": "ENST00000374561",
@@ -3071,6 +3347,7 @@
   },
   "IDH1": {
    "symbol": "IDH1",
+   "file": "IDH1.json",
    "ensemblGene": "ENSG00000138413",
    "chrom": "2",
    "primary": "ENST00000345146",
@@ -3082,6 +3359,7 @@
   },
   "IDH2": {
    "symbol": "IDH2",
+   "file": "IDH2.json",
    "ensemblGene": "ENSG00000182054",
    "chrom": "15",
    "primary": "ENST00000330062",
@@ -3093,6 +3371,7 @@
   },
   "IFNGR1": {
    "symbol": "IFNGR1",
+   "file": "IFNGR1.json",
    "ensemblGene": "ENSG00000027697",
    "chrom": "6",
    "primary": "ENST00000367739",
@@ -3104,6 +3383,7 @@
   },
   "IGF1": {
    "symbol": "IGF1",
+   "file": "IGF1.json",
    "ensemblGene": "ENSG00000017427",
    "chrom": "12",
    "primary": "ENST00000337514",
@@ -3115,6 +3395,7 @@
   },
   "IGF1R": {
    "symbol": "IGF1R",
+   "file": "IGF1R.json",
    "ensemblGene": "ENSG00000140443",
    "chrom": "15",
    "primary": "ENST00000650285",
@@ -3126,6 +3407,7 @@
   },
   "IGF2": {
    "symbol": "IGF2",
+   "file": "IGF2.json",
    "ensemblGene": "ENSG00000167244",
    "chrom": "11",
    "primary": "ENST00000416167",
@@ -3137,6 +3419,7 @@
   },
   "IKBKE": {
    "symbol": "IKBKE",
+   "file": "IKBKE.json",
    "ensemblGene": "ENSG00000263528",
    "chrom": "1",
    "primary": "ENST00000581977",
@@ -3148,6 +3431,7 @@
   },
   "IKZF1": {
    "symbol": "IKZF1",
+   "file": "IKZF1.json",
    "ensemblGene": "ENSG00000185811",
    "chrom": "7",
    "primary": "ENST00000331340",
@@ -3159,6 +3443,7 @@
   },
   "IKZF3": {
    "symbol": "IKZF3",
+   "file": "IKZF3.json",
    "ensemblGene": "ENSG00000161405",
    "chrom": "17",
    "primary": "ENST00000346872",
@@ -3170,6 +3455,7 @@
   },
   "IL10": {
    "symbol": "IL10",
+   "file": "IL10.json",
    "ensemblGene": "ENSG00000136634",
    "chrom": "1",
    "primary": "ENST00000423557",
@@ -3181,6 +3467,7 @@
   },
   "IL7R": {
    "symbol": "IL7R",
+   "file": "IL7R.json",
    "ensemblGene": "ENSG00000168685",
    "chrom": "5",
    "primary": "ENST00000303115",
@@ -3192,6 +3479,7 @@
   },
   "INHBA": {
    "symbol": "INHBA",
+   "file": "INHBA.json",
    "ensemblGene": "ENSG00000122641",
    "chrom": "7",
    "primary": "ENST00000242208",
@@ -3203,6 +3491,7 @@
   },
   "INPP4A": {
    "symbol": "INPP4A",
+   "file": "INPP4A.json",
    "ensemblGene": "ENSG00000040933",
    "chrom": "2",
    "primary": "ENST00000409851",
@@ -3214,6 +3503,7 @@
   },
   "INPP4B": {
    "symbol": "INPP4B",
+   "file": "INPP4B.json",
    "ensemblGene": "ENSG00000109452",
    "chrom": "4",
    "primary": "ENST00000262992",
@@ -3225,6 +3515,7 @@
   },
   "INSR": {
    "symbol": "INSR",
+   "file": "INSR.json",
    "ensemblGene": "ENSG00000171105",
    "chrom": "19",
    "primary": "ENST00000302850",
@@ -3236,6 +3527,7 @@
   },
   "IRF1": {
    "symbol": "IRF1",
+   "file": "IRF1.json",
    "ensemblGene": "ENSG00000125347",
    "chrom": "5",
    "primary": "ENST00000245414",
@@ -3247,6 +3539,7 @@
   },
   "IRF4": {
    "symbol": "IRF4",
+   "file": "IRF4.json",
    "ensemblGene": "ENSG00000137265",
    "chrom": "6",
    "primary": "ENST00000380956",
@@ -3258,6 +3551,7 @@
   },
   "IRF8": {
    "symbol": "IRF8",
+   "file": "IRF8.json",
    "ensemblGene": "ENSG00000140968",
    "chrom": "16",
    "primary": "ENST00000268638",
@@ -3269,6 +3563,7 @@
   },
   "IRS1": {
    "symbol": "IRS1",
+   "file": "IRS1.json",
    "ensemblGene": "ENSG00000169047",
    "chrom": "2",
    "primary": "ENST00000305123",
@@ -3280,6 +3575,7 @@
   },
   "IRS2": {
    "symbol": "IRS2",
+   "file": "IRS2.json",
    "ensemblGene": "ENSG00000185950",
    "chrom": "13",
    "primary": "ENST00000375856",
@@ -3291,6 +3587,7 @@
   },
   "ITK": {
    "symbol": "ITK",
+   "file": "ITK.json",
    "ensemblGene": "ENSG00000113263",
    "chrom": "5",
    "primary": "ENST00000422843",
@@ -3302,6 +3599,7 @@
   },
   "ITPA": {
    "symbol": "ITPA",
+   "file": "ITPA.json",
    "ensemblGene": "ENSG00000125877",
    "chrom": "20",
    "primary": "ENST00000380113",
@@ -3313,6 +3611,7 @@
   },
   "JAK1": {
    "symbol": "JAK1",
+   "file": "JAK1.json",
    "ensemblGene": "ENSG00000162434",
    "chrom": "1",
    "primary": "ENST00000342505",
@@ -3324,6 +3623,7 @@
   },
   "JAK2": {
    "symbol": "JAK2",
+   "file": "JAK2.json",
    "ensemblGene": "ENSG00000096968",
    "chrom": "9",
    "primary": "ENST00000381652",
@@ -3335,6 +3635,7 @@
   },
   "JAK3": {
    "symbol": "JAK3",
+   "file": "JAK3.json",
    "ensemblGene": "ENSG00000105639",
    "chrom": "19",
    "primary": "ENST00000458235",
@@ -3346,6 +3647,7 @@
   },
   "JAZF1": {
    "symbol": "JAZF1",
+   "file": "JAZF1.json",
    "ensemblGene": "ENSG00000153814",
    "chrom": "7",
    "primary": "ENST00000283928",
@@ -3357,6 +3659,7 @@
   },
   "JUN": {
    "symbol": "JUN",
+   "file": "JUN.json",
    "ensemblGene": "ENSG00000177606",
    "chrom": "1",
    "primary": "ENST00000371222",
@@ -3368,6 +3671,7 @@
   },
   "KAT6A": {
    "symbol": "KAT6A",
+   "file": "KAT6A.json",
    "ensemblGene": "ENSG00000083168",
    "chrom": "8",
    "primary": "ENST00000265713",
@@ -3379,6 +3683,7 @@
   },
   "KDM5A": {
    "symbol": "KDM5A",
+   "file": "KDM5A.json",
    "ensemblGene": "ENSG00000073614",
    "chrom": "12",
    "primary": "ENST00000399788",
@@ -3390,6 +3695,7 @@
   },
   "KDM5C": {
    "symbol": "KDM5C",
+   "file": "KDM5C.json",
    "ensemblGene": "ENSG00000126012",
    "chrom": "X",
    "primary": "ENST00000375401",
@@ -3401,6 +3707,7 @@
   },
   "KDM6A": {
    "symbol": "KDM6A",
+   "file": "KDM6A.json",
    "ensemblGene": "ENSG00000147050",
    "chrom": "X",
    "primary": "ENST00000611820",
@@ -3412,6 +3719,7 @@
   },
   "KDR": {
    "symbol": "KDR",
+   "file": "KDR.json",
    "ensemblGene": "ENSG00000128052",
    "chrom": "4",
    "primary": "ENST00000263923",
@@ -3423,6 +3731,7 @@
   },
   "KEAP1": {
    "symbol": "KEAP1",
+   "file": "KEAP1.json",
    "ensemblGene": "ENSG00000079999",
    "chrom": "19",
    "primary": "ENST00000171111",
@@ -3434,6 +3743,7 @@
   },
   "KIT": {
    "symbol": "KIT",
+   "file": "KIT.json",
    "ensemblGene": "ENSG00000157404",
    "chrom": "4",
    "primary": "ENST00000288135",
@@ -3445,6 +3755,7 @@
   },
   "KLF4": {
    "symbol": "KLF4",
+   "file": "KLF4.json",
    "ensemblGene": "ENSG00000136826",
    "chrom": "9",
    "primary": "ENST00000374672",
@@ -3456,6 +3767,7 @@
   },
   "KLF6": {
    "symbol": "KLF6",
+   "file": "KLF6.json",
    "ensemblGene": "ENSG00000067082",
    "chrom": "10",
    "primary": "ENST00000497571",
@@ -3467,6 +3779,7 @@
   },
   "KLHL6": {
    "symbol": "KLHL6",
+   "file": "KLHL6.json",
    "ensemblGene": "ENSG00000172578",
    "chrom": "3",
    "primary": "ENST00000341319",
@@ -3478,6 +3791,7 @@
   },
   "KMT2A": {
    "symbol": "KMT2A",
+   "file": "KMT2A.json",
    "ensemblGene": "ENSG00000118058",
    "chrom": "11",
    "primary": "ENST00000534358",
@@ -3489,6 +3803,7 @@
   },
   "KMT2B": {
    "symbol": "KMT2B",
+   "file": "KMT2B.json",
    "ensemblGene": "ENSG00000272333",
    "chrom": "19",
    "primary": "ENST00000420124",
@@ -3500,6 +3815,7 @@
   },
   "KMT2C": {
    "symbol": "KMT2C",
+   "file": "KMT2C.json",
    "ensemblGene": "ENSG00000055609",
    "chrom": "7",
    "primary": "ENST00000262189",
@@ -3511,6 +3827,7 @@
   },
   "KMT2D": {
    "symbol": "KMT2D",
+   "file": "KMT2D.json",
    "ensemblGene": "ENSG00000167548",
    "chrom": "12",
    "primary": "ENST00000301067",
@@ -3522,6 +3839,7 @@
   },
   "KRAS": {
    "symbol": "KRAS",
+   "file": "KRAS.json",
    "ensemblGene": "ENSG00000133703",
    "chrom": "12",
    "primary": "ENST00000311936",
@@ -3533,6 +3851,7 @@
   },
   "LATS1": {
    "symbol": "LATS1",
+   "file": "LATS1.json",
    "ensemblGene": "ENSG00000131023",
    "chrom": "6",
    "primary": "ENST00000543571",
@@ -3544,6 +3863,7 @@
   },
   "LATS2": {
    "symbol": "LATS2",
+   "file": "LATS2.json",
    "ensemblGene": "ENSG00000150457",
    "chrom": "13",
    "primary": "ENST00000382592",
@@ -3555,6 +3875,7 @@
   },
   "LCK": {
    "symbol": "LCK",
+   "file": "LCK.json",
    "ensemblGene": "ENSG00000182866",
    "chrom": "1",
    "primary": "ENST00000336890",
@@ -3566,6 +3887,7 @@
   },
   "LDHA": {
    "symbol": "LDHA",
+   "file": "LDHA.json",
    "ensemblGene": "ENSG00000134333",
    "chrom": "11",
    "primary": "ENST00000422447",
@@ -3577,6 +3899,7 @@
   },
   "LDLR": {
    "symbol": "LDLR",
+   "file": "LDLR.json",
    "ensemblGene": "ENSG00000130164",
    "chrom": "19",
    "primary": "ENST00000558518",
@@ -3588,6 +3911,7 @@
   },
   "LMO1": {
    "symbol": "LMO1",
+   "file": "LMO1.json",
    "ensemblGene": "ENSG00000166407",
    "chrom": "11",
    "primary": "ENST00000335790",
@@ -3599,6 +3923,7 @@
   },
   "LMO2": {
    "symbol": "LMO2",
+   "file": "LMO2.json",
    "ensemblGene": "ENSG00000135363",
    "chrom": "11",
    "primary": "ENST00000257818",
@@ -3610,6 +3935,7 @@
   },
   "LRP1B": {
    "symbol": "LRP1B",
+   "file": "LRP1B.json",
    "ensemblGene": "ENSG00000168702",
    "chrom": "2",
    "primary": "ENST00000389484",
@@ -3621,6 +3947,7 @@
   },
   "LRP2": {
    "symbol": "LRP2",
+   "file": "LRP2.json",
    "ensemblGene": "ENSG00000081479",
    "chrom": "2",
    "primary": "ENST00000649046",
@@ -3632,6 +3959,7 @@
   },
   "LYN": {
    "symbol": "LYN",
+   "file": "LYN.json",
    "ensemblGene": "ENSG00000254087",
    "chrom": "8",
    "primary": "ENST00000519728",
@@ -3643,6 +3971,7 @@
   },
   "LZTR1": {
    "symbol": "LZTR1",
+   "file": "LZTR1.json",
    "ensemblGene": "ENSG00000099949",
    "chrom": "22",
    "primary": "ENST00000646124",
@@ -3654,6 +3983,7 @@
   },
   "MAF": {
    "symbol": "MAF",
+   "file": "MAF.json",
    "ensemblGene": "ENSG00000178573",
    "chrom": "16",
    "primary": "ENST00000326043",
@@ -3665,6 +3995,7 @@
   },
   "MAFB": {
    "symbol": "MAFB",
+   "file": "MAFB.json",
    "ensemblGene": "ENSG00000204103",
    "chrom": "20",
    "primary": "ENST00000373313",
@@ -3676,6 +4007,7 @@
   },
   "MAGI2": {
    "symbol": "MAGI2",
+   "file": "MAGI2.json",
    "ensemblGene": "ENSG00000187391",
    "chrom": "7",
    "primary": "ENST00000354212",
@@ -3687,6 +4019,7 @@
   },
   "MALT1": {
    "symbol": "MALT1",
+   "file": "MALT1.json",
    "ensemblGene": "ENSG00000172175",
    "chrom": "18",
    "primary": "ENST00000649217",
@@ -3698,6 +4031,7 @@
   },
   "MAN1B1": {
    "symbol": "MAN1B1",
+   "file": "MAN1B1.json",
    "ensemblGene": "ENSG00000177239",
    "chrom": "9",
    "primary": "ENST00000371589",
@@ -3709,6 +4043,7 @@
   },
   "MAP2K1": {
    "symbol": "MAP2K1",
+   "file": "MAP2K1.json",
    "ensemblGene": "ENSG00000169032",
    "chrom": "15",
    "primary": "ENST00000307102",
@@ -3720,6 +4055,7 @@
   },
   "MAP2K2": {
    "symbol": "MAP2K2",
+   "file": "MAP2K2.json",
    "ensemblGene": "ENSG00000126934",
    "chrom": "19",
    "primary": "ENST00000262948",
@@ -3731,6 +4067,7 @@
   },
   "MAP2K4": {
    "symbol": "MAP2K4",
+   "file": "MAP2K4.json",
    "ensemblGene": "ENSG00000065559",
    "chrom": "17",
    "primary": "ENST00000353533",
@@ -3742,6 +4079,7 @@
   },
   "MAP3K1": {
    "symbol": "MAP3K1",
+   "file": "MAP3K1.json",
    "ensemblGene": "ENSG00000095015",
    "chrom": "5",
    "primary": "ENST00000399503",
@@ -3753,6 +4091,7 @@
   },
   "MAP3K13": {
    "symbol": "MAP3K13",
+   "file": "MAP3K13.json",
    "ensemblGene": "ENSG00000073803",
    "chrom": "3",
    "primary": "ENST00000265026",
@@ -3764,6 +4103,7 @@
   },
   "MAP3K14": {
    "symbol": "MAP3K14",
+   "file": "MAP3K14.json",
    "ensemblGene": "ENSG00000006062",
    "chrom": "17",
    "primary": "ENST00000344686",
@@ -3775,6 +4115,7 @@
   },
   "MAP3K7": {
    "symbol": "MAP3K7",
+   "file": "MAP3K7.json",
    "ensemblGene": "ENSG00000135341",
    "chrom": "6",
    "primary": "ENST00000369329",
@@ -3786,6 +4127,7 @@
   },
   "MAP3K8": {
    "symbol": "MAP3K8",
+   "file": "MAP3K8.json",
    "ensemblGene": "ENSG00000107968",
    "chrom": "10",
    "primary": "ENST00000263056",
@@ -3797,6 +4139,7 @@
   },
   "MAPK1": {
    "symbol": "MAPK1",
+   "file": "MAPK1.json",
    "ensemblGene": "ENSG00000100030",
    "chrom": "22",
    "primary": "ENST00000215832",
@@ -3808,6 +4151,7 @@
   },
   "MAPK3": {
    "symbol": "MAPK3",
+   "file": "MAPK3.json",
    "ensemblGene": "ENSG00000102882",
    "chrom": "16",
    "primary": "ENST00000263025",
@@ -3819,6 +4163,7 @@
   },
   "MAPT": {
    "symbol": "MAPT",
+   "file": "MAPT.json",
    "ensemblGene": "ENSG00000186868",
    "chrom": "17",
    "primary": "ENST00000262410",
@@ -3830,6 +4175,7 @@
   },
   "MAX": {
    "symbol": "MAX",
+   "file": "MAX.json",
    "ensemblGene": "ENSG00000125952",
    "chrom": "14",
    "primary": "ENST00000358664",
@@ -3841,6 +4187,7 @@
   },
   "MCL1": {
    "symbol": "MCL1",
+   "file": "MCL1.json",
    "ensemblGene": "ENSG00000143384",
    "chrom": "1",
    "primary": "ENST00000369026",
@@ -3852,6 +4199,7 @@
   },
   "MDC1": {
    "symbol": "MDC1",
+   "file": "MDC1.json",
    "ensemblGene": "ENSG00000137337",
    "chrom": "6",
    "primary": "ENST00000376406",
@@ -3863,6 +4211,7 @@
   },
   "MDM2": {
    "symbol": "MDM2",
+   "file": "MDM2.json",
    "ensemblGene": "ENSG00000135679",
    "chrom": "12",
    "primary": "ENST00000258149",
@@ -3874,6 +4223,7 @@
   },
   "MDM4": {
    "symbol": "MDM4",
+   "file": "MDM4.json",
    "ensemblGene": "ENSG00000198625",
    "chrom": "1",
    "primary": "ENST00000367182",
@@ -3885,6 +4235,7 @@
   },
   "MECOM": {
    "symbol": "MECOM",
+   "file": "MECOM.json",
    "ensemblGene": "ENSG00000085276",
    "chrom": "3",
    "primary": "ENST00000651503",
@@ -3896,6 +4247,7 @@
   },
   "MED12": {
    "symbol": "MED12",
+   "file": "MED12.json",
    "ensemblGene": "ENSG00000184634",
    "chrom": "X",
    "primary": "ENST00000374080",
@@ -3907,6 +4259,7 @@
   },
   "MEF2B": {
    "symbol": "MEF2B",
+   "file": "MEF2B.json",
    "ensemblGene": "ENSG00000213999",
    "chrom": "19",
    "primary": "ENST00000424583",
@@ -3918,6 +4271,7 @@
   },
   "MEN1": {
    "symbol": "MEN1",
+   "file": "MEN1.json",
    "ensemblGene": "ENSG00000133895",
    "chrom": "11",
    "primary": "ENST00000450708",
@@ -3929,6 +4283,7 @@
   },
   "MET": {
    "symbol": "MET",
+   "file": "MET.json",
    "ensemblGene": "ENSG00000105976",
    "chrom": "7",
    "primary": "ENST00000397752",
@@ -3940,6 +4295,7 @@
   },
   "MGA": {
    "symbol": "MGA",
+   "file": "MGA.json",
    "ensemblGene": "ENSG00000174197",
    "chrom": "15",
    "primary": "ENST00000703841",
@@ -3951,6 +4307,7 @@
   },
   "MITF": {
    "symbol": "MITF",
+   "file": "MITF.json",
    "ensemblGene": "ENSG00000187098",
    "chrom": "3",
    "primary": "ENST00000352241",
@@ -3962,6 +4319,7 @@
   },
   "MLH1": {
    "symbol": "MLH1",
+   "file": "MLH1.json",
    "ensemblGene": "ENSG00000076242",
    "chrom": "3",
    "primary": "ENST00000231790",
@@ -3973,6 +4331,7 @@
   },
   "MLST8": {
    "symbol": "MLST8",
+   "file": "MLST8.json",
    "ensemblGene": "ENSG00000167965",
    "chrom": "16",
    "primary": "ENST00000569417",
@@ -3984,6 +4343,7 @@
   },
   "MPL": {
    "symbol": "MPL",
+   "file": "MPL.json",
    "ensemblGene": "ENSG00000117400",
    "chrom": "1",
    "primary": "ENST00000372470",
@@ -3995,6 +4355,7 @@
   },
   "MRE11": {
    "symbol": "MRE11",
+   "file": "MRE11.json",
    "ensemblGene": "ENSG00000020922",
    "chrom": "11",
    "primary": "ENST00000323929",
@@ -4006,6 +4367,7 @@
   },
   "MSH2": {
    "symbol": "MSH2",
+   "file": "MSH2.json",
    "ensemblGene": "ENSG00000095002",
    "chrom": "2",
    "primary": "ENST00000233146",
@@ -4017,6 +4379,7 @@
   },
   "MSH3": {
    "symbol": "MSH3",
+   "file": "MSH3.json",
    "ensemblGene": "ENSG00000113318",
    "chrom": "5",
    "primary": "ENST00000265081",
@@ -4028,6 +4391,7 @@
   },
   "MSH6": {
    "symbol": "MSH6",
+   "file": "MSH6.json",
    "ensemblGene": "ENSG00000116062",
    "chrom": "2",
    "primary": "ENST00000234420",
@@ -4039,6 +4403,7 @@
   },
   "MSI2": {
    "symbol": "MSI2",
+   "file": "MSI2.json",
    "ensemblGene": "ENSG00000153944",
    "chrom": "17",
    "primary": "ENST00000284073",
@@ -4050,6 +4415,7 @@
   },
   "MST1": {
    "symbol": "MST1",
+   "file": "MST1.json",
    "ensemblGene": "ENSG00000173531",
    "chrom": "3",
    "primary": "ENST00000449682",
@@ -4061,6 +4427,7 @@
   },
   "MST1R": {
    "symbol": "MST1R",
+   "file": "MST1R.json",
    "ensemblGene": "ENSG00000164078",
    "chrom": "3",
    "primary": "ENST00000296474",
@@ -4072,6 +4439,7 @@
   },
   "MTAP": {
    "symbol": "MTAP",
+   "file": "MTAP.json",
    "ensemblGene": "ENSG00000099810",
    "chrom": "9",
    "primary": "ENST00000644715",
@@ -4083,6 +4451,7 @@
   },
   "MTHFR": {
    "symbol": "MTHFR",
+   "file": "MTHFR.json",
    "ensemblGene": "ENSG00000177000",
    "chrom": "1",
    "primary": "ENST00000376590",
@@ -4094,6 +4463,7 @@
   },
   "MTOR": {
    "symbol": "MTOR",
+   "file": "MTOR.json",
    "ensemblGene": "ENSG00000198793",
    "chrom": "1",
    "primary": "ENST00000361445",
@@ -4105,6 +4475,7 @@
   },
   "MUTYH": {
    "symbol": "MUTYH",
+   "file": "MUTYH.json",
    "ensemblGene": "ENSG00000132781",
    "chrom": "1",
    "primary": "ENST00000456914",
@@ -4116,6 +4487,7 @@
   },
   "MYB": {
    "symbol": "MYB",
+   "file": "MYB.json",
    "ensemblGene": "ENSG00000118513",
    "chrom": "6",
    "primary": "ENST00000341911",
@@ -4127,6 +4499,7 @@
   },
   "MYBL1": {
    "symbol": "MYBL1",
+   "file": "MYBL1.json",
    "ensemblGene": "ENSG00000185697",
    "chrom": "8",
    "primary": "ENST00000522677",
@@ -4138,6 +4511,7 @@
   },
   "MYC": {
    "symbol": "MYC",
+   "file": "MYC.json",
    "ensemblGene": "ENSG00000136997",
    "chrom": "8",
    "primary": "ENST00000621592",
@@ -4149,6 +4523,7 @@
   },
   "MYCL": {
    "symbol": "MYCL",
+   "file": "MYCL.json",
    "ensemblGene": "ENSG00000116990",
    "chrom": "1",
    "primary": "ENST00000372816",
@@ -4160,6 +4535,7 @@
   },
   "MYCN": {
    "symbol": "MYCN",
+   "file": "MYCN.json",
    "ensemblGene": "ENSG00000134323",
    "chrom": "2",
    "primary": "ENST00000281043",
@@ -4171,6 +4547,7 @@
   },
   "MYD88": {
    "symbol": "MYD88",
+   "file": "MYD88.json",
    "ensemblGene": "ENSG00000172936",
    "chrom": "3",
    "primary": "ENST00000650905",
@@ -4182,6 +4559,7 @@
   },
   "MYH9": {
    "symbol": "MYH9",
+   "file": "MYH9.json",
    "ensemblGene": "ENSG00000100345",
    "chrom": "22",
    "primary": "ENST00000216181",
@@ -4193,6 +4571,7 @@
   },
   "MYOD1": {
    "symbol": "MYOD1",
+   "file": "MYOD1.json",
    "ensemblGene": "ENSG00000129152",
    "chrom": "11",
    "primary": "ENST00000250003",
@@ -4204,6 +4583,7 @@
   },
   "NBN": {
    "symbol": "NBN",
+   "file": "NBN.json",
    "ensemblGene": "ENSG00000104320",
    "chrom": "8",
    "primary": "ENST00000265433",
@@ -4215,6 +4595,7 @@
   },
   "NCOA2": {
    "symbol": "NCOA2",
+   "file": "NCOA2.json",
    "ensemblGene": "ENSG00000140396",
    "chrom": "8",
    "primary": "ENST00000452400",
@@ -4226,6 +4607,7 @@
   },
   "NCOA3": {
    "symbol": "NCOA3",
+   "file": "NCOA3.json",
    "ensemblGene": "ENSG00000124151",
    "chrom": "20",
    "primary": "ENST00000371998",
@@ -4237,6 +4619,7 @@
   },
   "NCOR1": {
    "symbol": "NCOR1",
+   "file": "NCOR1.json",
    "ensemblGene": "ENSG00000141027",
    "chrom": "17",
    "primary": "ENST00000268712",
@@ -4248,6 +4631,7 @@
   },
   "NCOR2": {
    "symbol": "NCOR2",
+   "file": "NCOR2.json",
    "ensemblGene": "ENSG00000196498",
    "chrom": "12",
    "primary": "ENST00000405201",
@@ -4259,6 +4643,7 @@
   },
   "NEGR1": {
    "symbol": "NEGR1",
+   "file": "NEGR1.json",
    "ensemblGene": "ENSG00000172260",
    "chrom": "1",
    "primary": "ENST00000357731",
@@ -4270,6 +4655,7 @@
   },
   "NF1": {
    "symbol": "NF1",
+   "file": "NF1.json",
    "ensemblGene": "ENSG00000196712",
    "chrom": "17",
    "primary": "ENST00000358273",
@@ -4281,6 +4667,7 @@
   },
   "NF2": {
    "symbol": "NF2",
+   "file": "NF2.json",
    "ensemblGene": "ENSG00000186575",
    "chrom": "22",
    "primary": "ENST00000338641",
@@ -4292,6 +4679,7 @@
   },
   "NFE2L2": {
    "symbol": "NFE2L2",
+   "file": "NFE2L2.json",
    "ensemblGene": "ENSG00000116044",
    "chrom": "2",
    "primary": "ENST00000397062",
@@ -4303,6 +4691,7 @@
   },
   "NFKB1": {
    "symbol": "NFKB1",
+   "file": "NFKB1.json",
    "ensemblGene": "ENSG00000109320",
    "chrom": "4",
    "primary": "ENST00000226574",
@@ -4314,6 +4703,7 @@
   },
   "NFKB2": {
    "symbol": "NFKB2",
+   "file": "NFKB2.json",
    "ensemblGene": "ENSG00000077150",
    "chrom": "10",
    "primary": "ENST00000661543",
@@ -4325,6 +4715,7 @@
   },
   "NFKBIA": {
    "symbol": "NFKBIA",
+   "file": "NFKBIA.json",
    "ensemblGene": "ENSG00000100906",
    "chrom": "14",
    "primary": "ENST00000216797",
@@ -4336,6 +4727,7 @@
   },
   "NFKBIZ": {
    "symbol": "NFKBIZ",
+   "file": "NFKBIZ.json",
    "ensemblGene": "ENSG00000144802",
    "chrom": "3",
    "primary": "ENST00000326172",
@@ -4347,6 +4739,7 @@
   },
   "NKX2-1": {
    "symbol": "NKX2-1",
+   "file": "NKX2-1.json",
    "ensemblGene": "ENSG00000136352",
    "chrom": "14",
    "primary": "ENST00000354822",
@@ -4358,6 +4751,7 @@
   },
   "NKX3-1": {
    "symbol": "NKX3-1",
+   "file": "NKX3-1.json",
    "ensemblGene": "ENSG00000167034",
    "chrom": "8",
    "primary": "ENST00000380871",
@@ -4369,6 +4763,7 @@
   },
   "NOTCH1": {
    "symbol": "NOTCH1",
+   "file": "NOTCH1.json",
    "ensemblGene": "ENSG00000148400",
    "chrom": "9",
    "primary": "ENST00000651671",
@@ -4380,6 +4775,7 @@
   },
   "NOTCH2": {
    "symbol": "NOTCH2",
+   "file": "NOTCH2.json",
    "ensemblGene": "ENSG00000134250",
    "chrom": "1",
    "primary": "ENST00000256646",
@@ -4391,6 +4787,7 @@
   },
   "NOTCH3": {
    "symbol": "NOTCH3",
+   "file": "NOTCH3.json",
    "ensemblGene": "ENSG00000074181",
    "chrom": "19",
    "primary": "ENST00000263388",
@@ -4402,6 +4799,7 @@
   },
   "NOTCH4": {
    "symbol": "NOTCH4",
+   "file": "NOTCH4.json",
    "ensemblGene": "ENSG00000204301",
    "chrom": "6",
    "primary": "ENST00000375023",
@@ -4413,6 +4811,7 @@
   },
   "NPM1": {
    "symbol": "NPM1",
+   "file": "NPM1.json",
    "ensemblGene": "ENSG00000181163",
    "chrom": "5",
    "primary": "ENST00000296930",
@@ -4424,6 +4823,7 @@
   },
   "NQO1": {
    "symbol": "NQO1",
+   "file": "NQO1.json",
    "ensemblGene": "ENSG00000181019",
    "chrom": "16",
    "primary": "ENST00000320623",
@@ -4435,6 +4835,7 @@
   },
   "NR4A3": {
    "symbol": "NR4A3",
+   "file": "NR4A3.json",
    "ensemblGene": "ENSG00000119508",
    "chrom": "9",
    "primary": "ENST00000395097",
@@ -4446,6 +4847,7 @@
   },
   "NRAS": {
    "symbol": "NRAS",
+   "file": "NRAS.json",
    "ensemblGene": "ENSG00000213281",
    "chrom": "1",
    "primary": "ENST00000369535",
@@ -4457,6 +4859,7 @@
   },
   "NSD1": {
    "symbol": "NSD1",
+   "file": "NSD1.json",
    "ensemblGene": "ENSG00000165671",
    "chrom": "5",
    "primary": "ENST00000439151",
@@ -4468,6 +4871,7 @@
   },
   "NSD2": {
    "symbol": "NSD2",
+   "file": "NSD2.json",
    "ensemblGene": "ENSG00000109685",
    "chrom": "4",
    "primary": "ENST00000508803",
@@ -4479,6 +4883,7 @@
   },
   "NSD3": {
    "symbol": "NSD3",
+   "file": "NSD3.json",
    "ensemblGene": "ENSG00000147548",
    "chrom": "8",
    "primary": "ENST00000317025",
@@ -4490,6 +4895,7 @@
   },
   "NT5C2": {
    "symbol": "NT5C2",
+   "file": "NT5C2.json",
    "ensemblGene": "ENSG00000076685",
    "chrom": "10",
    "primary": "ENST00000404739",
@@ -4501,6 +4907,7 @@
   },
   "NTRK1": {
    "symbol": "NTRK1",
+   "file": "NTRK1.json",
    "ensemblGene": "ENSG00000198400",
    "chrom": "1",
    "primary": "ENST00000524377",
@@ -4512,6 +4919,7 @@
   },
   "NTRK2": {
    "symbol": "NTRK2",
+   "file": "NTRK2.json",
    "ensemblGene": "ENSG00000148053",
    "chrom": "9",
    "primary": "ENST00000277120",
@@ -4523,6 +4931,7 @@
   },
   "NTRK3": {
    "symbol": "NTRK3",
+   "file": "NTRK3.json",
    "ensemblGene": "ENSG00000140538",
    "chrom": "15",
    "primary": "ENST00000629765",
@@ -4534,6 +4943,7 @@
   },
   "NUP93": {
    "symbol": "NUP93",
+   "file": "NUP93.json",
    "ensemblGene": "ENSG00000102900",
    "chrom": "16",
    "primary": "ENST00000308159",
@@ -4545,6 +4955,7 @@
   },
   "NUP98": {
    "symbol": "NUP98",
+   "file": "NUP98.json",
    "ensemblGene": "ENSG00000110713",
    "chrom": "11",
    "primary": "ENST00000324932",
@@ -4556,6 +4967,7 @@
   },
   "P2RY8": {
    "symbol": "P2RY8",
+   "file": "P2RY8.json",
    "ensemblGene": "ENSG00000292333",
    "chrom": "Y",
    "primary": "ENST00000711215",
@@ -4567,6 +4979,7 @@
   },
   "PAK1": {
    "symbol": "PAK1",
+   "file": "PAK1.json",
    "ensemblGene": "ENSG00000149269",
    "chrom": "11",
    "primary": "ENST00000356341",
@@ -4578,6 +4991,7 @@
   },
   "PAK3": {
    "symbol": "PAK3",
+   "file": "PAK3.json",
    "ensemblGene": "ENSG00000077264",
    "chrom": "X",
    "primary": "ENST00000372007",
@@ -4589,6 +5003,7 @@
   },
   "PAK5": {
    "symbol": "PAK5",
+   "file": "PAK5.json",
    "ensemblGene": "ENSG00000101349",
    "chrom": "20",
    "primary": "ENST00000353224",
@@ -4600,6 +5015,7 @@
   },
   "PALB2": {
    "symbol": "PALB2",
+   "file": "PALB2.json",
    "ensemblGene": "ENSG00000083093",
    "chrom": "16",
    "primary": "ENST00000261584",
@@ -4611,6 +5027,7 @@
   },
   "PARP1": {
    "symbol": "PARP1",
+   "file": "PARP1.json",
    "ensemblGene": "ENSG00000143799",
    "chrom": "1",
    "primary": "ENST00000366794",
@@ -4622,6 +5039,7 @@
   },
   "PARP2": {
    "symbol": "PARP2",
+   "file": "PARP2.json",
    "ensemblGene": "ENSG00000129484",
    "chrom": "14",
    "primary": "ENST00000429687",
@@ -4633,6 +5051,7 @@
   },
   "PARP3": {
    "symbol": "PARP3",
+   "file": "PARP3.json",
    "ensemblGene": "ENSG00000041880",
    "chrom": "3",
    "primary": "ENST00000398755",
@@ -4644,6 +5063,7 @@
   },
   "PARP4": {
    "symbol": "PARP4",
+   "file": "PARP4.json",
    "ensemblGene": "ENSG00000102699",
    "chrom": "13",
    "primary": "ENST00000381989",
@@ -4655,6 +5075,7 @@
   },
   "PAX5": {
    "symbol": "PAX5",
+   "file": "PAX5.json",
    "ensemblGene": "ENSG00000196092",
    "chrom": "9",
    "primary": "ENST00000358127",
@@ -4666,6 +5087,7 @@
   },
   "PBRM1": {
    "symbol": "PBRM1",
+   "file": "PBRM1.json",
    "ensemblGene": "ENSG00000163939",
    "chrom": "3",
    "primary": "ENST00000707071",
@@ -4677,6 +5099,7 @@
   },
   "PCBP1": {
    "symbol": "PCBP1",
+   "file": "PCBP1.json",
    "ensemblGene": "ENSG00000169564",
    "chrom": "2",
    "primary": "ENST00000303577",
@@ -4688,6 +5111,7 @@
   },
   "PDCD1": {
    "symbol": "PDCD1",
+   "file": "PDCD1.json",
    "ensemblGene": "ENSG00000188389",
    "chrom": "2",
    "primary": "ENST00000334409",
@@ -4699,6 +5123,7 @@
   },
   "PDCD1LG2": {
    "symbol": "PDCD1LG2",
+   "file": "PDCD1LG2.json",
    "ensemblGene": "ENSG00000197646",
    "chrom": "9",
    "primary": "ENST00000397747",
@@ -4710,6 +5135,7 @@
   },
   "PDGFB": {
    "symbol": "PDGFB",
+   "file": "PDGFB.json",
    "ensemblGene": "ENSG00000100311",
    "chrom": "22",
    "primary": "ENST00000331163",
@@ -4721,6 +5147,7 @@
   },
   "PDGFRA": {
    "symbol": "PDGFRA",
+   "file": "PDGFRA.json",
    "ensemblGene": "ENSG00000134853",
    "chrom": "4",
    "primary": "ENST00000257290",
@@ -4732,6 +5159,7 @@
   },
   "PDGFRB": {
    "symbol": "PDGFRB",
+   "file": "PDGFRB.json",
    "ensemblGene": "ENSG00000113721",
    "chrom": "5",
    "primary": "ENST00000261799",
@@ -4743,6 +5171,7 @@
   },
   "PDK1": {
    "symbol": "PDK1",
+   "file": "PDK1.json",
    "ensemblGene": "ENSG00000152256",
    "chrom": "2",
    "primary": "ENST00000282077",
@@ -4754,6 +5183,7 @@
   },
   "PDPK1": {
    "symbol": "PDPK1",
+   "file": "PDPK1.json",
    "ensemblGene": "ENSG00000140992",
    "chrom": "16",
    "primary": "ENST00000342085",
@@ -4765,6 +5195,7 @@
   },
   "PGR": {
    "symbol": "PGR",
+   "file": "PGR.json",
    "ensemblGene": "ENSG00000082175",
    "chrom": "11",
    "primary": "ENST00000325455",
@@ -4776,6 +5207,7 @@
   },
   "PHF6": {
    "symbol": "PHF6",
+   "file": "PHF6.json",
    "ensemblGene": "ENSG00000156531",
    "chrom": "X",
    "primary": "ENST00000370803",
@@ -4787,6 +5219,7 @@
   },
   "PHOX2B": {
    "symbol": "PHOX2B",
+   "file": "PHOX2B.json",
    "ensemblGene": "ENSG00000109132",
    "chrom": "4",
    "primary": "ENST00000226382",
@@ -4798,6 +5231,7 @@
   },
   "PIK3C2B": {
    "symbol": "PIK3C2B",
+   "file": "PIK3C2B.json",
    "ensemblGene": "ENSG00000133056",
    "chrom": "1",
    "primary": "ENST00000684373",
@@ -4809,6 +5243,7 @@
   },
   "PIK3C2G": {
    "symbol": "PIK3C2G",
+   "file": "PIK3C2G.json",
    "ensemblGene": "ENSG00000139144",
    "chrom": "12",
    "primary": "ENST00000538779",
@@ -4820,6 +5255,7 @@
   },
   "PIK3C3": {
    "symbol": "PIK3C3",
+   "file": "PIK3C3.json",
    "ensemblGene": "ENSG00000078142",
    "chrom": "18",
    "primary": "ENST00000262039",
@@ -4831,6 +5267,7 @@
   },
   "PIK3CA": {
    "symbol": "PIK3CA",
+   "file": "PIK3CA.json",
    "ensemblGene": "ENSG00000121879",
    "chrom": "3",
    "primary": "ENST00000263967",
@@ -4842,6 +5279,7 @@
   },
   "PIK3CB": {
    "symbol": "PIK3CB",
+   "file": "PIK3CB.json",
    "ensemblGene": "ENSG00000051382",
    "chrom": "3",
    "primary": "ENST00000674063",
@@ -4853,6 +5291,7 @@
   },
   "PIK3CD": {
    "symbol": "PIK3CD",
+   "file": "PIK3CD.json",
    "ensemblGene": "ENSG00000171608",
    "chrom": "1",
    "primary": "ENST00000377346",
@@ -4864,6 +5303,7 @@
   },
   "PIK3CG": {
    "symbol": "PIK3CG",
+   "file": "PIK3CG.json",
    "ensemblGene": "ENSG00000105851",
    "chrom": "7",
    "primary": "ENST00000496166",
@@ -4875,6 +5315,7 @@
   },
   "PIK3R1": {
    "symbol": "PIK3R1",
+   "file": "PIK3R1.json",
    "ensemblGene": "ENSG00000145675",
    "chrom": "5",
    "primary": "ENST00000521381",
@@ -4886,6 +5327,7 @@
   },
   "PIK3R2": {
    "symbol": "PIK3R2",
+   "file": "PIK3R2.json",
    "ensemblGene": "ENSG00000105647",
    "chrom": "19",
    "primary": "ENST00000222254",
@@ -4897,6 +5339,7 @@
   },
   "PIK3R3": {
    "symbol": "PIK3R3",
+   "file": "PIK3R3.json",
    "ensemblGene": "ENSG00000117461",
    "chrom": "1",
    "primary": "ENST00000262741",
@@ -4908,6 +5351,7 @@
   },
   "PIM1": {
    "symbol": "PIM1",
+   "file": "PIM1.json",
    "ensemblGene": "ENSG00000137193",
    "chrom": "6",
    "primary": "ENST00000373509",
@@ -4919,6 +5363,7 @@
   },
   "PLAG1": {
    "symbol": "PLAG1",
+   "file": "PLAG1.json",
    "ensemblGene": "ENSG00000181690",
    "chrom": "8",
    "primary": "ENST00000316981",
@@ -4930,6 +5375,7 @@
   },
   "PLCG1": {
    "symbol": "PLCG1",
+   "file": "PLCG1.json",
    "ensemblGene": "ENSG00000124181",
    "chrom": "20",
    "primary": "ENST00000685551",
@@ -4941,6 +5387,7 @@
   },
   "PLCG2": {
    "symbol": "PLCG2",
+   "file": "PLCG2.json",
    "ensemblGene": "ENSG00000197943",
    "chrom": "16",
    "primary": "ENST00000564138",
@@ -4952,6 +5399,7 @@
   },
   "PLK2": {
    "symbol": "PLK2",
+   "file": "PLK2.json",
    "ensemblGene": "ENSG00000145632",
    "chrom": "5",
    "primary": "ENST00000274289",
@@ -4963,6 +5411,7 @@
   },
   "PMAIP1": {
    "symbol": "PMAIP1",
+   "file": "PMAIP1.json",
    "ensemblGene": "ENSG00000141682",
    "chrom": "18",
    "primary": "ENST00000316660",
@@ -4974,6 +5423,7 @@
   },
   "PML": {
    "symbol": "PML",
+   "file": "PML.json",
    "ensemblGene": "ENSG00000140464",
    "chrom": "15",
    "primary": "ENST00000268058",
@@ -4985,6 +5435,7 @@
   },
   "PMS1": {
    "symbol": "PMS1",
+   "file": "PMS1.json",
    "ensemblGene": "ENSG00000064933",
    "chrom": "2",
    "primary": "ENST00000441310",
@@ -4996,6 +5447,7 @@
   },
   "PMS2": {
    "symbol": "PMS2",
+   "file": "PMS2.json",
    "ensemblGene": "ENSG00000122512",
    "chrom": "7",
    "primary": "ENST00000265849",
@@ -5007,6 +5459,7 @@
   },
   "PNRC1": {
    "symbol": "PNRC1",
+   "file": "PNRC1.json",
    "ensemblGene": "ENSG00000146278",
    "chrom": "6",
    "primary": "ENST00000336032",
@@ -5018,6 +5471,7 @@
   },
   "POLD1": {
    "symbol": "POLD1",
+   "file": "POLD1.json",
    "ensemblGene": "ENSG00000062822",
    "chrom": "19",
    "primary": "ENST00000440232",
@@ -5029,6 +5483,7 @@
   },
   "POLE": {
    "symbol": "POLE",
+   "file": "POLE.json",
    "ensemblGene": "ENSG00000177084",
    "chrom": "12",
    "primary": "ENST00000320574",
@@ -5040,6 +5495,7 @@
   },
   "POT1": {
    "symbol": "POT1",
+   "file": "POT1.json",
    "ensemblGene": "ENSG00000128513",
    "chrom": "7",
    "primary": "ENST00000357628",
@@ -5051,6 +5507,7 @@
   },
   "PPARG": {
    "symbol": "PPARG",
+   "file": "PPARG.json",
    "ensemblGene": "ENSG00000132170",
    "chrom": "3",
    "primary": "ENST00000651735",
@@ -5062,6 +5519,7 @@
   },
   "PPM1D": {
    "symbol": "PPM1D",
+   "file": "PPM1D.json",
    "ensemblGene": "ENSG00000170836",
    "chrom": "17",
    "primary": "ENST00000305921",
@@ -5073,6 +5531,7 @@
   },
   "PPP2R1A": {
    "symbol": "PPP2R1A",
+   "file": "PPP2R1A.json",
    "ensemblGene": "ENSG00000105568",
    "chrom": "19",
    "primary": "ENST00000322088",
@@ -5084,6 +5543,7 @@
   },
   "PPP6C": {
    "symbol": "PPP6C",
+   "file": "PPP6C.json",
    "ensemblGene": "ENSG00000119414",
    "chrom": "9",
    "primary": "ENST00000373547",
@@ -5095,6 +5555,7 @@
   },
   "PRDM1": {
    "symbol": "PRDM1",
+   "file": "PRDM1.json",
    "ensemblGene": "ENSG00000057657",
    "chrom": "6",
    "primary": "ENST00000369096",
@@ -5106,6 +5567,7 @@
   },
   "PREX2": {
    "symbol": "PREX2",
+   "file": "PREX2.json",
    "ensemblGene": "ENSG00000046889",
    "chrom": "8",
    "primary": "ENST00000288368",
@@ -5117,6 +5579,7 @@
   },
   "PRF1": {
    "symbol": "PRF1",
+   "file": "PRF1.json",
    "ensemblGene": "ENSG00000180644",
    "chrom": "10",
    "primary": "ENST00000441259",
@@ -5128,6 +5591,7 @@
   },
   "PRKAR1A": {
    "symbol": "PRKAR1A",
+   "file": "PRKAR1A.json",
    "ensemblGene": "ENSG00000108946",
    "chrom": "17",
    "primary": "ENST00000589228",
@@ -5139,6 +5603,7 @@
   },
   "PRKCI": {
    "symbol": "PRKCI",
+   "file": "PRKCI.json",
    "ensemblGene": "ENSG00000163558",
    "chrom": "3",
    "primary": "ENST00000295797",
@@ -5150,6 +5615,7 @@
   },
   "PRKCZ": {
    "symbol": "PRKCZ",
+   "file": "PRKCZ.json",
    "ensemblGene": "ENSG00000067606",
    "chrom": "1",
    "primary": "ENST00000378567",
@@ -5161,6 +5627,7 @@
   },
   "PRKDC": {
    "symbol": "PRKDC",
+   "file": "PRKDC.json",
    "ensemblGene": "ENSG00000253729",
    "chrom": "8",
    "primary": "ENST00000314191",
@@ -5172,6 +5639,7 @@
   },
   "PRKN": {
    "symbol": "PRKN",
+   "file": "PRKN.json",
    "ensemblGene": "ENSG00000185345",
    "chrom": "6",
    "primary": "ENST00000366898",
@@ -5183,6 +5651,7 @@
   },
   "PRSS1": {
    "symbol": "PRSS1",
+   "file": "PRSS1.json",
    "ensemblGene": "ENSG00000204983",
    "chrom": "7",
    "primary": "ENST00000311737",
@@ -5194,6 +5663,7 @@
   },
   "PRSS8": {
    "symbol": "PRSS8",
+   "file": "PRSS8.json",
    "ensemblGene": "ENSG00000052344",
    "chrom": "16",
    "primary": "ENST00000317508",
@@ -5205,6 +5675,7 @@
   },
   "PTCH1": {
    "symbol": "PTCH1",
+   "file": "PTCH1.json",
    "ensemblGene": "ENSG00000185920",
    "chrom": "9",
    "primary": "ENST00000331920",
@@ -5216,6 +5687,7 @@
   },
   "PTEN": {
    "symbol": "PTEN",
+   "file": "PTEN.json",
    "ensemblGene": "ENSG00000171862",
    "chrom": "10",
    "primary": "ENST00000371953",
@@ -5227,6 +5699,7 @@
   },
   "PTK2": {
    "symbol": "PTK2",
+   "file": "PTK2.json",
    "ensemblGene": "ENSG00000169398",
    "chrom": "8",
    "primary": "ENST00000696786",
@@ -5238,6 +5711,7 @@
   },
   "PTK2B": {
    "symbol": "PTK2B",
+   "file": "PTK2B.json",
    "ensemblGene": "ENSG00000120899",
    "chrom": "8",
    "primary": "ENST00000346049",
@@ -5249,6 +5723,7 @@
   },
   "PTPN11": {
    "symbol": "PTPN11",
+   "file": "PTPN11.json",
    "ensemblGene": "ENSG00000179295",
    "chrom": "12",
    "primary": "ENST00000351677",
@@ -5260,6 +5735,7 @@
   },
   "PTPRD": {
    "symbol": "PTPRD",
+   "file": "PTPRD.json",
    "ensemblGene": "ENSG00000153707",
    "chrom": "9",
    "primary": "ENST00000381196",
@@ -5271,6 +5747,7 @@
   },
   "PTPRS": {
    "symbol": "PTPRS",
+   "file": "PTPRS.json",
    "ensemblGene": "ENSG00000105426",
    "chrom": "19",
    "primary": "ENST00000262963",
@@ -5282,6 +5759,7 @@
   },
   "PTPRT": {
    "symbol": "PTPRT",
+   "file": "PTPRT.json",
    "ensemblGene": "ENSG00000196090",
    "chrom": "20",
    "primary": "ENST00000373187",
@@ -5293,6 +5771,7 @@
   },
   "QKI": {
    "symbol": "QKI",
+   "file": "QKI.json",
    "ensemblGene": "ENSG00000112531",
    "chrom": "6",
    "primary": "ENST00000361752",
@@ -5304,6 +5783,7 @@
   },
   "RAC1": {
    "symbol": "RAC1",
+   "file": "RAC1.json",
    "ensemblGene": "ENSG00000136238",
    "chrom": "7",
    "primary": "ENST00000348035",
@@ -5315,6 +5795,7 @@
   },
   "RAD21": {
    "symbol": "RAD21",
+   "file": "RAD21.json",
    "ensemblGene": "ENSG00000164754",
    "chrom": "8",
    "primary": "ENST00000297338",
@@ -5326,6 +5807,7 @@
   },
   "RAD50": {
    "symbol": "RAD50",
+   "file": "RAD50.json",
    "ensemblGene": "ENSG00000113522",
    "chrom": "5",
    "primary": "ENST00000378823",
@@ -5337,6 +5819,7 @@
   },
   "RAD51": {
    "symbol": "RAD51",
+   "file": "RAD51.json",
    "ensemblGene": "ENSG00000051180",
    "chrom": "15",
    "primary": "ENST00000267868",
@@ -5348,6 +5831,7 @@
   },
   "RAD51B": {
    "symbol": "RAD51B",
+   "file": "RAD51B.json",
    "ensemblGene": "ENSG00000182185",
    "chrom": "14",
    "primary": "ENST00000471583",
@@ -5359,6 +5843,7 @@
   },
   "RAD51C": {
    "symbol": "RAD51C",
+   "file": "RAD51C.json",
    "ensemblGene": "ENSG00000108384",
    "chrom": "17",
    "primary": "ENST00000337432",
@@ -5370,6 +5855,7 @@
   },
   "RAD51D": {
    "symbol": "RAD51D",
+   "file": "RAD51D.json",
    "ensemblGene": "ENSG00000185379",
    "chrom": "17",
    "primary": "ENST00000345365",
@@ -5381,6 +5867,7 @@
   },
   "RAD52": {
    "symbol": "RAD52",
+   "file": "RAD52.json",
    "ensemblGene": "ENSG00000002016",
    "chrom": "12",
    "primary": "ENST00000358495",
@@ -5392,6 +5879,7 @@
   },
   "RAD54L": {
    "symbol": "RAD54L",
+   "file": "RAD54L.json",
    "ensemblGene": "ENSG00000085999",
    "chrom": "1",
    "primary": "ENST00000371975",
@@ -5403,6 +5891,7 @@
   },
   "RAF1": {
    "symbol": "RAF1",
+   "file": "RAF1.json",
    "ensemblGene": "ENSG00000132155",
    "chrom": "3",
    "primary": "ENST00000251849",
@@ -5414,6 +5903,7 @@
   },
   "RANBP2": {
    "symbol": "RANBP2",
+   "file": "RANBP2.json",
    "ensemblGene": "ENSG00000153201",
    "chrom": "2",
    "primary": "ENST00000283195",
@@ -5425,6 +5915,7 @@
   },
   "RARA": {
    "symbol": "RARA",
+   "file": "RARA.json",
    "ensemblGene": "ENSG00000131759",
    "chrom": "17",
    "primary": "ENST00000254066",
@@ -5436,6 +5927,7 @@
   },
   "RASA1": {
    "symbol": "RASA1",
+   "file": "RASA1.json",
    "ensemblGene": "ENSG00000145715",
    "chrom": "5",
    "primary": "ENST00000274376",
@@ -5447,6 +5939,7 @@
   },
   "RB1": {
    "symbol": "RB1",
+   "file": "RB1.json",
    "ensemblGene": "ENSG00000139687",
    "chrom": "13",
    "primary": "ENST00000267163",
@@ -5458,6 +5951,7 @@
   },
   "RBM10": {
    "symbol": "RBM10",
+   "file": "RBM10.json",
    "ensemblGene": "ENSG00000182872",
    "chrom": "X",
    "primary": "ENST00000377604",
@@ -5469,6 +5963,7 @@
   },
   "RECQL4": {
    "symbol": "RECQL4",
+   "file": "RECQL4.json",
    "ensemblGene": "ENSG00000160957",
    "chrom": "8",
    "primary": "ENST00000617875",
@@ -5480,6 +5975,7 @@
   },
   "REL": {
    "symbol": "REL",
+   "file": "REL.json",
    "ensemblGene": "ENSG00000162924",
    "chrom": "2",
    "primary": "ENST00000394479",
@@ -5491,6 +5987,7 @@
   },
   "RELA": {
    "symbol": "RELA",
+   "file": "RELA.json",
    "ensemblGene": "ENSG00000173039",
    "chrom": "11",
    "primary": "ENST00000406246",
@@ -5502,6 +5999,7 @@
   },
   "RET": {
    "symbol": "RET",
+   "file": "RET.json",
    "ensemblGene": "ENSG00000165731",
    "chrom": "10",
    "primary": "ENST00000355710",
@@ -5513,6 +6011,7 @@
   },
   "RHEB": {
    "symbol": "RHEB",
+   "file": "RHEB.json",
    "ensemblGene": "ENSG00000106615",
    "chrom": "7",
    "primary": "ENST00000262187",
@@ -5524,6 +6023,7 @@
   },
   "RHOA": {
    "symbol": "RHOA",
+   "file": "RHOA.json",
    "ensemblGene": "ENSG00000067560",
    "chrom": "3",
    "primary": "ENST00000418115",
@@ -5535,6 +6035,7 @@
   },
   "RHOH": {
    "symbol": "RHOH",
+   "file": "RHOH.json",
    "ensemblGene": "ENSG00000168421",
    "chrom": "4",
    "primary": "ENST00000381799",
@@ -5546,6 +6047,7 @@
   },
   "RICTOR": {
    "symbol": "RICTOR",
+   "file": "RICTOR.json",
    "ensemblGene": "ENSG00000164327",
    "chrom": "5",
    "primary": "ENST00000357387",
@@ -5557,6 +6059,7 @@
   },
   "RIT1": {
    "symbol": "RIT1",
+   "file": "RIT1.json",
    "ensemblGene": "ENSG00000143622",
    "chrom": "1",
    "primary": "ENST00000368323",
@@ -5568,6 +6071,7 @@
   },
   "RNF43": {
    "symbol": "RNF43",
+   "file": "RNF43.json",
    "ensemblGene": "ENSG00000108375",
    "chrom": "17",
    "primary": "ENST00000407977",
@@ -5579,6 +6083,7 @@
   },
   "ROBO1": {
    "symbol": "ROBO1",
+   "file": "ROBO1.json",
    "ensemblGene": "ENSG00000169855",
    "chrom": "3",
    "primary": "ENST00000464233",
@@ -5590,6 +6095,7 @@
   },
   "ROR2": {
    "symbol": "ROR2",
+   "file": "ROR2.json",
    "ensemblGene": "ENSG00000169071",
    "chrom": "9",
    "primary": "ENST00000375708",
@@ -5601,6 +6107,7 @@
   },
   "ROS1": {
    "symbol": "ROS1",
+   "file": "ROS1.json",
    "ensemblGene": "ENSG00000047936",
    "chrom": "6",
    "primary": "ENST00000368507",
@@ -5612,6 +6119,7 @@
   },
   "RPA1": {
    "symbol": "RPA1",
+   "file": "RPA1.json",
    "ensemblGene": "ENSG00000132383",
    "chrom": "17",
    "primary": "ENST00000254719",
@@ -5623,6 +6131,7 @@
   },
   "RPS6KA4": {
    "symbol": "RPS6KA4",
+   "file": "RPS6KA4.json",
    "ensemblGene": "ENSG00000162302",
    "chrom": "11",
    "primary": "ENST00000334205",
@@ -5634,6 +6143,7 @@
   },
   "RPS6KB2": {
    "symbol": "RPS6KB2",
+   "file": "RPS6KB2.json",
    "ensemblGene": "ENSG00000175634",
    "chrom": "11",
    "primary": "ENST00000312629",
@@ -5645,6 +6155,7 @@
   },
   "RPTOR": {
    "symbol": "RPTOR",
+   "file": "RPTOR.json",
    "ensemblGene": "ENSG00000141564",
    "chrom": "17",
    "primary": "ENST00000306801",
@@ -5656,6 +6167,7 @@
   },
   "RRAS": {
    "symbol": "RRAS",
+   "file": "RRAS.json",
    "ensemblGene": "ENSG00000126458",
    "chrom": "19",
    "primary": "ENST00000246792",
@@ -5667,6 +6179,7 @@
   },
   "RRAS2": {
    "symbol": "RRAS2",
+   "file": "RRAS2.json",
    "ensemblGene": "ENSG00000133818",
    "chrom": "11",
    "primary": "ENST00000256196",
@@ -5678,6 +6191,7 @@
   },
   "RSPO2": {
    "symbol": "RSPO2",
+   "file": "RSPO2.json",
    "ensemblGene": "ENSG00000147655",
    "chrom": "8",
    "primary": "ENST00000276659",
@@ -5689,6 +6203,7 @@
   },
   "RUNX1": {
    "symbol": "RUNX1",
+   "file": "RUNX1.json",
    "ensemblGene": "ENSG00000159216",
    "chrom": "21",
    "primary": "ENST00000675419",
@@ -5700,6 +6215,7 @@
   },
   "RUNX1T1": {
    "symbol": "RUNX1T1",
+   "file": "RUNX1T1.json",
    "ensemblGene": "ENSG00000079102",
    "chrom": "8",
    "primary": "ENST00000523629",
@@ -5711,6 +6227,7 @@
   },
   "RYBP": {
    "symbol": "RYBP",
+   "file": "RYBP.json",
    "ensemblGene": "ENSG00000163602",
    "chrom": "3",
    "primary": "ENST00000477973",
@@ -5722,6 +6239,7 @@
   },
   "SBDS": {
    "symbol": "SBDS",
+   "file": "SBDS.json",
    "ensemblGene": "ENSG00000126524",
    "chrom": "7",
    "primary": "ENST00000246868",
@@ -5733,6 +6251,7 @@
   },
   "SDHA": {
    "symbol": "SDHA",
+   "file": "SDHA.json",
    "ensemblGene": "ENSG00000073578",
    "chrom": "5",
    "primary": "ENST00000264932",
@@ -5744,6 +6263,7 @@
   },
   "SDHAF2": {
    "symbol": "SDHAF2",
+   "file": "SDHAF2.json",
    "ensemblGene": "ENSG00000167985",
    "chrom": "11",
    "primary": "ENST00000301761",
@@ -5755,6 +6275,7 @@
   },
   "SDHB": {
    "symbol": "SDHB",
+   "file": "SDHB.json",
    "ensemblGene": "ENSG00000117118",
    "chrom": "1",
    "primary": "ENST00000375499",
@@ -5766,6 +6287,7 @@
   },
   "SDHC": {
    "symbol": "SDHC",
+   "file": "SDHC.json",
    "ensemblGene": "ENSG00000143252",
    "chrom": "1",
    "primary": "ENST00000367975",
@@ -5777,6 +6299,7 @@
   },
   "SDHD": {
    "symbol": "SDHD",
+   "file": "SDHD.json",
    "ensemblGene": "ENSG00000204370",
    "chrom": "11",
    "primary": "ENST00000375549",
@@ -5788,6 +6311,7 @@
   },
   "SETBP1": {
    "symbol": "SETBP1",
+   "file": "SETBP1.json",
    "ensemblGene": "ENSG00000152217",
    "chrom": "18",
    "primary": "ENST00000649279",
@@ -5799,6 +6323,7 @@
   },
   "SETD2": {
    "symbol": "SETD2",
+   "file": "SETD2.json",
    "ensemblGene": "ENSG00000181555",
    "chrom": "3",
    "primary": "ENST00000409792",
@@ -5810,6 +6335,7 @@
   },
   "SETDB1": {
    "symbol": "SETDB1",
+   "file": "SETDB1.json",
    "ensemblGene": "ENSG00000143379",
    "chrom": "1",
    "primary": "ENST00000692827",
@@ -5821,6 +6347,7 @@
   },
   "SF3B1": {
    "symbol": "SF3B1",
+   "file": "SF3B1.json",
    "ensemblGene": "ENSG00000115524",
    "chrom": "2",
    "primary": "ENST00000335508",
@@ -5832,6 +6359,7 @@
   },
   "SGK1": {
    "symbol": "SGK1",
+   "file": "SGK1.json",
    "ensemblGene": "ENSG00000118515",
    "chrom": "6",
    "primary": "ENST00000367858",
@@ -5843,6 +6371,7 @@
   },
   "SH2B3": {
    "symbol": "SH2B3",
+   "file": "SH2B3.json",
    "ensemblGene": "ENSG00000111252",
    "chrom": "12",
    "primary": "ENST00000341259",
@@ -5854,6 +6383,7 @@
   },
   "SH2D1A": {
    "symbol": "SH2D1A",
+   "file": "SH2D1A.json",
    "ensemblGene": "ENSG00000183918",
    "chrom": "X",
    "primary": "ENST00000371139",
@@ -5865,6 +6395,7 @@
   },
   "SHQ1": {
    "symbol": "SHQ1",
+   "file": "SHQ1.json",
    "ensemblGene": "ENSG00000144736",
    "chrom": "3",
    "primary": "ENST00000325599",
@@ -5876,6 +6407,7 @@
   },
   "SLC19A1": {
    "symbol": "SLC19A1",
+   "file": "SLC19A1.json",
    "ensemblGene": "ENSG00000173638",
    "chrom": "21",
    "primary": "ENST00000311124",
@@ -5887,6 +6419,7 @@
   },
   "SLC22A2": {
    "symbol": "SLC22A2",
+   "file": "SLC22A2.json",
    "ensemblGene": "ENSG00000112499",
    "chrom": "6",
    "primary": "ENST00000366953",
@@ -5898,6 +6431,7 @@
   },
   "SLIT2": {
    "symbol": "SLIT2",
+   "file": "SLIT2.json",
    "ensemblGene": "ENSG00000145147",
    "chrom": "4",
    "primary": "ENST00000504154",
@@ -5909,6 +6443,7 @@
   },
   "SLX4": {
    "symbol": "SLX4",
+   "file": "SLX4.json",
    "ensemblGene": "ENSG00000188827",
    "chrom": "16",
    "primary": "ENST00000294008",
@@ -5920,6 +6455,7 @@
   },
   "SMAD2": {
    "symbol": "SMAD2",
+   "file": "SMAD2.json",
    "ensemblGene": "ENSG00000175387",
    "chrom": "18",
    "primary": "ENST00000262160",
@@ -5931,6 +6467,7 @@
   },
   "SMAD3": {
    "symbol": "SMAD3",
+   "file": "SMAD3.json",
    "ensemblGene": "ENSG00000166949",
    "chrom": "15",
    "primary": "ENST00000327367",
@@ -5942,6 +6479,7 @@
   },
   "SMAD4": {
    "symbol": "SMAD4",
+   "file": "SMAD4.json",
    "ensemblGene": "ENSG00000141646",
    "chrom": "18",
    "primary": "ENST00000342988",
@@ -5953,6 +6491,7 @@
   },
   "SMARCA4": {
    "symbol": "SMARCA4",
+   "file": "SMARCA4.json",
    "ensemblGene": "ENSG00000127616",
    "chrom": "19",
    "primary": "ENST00000344626",
@@ -5964,6 +6503,7 @@
   },
   "SMARCB1": {
    "symbol": "SMARCB1",
+   "file": "SMARCB1.json",
    "ensemblGene": "ENSG00000099956",
    "chrom": "22",
    "primary": "ENST00000644036",
@@ -5975,6 +6515,7 @@
   },
   "SMARCD1": {
    "symbol": "SMARCD1",
+   "file": "SMARCD1.json",
    "ensemblGene": "ENSG00000066117",
    "chrom": "12",
    "primary": "ENST00000394963",
@@ -5986,6 +6527,7 @@
   },
   "SMC1A": {
    "symbol": "SMC1A",
+   "file": "SMC1A.json",
    "ensemblGene": "ENSG00000072501",
    "chrom": "X",
    "primary": "ENST00000322213",
@@ -5997,6 +6539,7 @@
   },
   "SMC3": {
    "symbol": "SMC3",
+   "file": "SMC3.json",
    "ensemblGene": "ENSG00000108055",
    "chrom": "10",
    "primary": "ENST00000361804",
@@ -6008,6 +6551,7 @@
   },
   "SMO": {
    "symbol": "SMO",
+   "file": "SMO.json",
    "ensemblGene": "ENSG00000128602",
    "chrom": "7",
    "primary": "ENST00000249373",
@@ -6019,6 +6563,7 @@
   },
   "SNCAIP": {
    "symbol": "SNCAIP",
+   "file": "SNCAIP.json",
    "ensemblGene": "ENSG00000064692",
    "chrom": "5",
    "primary": "ENST00000261368",
@@ -6030,6 +6575,7 @@
   },
   "SOCS1": {
    "symbol": "SOCS1",
+   "file": "SOCS1.json",
    "ensemblGene": "ENSG00000185338",
    "chrom": "16",
    "primary": "ENST00000332029",
@@ -6041,6 +6587,7 @@
   },
   "SOD2": {
    "symbol": "SOD2",
+   "file": "SOD2.json",
    "ensemblGene": "ENSG00000291237",
    "chrom": "6",
    "primary": "ENST00000538183",
@@ -6052,6 +6599,7 @@
   },
   "SOS1": {
    "symbol": "SOS1",
+   "file": "SOS1.json",
    "ensemblGene": "ENSG00000115904",
    "chrom": "2",
    "primary": "ENST00000402219",
@@ -6063,6 +6611,7 @@
   },
   "SOX10": {
    "symbol": "SOX10",
+   "file": "SOX10.json",
    "ensemblGene": "ENSG00000100146",
    "chrom": "22",
    "primary": "ENST00000396884",
@@ -6074,6 +6623,7 @@
   },
   "SOX17": {
    "symbol": "SOX17",
+   "file": "SOX17.json",
    "ensemblGene": "ENSG00000164736",
    "chrom": "8",
    "primary": "ENST00000297316",
@@ -6085,6 +6635,7 @@
   },
   "SOX2": {
    "symbol": "SOX2",
+   "file": "SOX2.json",
    "ensemblGene": "ENSG00000181449",
    "chrom": "3",
    "primary": "ENST00000325404",
@@ -6096,6 +6647,7 @@
   },
   "SOX9": {
    "symbol": "SOX9",
+   "file": "SOX9.json",
    "ensemblGene": "ENSG00000125398",
    "chrom": "17",
    "primary": "ENST00000245479",
@@ -6107,6 +6659,7 @@
   },
   "SPEN": {
    "symbol": "SPEN",
+   "file": "SPEN.json",
    "ensemblGene": "ENSG00000065526",
    "chrom": "1",
    "primary": "ENST00000375759",
@@ -6118,6 +6671,7 @@
   },
   "SPOP": {
    "symbol": "SPOP",
+   "file": "SPOP.json",
    "ensemblGene": "ENSG00000121067",
    "chrom": "17",
    "primary": "ENST00000504102",
@@ -6129,6 +6683,7 @@
   },
   "SPTA1": {
    "symbol": "SPTA1",
+   "file": "SPTA1.json",
    "ensemblGene": "ENSG00000163554",
    "chrom": "1",
    "primary": "ENST00000643759",
@@ -6140,6 +6695,7 @@
   },
   "SRC": {
    "symbol": "SRC",
+   "file": "SRC.json",
    "ensemblGene": "ENSG00000197122",
    "chrom": "20",
    "primary": "ENST00000373578",
@@ -6151,6 +6707,7 @@
   },
   "SRSF2": {
    "symbol": "SRSF2",
+   "file": "SRSF2.json",
    "ensemblGene": "ENSG00000161547",
    "chrom": "17",
    "primary": "ENST00000359995",
@@ -6162,6 +6719,7 @@
   },
   "SS18": {
    "symbol": "SS18",
+   "file": "SS18.json",
    "ensemblGene": "ENSG00000141380",
    "chrom": "18",
    "primary": "ENST00000415083",
@@ -6173,6 +6731,7 @@
   },
   "STAG1": {
    "symbol": "STAG1",
+   "file": "STAG1.json",
    "ensemblGene": "ENSG00000118007",
    "chrom": "3",
    "primary": "ENST00000383202",
@@ -6184,6 +6743,7 @@
   },
   "STAG2": {
    "symbol": "STAG2",
+   "file": "STAG2.json",
    "ensemblGene": "ENSG00000101972",
    "chrom": "X",
    "primary": "ENST00000371145",
@@ -6195,6 +6755,7 @@
   },
   "STAT3": {
    "symbol": "STAT3",
+   "file": "STAT3.json",
    "ensemblGene": "ENSG00000168610",
    "chrom": "17",
    "primary": "ENST00000264657",
@@ -6206,6 +6767,7 @@
   },
   "STAT4": {
    "symbol": "STAT4",
+   "file": "STAT4.json",
    "ensemblGene": "ENSG00000138378",
    "chrom": "2",
    "primary": "ENST00000392320",
@@ -6217,6 +6779,7 @@
   },
   "STAT5A": {
    "symbol": "STAT5A",
+   "file": "STAT5A.json",
    "ensemblGene": "ENSG00000126561",
    "chrom": "17",
    "primary": "ENST00000590949",
@@ -6228,6 +6791,7 @@
   },
   "STAT5B": {
    "symbol": "STAT5B",
+   "file": "STAT5B.json",
    "ensemblGene": "ENSG00000173757",
    "chrom": "17",
    "primary": "ENST00000293328",
@@ -6239,6 +6803,7 @@
   },
   "STAT6": {
    "symbol": "STAT6",
+   "file": "STAT6.json",
    "ensemblGene": "ENSG00000166888",
    "chrom": "12",
    "primary": "ENST00000300134",
@@ -6250,6 +6815,7 @@
   },
   "STK11": {
    "symbol": "STK11",
+   "file": "STK11.json",
    "ensemblGene": "ENSG00000118046",
    "chrom": "19",
    "primary": "ENST00000326873",
@@ -6261,6 +6827,7 @@
   },
   "STK40": {
    "symbol": "STK40",
+   "file": "STK40.json",
    "ensemblGene": "ENSG00000196182",
    "chrom": "1",
    "primary": "ENST00000373132",
@@ -6272,6 +6839,7 @@
   },
   "SUFU": {
    "symbol": "SUFU",
+   "file": "SUFU.json",
    "ensemblGene": "ENSG00000107882",
    "chrom": "10",
    "primary": "ENST00000369902",
@@ -6283,6 +6851,7 @@
   },
   "SULT1A1": {
    "symbol": "SULT1A1",
+   "file": "SULT1A1.json",
    "ensemblGene": "ENSG00000196502",
    "chrom": "16",
    "primary": "ENST00000314752",
@@ -6294,6 +6863,7 @@
   },
   "SUZ12": {
    "symbol": "SUZ12",
+   "file": "SUZ12.json",
    "ensemblGene": "ENSG00000178691",
    "chrom": "17",
    "primary": "ENST00000322652",
@@ -6305,6 +6875,7 @@
   },
   "SYK": {
    "symbol": "SYK",
+   "file": "SYK.json",
    "ensemblGene": "ENSG00000165025",
    "chrom": "9",
    "primary": "ENST00000375754",
@@ -6316,6 +6887,7 @@
   },
   "TAF1": {
    "symbol": "TAF1",
+   "file": "TAF1.json",
    "ensemblGene": "ENSG00000147133",
    "chrom": "X",
    "primary": "ENST00000423759",
@@ -6327,6 +6899,7 @@
   },
   "TAL1": {
    "symbol": "TAL1",
+   "file": "TAL1.json",
    "ensemblGene": "ENSG00000162367",
    "chrom": "1",
    "primary": "ENST00000691006",
@@ -6338,6 +6911,7 @@
   },
   "TBK1": {
    "symbol": "TBK1",
+   "file": "TBK1.json",
    "ensemblGene": "ENSG00000183735",
    "chrom": "12",
    "primary": "ENST00000331710",
@@ -6349,6 +6923,7 @@
   },
   "TBL1XR1": {
    "symbol": "TBL1XR1",
+   "file": "TBL1XR1.json",
    "ensemblGene": "ENSG00000177565",
    "chrom": "3",
    "primary": "ENST00000457928",
@@ -6360,6 +6935,7 @@
   },
   "TBX3": {
    "symbol": "TBX3",
+   "file": "TBX3.json",
    "ensemblGene": "ENSG00000135111",
    "chrom": "12",
    "primary": "ENST00000349155",
@@ -6371,6 +6947,7 @@
   },
   "TCF3": {
    "symbol": "TCF3",
+   "file": "TCF3.json",
    "ensemblGene": "ENSG00000071564",
    "chrom": "19",
    "primary": "ENST00000262965",
@@ -6382,6 +6959,7 @@
   },
   "TCF7L2": {
    "symbol": "TCF7L2",
+   "file": "TCF7L2.json",
    "ensemblGene": "ENSG00000148737",
    "chrom": "10",
    "primary": "ENST00000355995",
@@ -6393,6 +6971,7 @@
   },
   "TEK": {
    "symbol": "TEK",
+   "file": "TEK.json",
    "ensemblGene": "ENSG00000120156",
    "chrom": "9",
    "primary": "ENST00000380036",
@@ -6404,6 +6983,7 @@
   },
   "TENT5C": {
    "symbol": "TENT5C",
+   "file": "TENT5C.json",
    "ensemblGene": "ENSG00000183508",
    "chrom": "1",
    "primary": "ENST00000369448",
@@ -6415,6 +6995,7 @@
   },
   "TERT": {
    "symbol": "TERT",
+   "file": "TERT.json",
    "ensemblGene": "ENSG00000164362",
    "chrom": "5",
    "primary": "ENST00000310581",
@@ -6426,6 +7007,7 @@
   },
   "TET1": {
    "symbol": "TET1",
+   "file": "TET1.json",
    "ensemblGene": "ENSG00000138336",
    "chrom": "10",
    "primary": "ENST00000373644",
@@ -6437,6 +7019,7 @@
   },
   "TET2": {
    "symbol": "TET2",
+   "file": "TET2.json",
    "ensemblGene": "ENSG00000168769",
    "chrom": "4",
    "primary": "ENST00000380013",
@@ -6448,6 +7031,7 @@
   },
   "TFE3": {
    "symbol": "TFE3",
+   "file": "TFE3.json",
    "ensemblGene": "ENSG00000068323",
    "chrom": "X",
    "primary": "ENST00000315869",
@@ -6459,6 +7043,7 @@
   },
   "TGFBR1": {
    "symbol": "TGFBR1",
+   "file": "TGFBR1.json",
    "ensemblGene": "ENSG00000106799",
    "chrom": "9",
    "primary": "ENST00000374994",
@@ -6470,6 +7055,7 @@
   },
   "TGFBR2": {
    "symbol": "TGFBR2",
+   "file": "TGFBR2.json",
    "ensemblGene": "ENSG00000163513",
    "chrom": "3",
    "primary": "ENST00000295754",
@@ -6481,6 +7067,7 @@
   },
   "TIPARP": {
    "symbol": "TIPARP",
+   "file": "TIPARP.json",
    "ensemblGene": "ENSG00000163659",
    "chrom": "3",
    "primary": "ENST00000295924",
@@ -6492,6 +7079,7 @@
   },
   "TLX3": {
    "symbol": "TLX3",
+   "file": "TLX3.json",
    "ensemblGene": "ENSG00000164438",
    "chrom": "5",
    "primary": "ENST00000296921",
@@ -6503,6 +7091,7 @@
   },
   "TMEM127": {
    "symbol": "TMEM127",
+   "file": "TMEM127.json",
    "ensemblGene": "ENSG00000135956",
    "chrom": "2",
    "primary": "ENST00000258439",
@@ -6514,6 +7103,7 @@
   },
   "TMPRSS2": {
    "symbol": "TMPRSS2",
+   "file": "TMPRSS2.json",
    "ensemblGene": "ENSG00000184012",
    "chrom": "21",
    "primary": "ENST00000332149",
@@ -6525,6 +7115,7 @@
   },
   "TNFAIP3": {
    "symbol": "TNFAIP3",
+   "file": "TNFAIP3.json",
    "ensemblGene": "ENSG00000118503",
    "chrom": "6",
    "primary": "ENST00000612899",
@@ -6536,6 +7127,7 @@
   },
   "TNFRSF14": {
    "symbol": "TNFRSF14",
+   "file": "TNFRSF14.json",
    "ensemblGene": "ENSG00000157873",
    "chrom": "1",
    "primary": "ENST00000355716",
@@ -6547,6 +7139,7 @@
   },
   "TNK2": {
    "symbol": "TNK2",
+   "file": "TNK2.json",
    "ensemblGene": "ENSG00000061938",
    "chrom": "3",
    "primary": "ENST00000672887",
@@ -6558,6 +7151,7 @@
   },
   "TOP1": {
    "symbol": "TOP1",
+   "file": "TOP1.json",
    "ensemblGene": "ENSG00000198900",
    "chrom": "20",
    "primary": "ENST00000361337",
@@ -6569,6 +7163,7 @@
   },
   "TOP2A": {
    "symbol": "TOP2A",
+   "file": "TOP2A.json",
    "ensemblGene": "ENSG00000131747",
    "chrom": "17",
    "primary": "ENST00000423485",
@@ -6580,6 +7175,7 @@
   },
   "TP53": {
    "symbol": "TP53",
+   "file": "TP53.json",
    "ensemblGene": "ENSG00000141510",
    "chrom": "17",
    "primary": "ENST00000269305",
@@ -6591,6 +7187,7 @@
   },
   "TP53BP1": {
    "symbol": "TP53BP1",
+   "file": "TP53BP1.json",
    "ensemblGene": "ENSG00000067369",
    "chrom": "15",
    "primary": "ENST00000382044",
@@ -6602,6 +7199,7 @@
   },
   "TP63": {
    "symbol": "TP63",
+   "file": "TP63.json",
    "ensemblGene": "ENSG00000073282",
    "chrom": "3",
    "primary": "ENST00000264731",
@@ -6613,6 +7211,7 @@
   },
   "TPMT": {
    "symbol": "TPMT",
+   "file": "TPMT.json",
    "ensemblGene": "ENSG00000137364",
    "chrom": "6",
    "primary": "ENST00000309983",
@@ -6624,6 +7223,7 @@
   },
   "TRAF2": {
    "symbol": "TRAF2",
+   "file": "TRAF2.json",
    "ensemblGene": "ENSG00000127191",
    "chrom": "9",
    "primary": "ENST00000247668",
@@ -6635,6 +7235,7 @@
   },
   "TRAF3": {
    "symbol": "TRAF3",
+   "file": "TRAF3.json",
    "ensemblGene": "ENSG00000131323",
    "chrom": "14",
    "primary": "ENST00000392745",
@@ -6646,6 +7247,7 @@
   },
   "TRAF7": {
    "symbol": "TRAF7",
+   "file": "TRAF7.json",
    "ensemblGene": "ENSG00000131653",
    "chrom": "16",
    "primary": "ENST00000326181",
@@ -6657,6 +7259,7 @@
   },
   "TRRAP": {
    "symbol": "TRRAP",
+   "file": "TRRAP.json",
    "ensemblGene": "ENSG00000196367",
    "chrom": "7",
    "primary": "ENST00000456197",
@@ -6668,6 +7271,7 @@
   },
   "TSC1": {
    "symbol": "TSC1",
+   "file": "TSC1.json",
    "ensemblGene": "ENSG00000165699",
    "chrom": "9",
    "primary": "ENST00000298552",
@@ -6679,6 +7283,7 @@
   },
   "TSC2": {
    "symbol": "TSC2",
+   "file": "TSC2.json",
    "ensemblGene": "ENSG00000103197",
    "chrom": "16",
    "primary": "ENST00000219476",
@@ -6690,6 +7295,7 @@
   },
   "TSHR": {
    "symbol": "TSHR",
+   "file": "TSHR.json",
    "ensemblGene": "ENSG00000165409",
    "chrom": "14",
    "primary": "ENST00000298171",
@@ -6701,6 +7307,7 @@
   },
   "TYK2": {
    "symbol": "TYK2",
+   "file": "TYK2.json",
    "ensemblGene": "ENSG00000105397",
    "chrom": "19",
    "primary": "ENST00000525621",
@@ -6712,6 +7319,7 @@
   },
   "TYMS": {
    "symbol": "TYMS",
+   "file": "TYMS.json",
    "ensemblGene": "ENSG00000176890",
    "chrom": "18",
    "primary": "ENST00000323274",
@@ -6723,6 +7331,7 @@
   },
   "U2AF1": {
    "symbol": "U2AF1",
+   "file": "U2AF1.json",
    "ensemblGene": "ENSG00000160201",
    "chrom": "21",
    "primary": "ENST00000291552",
@@ -6734,6 +7343,7 @@
   },
   "U2AF2": {
    "symbol": "U2AF2",
+   "file": "U2AF2.json",
    "ensemblGene": "ENSG00000063244",
    "chrom": "19",
    "primary": "ENST00000308924",
@@ -6745,6 +7355,7 @@
   },
   "UBR5": {
    "symbol": "UBR5",
+   "file": "UBR5.json",
    "ensemblGene": "ENSG00000104517",
    "chrom": "8",
    "primary": "ENST00000520539",
@@ -6756,6 +7367,7 @@
   },
   "UGT1A1": {
    "symbol": "UGT1A1",
+   "file": "UGT1A1.json",
    "ensemblGene": "ENSG00000241635",
    "chrom": "2",
    "primary": "ENST00000305208",
@@ -6767,6 +7379,7 @@
   },
   "UMPS": {
    "symbol": "UMPS",
+   "file": "UMPS.json",
    "ensemblGene": "ENSG00000114491",
    "chrom": "3",
    "primary": "ENST00000232607",
@@ -6778,6 +7391,7 @@
   },
   "VEGFA": {
    "symbol": "VEGFA",
+   "file": "VEGFA.json",
    "ensemblGene": "ENSG00000112715",
    "chrom": "6",
    "primary": "ENST00000672860",
@@ -6789,6 +7403,7 @@
   },
   "VHL": {
    "symbol": "VHL",
+   "file": "VHL.json",
    "ensemblGene": "ENSG00000134086",
    "chrom": "3",
    "primary": "ENST00000256474",
@@ -6800,6 +7415,7 @@
   },
   "VTCN1": {
    "symbol": "VTCN1",
+   "file": "VTCN1.json",
    "ensemblGene": "ENSG00000134258",
    "chrom": "1",
    "primary": "ENST00000369458",
@@ -6811,6 +7427,7 @@
   },
   "WAS": {
    "symbol": "WAS",
+   "file": "WAS.json",
    "ensemblGene": "ENSG00000015285",
    "chrom": "X",
    "primary": "ENST00000376701",
@@ -6822,6 +7439,7 @@
   },
   "WRN": {
    "symbol": "WRN",
+   "file": "WRN.json",
    "ensemblGene": "ENSG00000165392",
    "chrom": "8",
    "primary": "ENST00000298139",
@@ -6833,6 +7451,7 @@
   },
   "WT1": {
    "symbol": "WT1",
+   "file": "WT1.json",
    "ensemblGene": "ENSG00000184937",
    "chrom": "11",
    "primary": "ENST00000452863",
@@ -6844,6 +7463,7 @@
   },
   "XBP1": {
    "symbol": "XBP1",
+   "file": "XBP1.json",
    "ensemblGene": "ENSG00000100219",
    "chrom": "22",
    "primary": "ENST00000344347",
@@ -6855,6 +7475,7 @@
   },
   "XIAP": {
    "symbol": "XIAP",
+   "file": "XIAP.json",
    "ensemblGene": "ENSG00000101966",
    "chrom": "X",
    "primary": "ENST00000371199",
@@ -6866,6 +7487,7 @@
   },
   "XPA": {
    "symbol": "XPA",
+   "file": "XPA.json",
    "ensemblGene": "ENSG00000136936",
    "chrom": "9",
    "primary": "ENST00000375128",
@@ -6877,6 +7499,7 @@
   },
   "XPC": {
    "symbol": "XPC",
+   "file": "XPC.json",
    "ensemblGene": "ENSG00000154767",
    "chrom": "3",
    "primary": "ENST00000285021",
@@ -6888,6 +7511,7 @@
   },
   "XPO1": {
    "symbol": "XPO1",
+   "file": "XPO1.json",
    "ensemblGene": "ENSG00000082898",
    "chrom": "2",
    "primary": "ENST00000401558",
@@ -6899,6 +7523,7 @@
   },
   "XRCC2": {
    "symbol": "XRCC2",
+   "file": "XRCC2.json",
    "ensemblGene": "ENSG00000196584",
    "chrom": "7",
    "primary": "ENST00000359321",
@@ -6910,6 +7535,7 @@
   },
   "XRCC3": {
    "symbol": "XRCC3",
+   "file": "XRCC3.json",
    "ensemblGene": "ENSG00000126215",
    "chrom": "14",
    "primary": "ENST00000555055",
@@ -6921,6 +7547,7 @@
   },
   "YAP1": {
    "symbol": "YAP1",
+   "file": "YAP1.json",
    "ensemblGene": "ENSG00000137693",
    "chrom": "11",
    "primary": "ENST00000282441",
@@ -6932,6 +7559,7 @@
   },
   "YES1": {
    "symbol": "YES1",
+   "file": "YES1.json",
    "ensemblGene": "ENSG00000176105",
    "chrom": "18",
    "primary": "ENST00000314574",
@@ -6943,6 +7571,7 @@
   },
   "ZFHX3": {
    "symbol": "ZFHX3",
+   "file": "ZFHX3.json",
    "ensemblGene": "ENSG00000140836",
    "chrom": "16",
    "primary": "ENST00000268489",
@@ -6954,6 +7583,7 @@
   },
   "ZMYM3": {
    "symbol": "ZMYM3",
+   "file": "ZMYM3.json",
    "ensemblGene": "ENSG00000147130",
    "chrom": "X",
    "primary": "ENST00000314425",
@@ -6965,6 +7595,7 @@
   },
   "ZNF217": {
    "symbol": "ZNF217",
+   "file": "ZNF217.json",
    "ensemblGene": "ENSG00000171940",
    "chrom": "20",
    "primary": "ENST00000371471",
@@ -6976,6 +7607,7 @@
   },
   "ZNF703": {
    "symbol": "ZNF703",
+   "file": "ZNF703.json",
    "ensemblGene": "ENSG00000183779",
    "chrom": "8",
    "primary": "ENST00000331569",
@@ -6987,6 +7619,7 @@
   },
   "ZNRF3": {
    "symbol": "ZNRF3",
+   "file": "ZNRF3.json",
    "ensemblGene": "ENSG00000183579",
    "chrom": "22",
    "primary": "ENST00000544604",
@@ -6998,6 +7631,7 @@
   },
   "ZRSR2": {
    "symbol": "ZRSR2",
+   "file": "ZRSR2.json",
    "ensemblGene": "ENSG00000169249",
    "chrom": "X",
    "primary": "ENST00000307771",

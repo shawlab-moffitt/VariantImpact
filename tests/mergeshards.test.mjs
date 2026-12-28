@@ -7,7 +7,8 @@
  * shard that succeeded is thrown away. With an unreliable upstream a partial
  * refresh is the normal outcome, so the merge has to keep what worked.
  */
-import { describe, itAsync, eq, ok } from './harness.mjs';
+import { readFileSync } from 'node:fs';
+import { describe, it, itAsync, eq, ok } from './harness.mjs';
 import { merge, entryFor } from '../tools/merge-shards.mjs';
 import { mkdtemp, mkdir, writeFile, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -117,5 +118,28 @@ describe('Merging shards', () => {
     }
     eq(e.hasSequence, true);
     eq(e.storedNt, 5);
+  });
+});
+
+describe('The index writer matches what the loader reads', () => {
+  // The loader fetches `${CACHE_DIR}${entry.file}`. merge-shards once emitted
+  // entries without `file`, so every lookup requested ".../undefined", got a
+  // 404, and fell back to the live API. Nothing looked broken -- the site
+  // worked whenever the API was up -- while the cache went entirely unused
+  // and the pinned reference data was replaced by whatever the API served.
+  it('emits the field the loader fetches', () => {
+    const e = entryFor(rec('braf'));
+    ok(e.file, 'entryFor must emit `file`');
+    eq(e.file, 'BRAF.json', 'and it must be the name the record is written under');
+  });
+
+  it('agrees with the committed index', () => {
+    // Guards against the index on disk drifting from the loader's contract.
+    const idx = JSON.parse(readFileSync('data/genes/index.json', 'utf8'));
+    const names = Object.keys(idx.genes);
+    const missing = names.filter((k) => !idx.genes[k].file);
+    eq(missing.length, 0,
+      `${missing.length} of ${names.length} index entries lack .file ` +
+      `(first few: ${missing.slice(0, 5).join(', ')})`);
   });
 });

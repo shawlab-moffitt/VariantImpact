@@ -30,6 +30,11 @@ const ASSEMBLY = 'GRCh38';
 export function entryFor(rec) {
   return {
     symbol: rec.symbol,
+    // The loader fetches this. Leaving it out cost nothing visible -- the
+    // site fell back to the live API and looked fine -- while the whole
+    // cache went unused and the pinned reference data was quietly replaced
+    // by whatever the API served that day.
+    file: `${rec.symbol.toUpperCase()}.json`,
     ensemblGene: rec.gene.id,
     chrom: rec.gene.chrom,
     primary: rec.primary,

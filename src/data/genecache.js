@@ -59,7 +59,11 @@ export async function loadGeneRecord(symbol) {
   const entry = idx.genes[key];
   if (!entry) return null;
   try {
-    const res = await fetch(`${CACHE_DIR}${entry.file}`, { headers: { Accept: 'application/json' } });
+    // Fall back to the conventional name. An index written without `file`
+    // would otherwise disable the cache for every gene, silently, with the
+    // only symptom being that every lookup goes to the network.
+    const name = entry.file || `${key}.json`;
+    const res = await fetch(`${CACHE_DIR}${name}`, { headers: { Accept: 'application/json' } });
     if (!res.ok) return null;
     const rec = await res.json();
     if (!rec || ![1, 2].includes(rec.schemaVersion) || !rec.model) return null;
