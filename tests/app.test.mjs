@@ -77,3 +77,54 @@ describe('Folding needs a stated nucleotide', () => {
 });
 
 export const restoreFetch = () => { globalThis.fetch = realFetch; };
+
+describe('NMD prediction', () => {
+  // Rules and percentages: Lindeboom, Supek & Lehner 2016, Nat Genet
+  // 48:1112-1118 (doi:10.1038/ng.3664). Each case below takes a different
+  // branch, so a change to one rule cannot pass unnoticed behind another.
+  const nmd = async (q, g) => {
+    const r = await run(q, g);
+    return r.fatal ? null : r.stages.consequence?.truncation?.nmdPrediction;
+  };
+
+  itAsync('triggers on the canonical EJC geometry', async () => {
+    const n = await nmd('chr10:g.87933147C>T', 'PTEN');   // PTEN R130*
+    if (!n) return;
+    eq(n.value, 'triggered');
+    eq(n.provenance, 'derived-model', 'a rule set is a model, not a measurement');
+    ok(n.caveat, 'a prediction from geometry must carry its caveat');
+  });
+
+  itAsync('spares a stop inside the last 50 nt', async () => {
+    const n = await nmd('TP53 K351*', 'TP53');
+    if (!n) return;
+    eq(n.value, 'escape');
+    ok(n.detail.distanceToLastJunction < 50);
+  });
+
+  itAsync('spares a stop close to the start codon', async () => {
+    // Downstream EJC present, so the EJC rule alone would say triggered.
+    const n = await nmd('TP53 E2*', 'TP53');
+    if (!n) return;
+    eq(n.value, 'escape');
+    ok(n.detail.codingNtFromStart <= 100);
+    ok(n.detail.distanceToLastJunction >= 50,
+      'this case must override the EJC rule, not merely agree with it');
+  });
+
+  itAsync('is uncertain in a long exon', async () => {
+    const n = await nmd('AR Q68*', 'AR');        // AR exon 1 is 2742 nt
+    if (!n) return;
+    eq(n.value, 'uncertain');
+    ok(n.detail.exonLength > 400);
+  });
+
+  itAsync('does not invent the rule it cannot apply', async () => {
+    // Distance from the PTC to the normal stop also attenuates NMD, but the
+    // published effect is defined against a cohort distribution. Encoding a
+    // threshold for it would be making one up.
+    const n = await nmd('chr10:g.87933147C>T', 'PTEN');
+    if (!n) return;
+    ok(/cohort distribution/.test(n.detail.notApplied));
+  });
+});

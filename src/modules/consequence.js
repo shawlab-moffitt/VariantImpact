@@ -6,7 +6,7 @@
  * anything; it reports what the genetic code entails.
  */
 
-import { computed, annotated, unavailable } from '../core/evidence.js';
+import { computed, annotated, unavailable, derivedModel } from '../core/evidence.js';
 import { applyGenomicVariant } from '../core/transcript.js';
 import {
   translate, peptide, cdsPosToCodon, CODON_TABLE, AA1_TO_3, normalizeDNA,
@@ -197,11 +197,102 @@ export function analyseConsequence(tx, variant) {
             source: 'positional arithmetic only',
             method: 'reports geometry; does not assert an NMD outcome',
           }),
+      nmdPrediction: predictNmd({ mutTx, newStop, stopCdna, distance }),
     };
   }
 
   out.mutantTranscript = mutTx;
   return out;
+}
+
+/**
+ * Rule-based NMD prediction.
+ *
+ * The rules and their numbers are Lindeboom, Supek & Lehner 2016 (Nat Genet
+ * 48:1112-1118, doi:10.1038/ng.3664), which fitted them to 9,769 tumours
+ * with matched exome and transcriptome. The percentages below are theirs,
+ * quoted so the reader can see how far from certain each rule is.
+ *
+ * This returns a prediction, not a fact. NMD efficiency is continuous and
+ * these rules explain roughly three quarters of its non-random variance, so
+ * a verdict of "triggered" means the geometry is the kind that is usually
+ * degraded, not that this transcript is. The provenance tag says
+ * derived-model for exactly that reason.
+ *
+ * One of the paper's rules is deliberately not implemented: NMD is also less
+ * efficient for PTCs very far from the normal stop codon, but the effect is
+ * defined against the distribution across a cohort (their top 20%), and we
+ * have no cohort here. Encoding a threshold for it would be inventing one.
+ */
+function predictNmd({ mutTx, newStop, stopCdna, distance }) {
+  const rules = [];
+  let verdict;
+
+  // 1. The EJC rule. A PTC at least 50 nt upstream of the last junction
+  //    leaves an EJC in place after the pioneer round; inside the last exon
+  //    there is none to leave.
+  if (distance === null) {
+    rules.push('single-exon transcript: no downstream exon junction complex, so the ' +
+               'canonical trigger is absent');
+    verdict = 'escape';
+  } else if (distance < 50) {
+    rules.push(`premature stop is ${distance} nt from the final exon-exon junction, ` +
+               'inside the last 50 nt where no EJC remains downstream');
+    verdict = 'escape';
+  } else {
+    rules.push(`premature stop is ${distance} nt upstream of the final exon-exon ` +
+               'junction, leaving a downstream EJC (the canonical trigger)');
+    verdict = 'triggered';
+  }
+
+  // 2. Start-codon proximity. 35% vs 93% NMD efficiency within 200 nt of the
+  //    start codon vs beyond it; the first 100 coding nt are rarely targeted.
+  const codingNt = (newStop - 1) * 3;
+  if (verdict === 'triggered' && codingNt <= 100) {
+    rules.push(`but it is only ${codingNt} coding nt from the start codon, and PTCs in ` +
+               'the first 100 coding nt are rarely degraded (translation can reinitiate ' +
+               'downstream)');
+    verdict = 'escape';
+  } else if (verdict === 'triggered' && codingNt <= 200) {
+    rules.push(`but it is ${codingNt} coding nt from the start codon: within 200 nt the ` +
+               'reported efficiency falls to 35%, against 93% beyond it');
+    verdict = 'uncertain';
+  }
+
+  // 3. Long exons. 61% vs 98% efficiency for PTCs in exons over 400 nt.
+  const ex = mutTx.structure().find(
+    (e) => e.cdnaStart != null && stopCdna >= e.cdnaStart && stopCdna <= e.cdnaEnd);
+  const exLen = ex ? ex.cdnaEnd - ex.cdnaStart + 1 : null;
+  if (verdict === 'triggered' && exLen !== null && exLen > 400) {
+    rules.push(`but it lies in a ${exLen} nt exon, and efficiency falls to 61% in exons ` +
+               'over 400 nt, against 98% in shorter ones');
+    verdict = 'uncertain';
+  }
+
+  const summary = {
+    triggered: 'the geometry is the kind usually degraded',
+    escape: 'the geometry is the kind usually spared',
+    uncertain: 'the rules disagree; efficiency is reported as intermediate',
+  }[verdict];
+
+  return derivedModel(verdict, {
+    source: 'Lindeboom, Supek & Lehner 2016, Nat Genet 48:1112-1118 ' +
+            '(doi:10.1038/ng.3664), fitted to 9,769 tumours',
+    method: 'rule set applied to transcript geometry: EJC position, distance from the ' +
+            'start codon, and exon length. No sequence or expression data is used.',
+    detail: {
+      rules,
+      distanceToLastJunction: distance,
+      codingNtFromStart: codingNt,
+      exonLength: exLen,
+      notApplied: 'distance from the PTC to the normal stop codon also attenuates NMD, ' +
+                  'but the published effect is defined against a cohort distribution ' +
+                  'rather than a fixed threshold, so it is not applied here.',
+    },
+    caveat: `A prediction from geometry alone: ${summary}. The published rules explain ` +
+            'about three quarters of the non-random variance in NMD efficiency, so this ' +
+            'does not establish what happens to this transcript.',
+  });
 }
 
 function lastExonJunctionCdna(tx) {

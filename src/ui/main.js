@@ -31,6 +31,17 @@ const EXAMPLES = [
   { label: 'CD33 rs12459419 (splicing)', variant: 'chr19:g.51225221C>T', gene: 'CD33' },
   { label: 'MAPT +16C>T (hairpin)', variant: 'chr17:g.46010418C>T', gene: 'MAPT' },
   { label: 'MAPT +19C>G (rearranges)', variant: 'chr17:g.46010421C>G', gene: 'MAPT' },
+  // Premature stops, written as genomic changes rather than p. notation, so
+  // the nucleotide is stated and folding can run. All but AR Q68* lie within
+  // 200 nt of a junction; Q68* sits 1414 nt inside AR's 2742 nt first exon,
+  // so folding is correctly declined for it and it is here for the NMD
+  // long-exon rule instead.
+  { label: 'AR Q799* (NMD triggered)', variant: 'chrX:g.67721909C>T', gene: 'AR' },
+  { label: 'AR Q68* (long exon, no fold)', variant: 'chrX:g.67545348C>T', gene: 'AR' },
+  { label: 'AR R841C (lit. R840C)', variant: 'chrX:g.67722898C>T', gene: 'AR' },
+  { label: 'PTEN R130* (NMD)', variant: 'chr10:g.87933147C>T', gene: 'PTEN' },
+  { label: 'TP53 R213* (NMD)', variant: 'chr17:g.7674894G>A', gene: 'TP53' },
+  { label: 'TP53 K351* (escapes NMD)', variant: 'chr17:g.7670658T>A', gene: 'TP53' },
 ];
 
 let pipeline = null;
@@ -170,6 +181,12 @@ function renderReport(r) {
       body.push(evidenceRow('Residues lost', c.truncation.residuesLost));
       body.push(evidenceRow('Distance to last junction', c.truncation.distanceToLastJunction));
       body.push(evidenceRow('NMD geometry', c.truncation.nmdNote));
+      body.push(evidenceRow('NMD prediction', c.truncation.nmdPrediction, (v, e) =>
+        el('div', {},
+          el('div', {}, el('span', { class: `val ${v === 'triggered' ? 'neg' : ''}` }, v)),
+          el('ul', { class: 'method' },
+            ...(e.detail.rules || []).map((r) => el('li', {}, r))),
+          el('div', { class: 'reason' }, e.caveat))));
     }
     if (tx) body.push(exonTrack(tx, r.variant?.pos));
     const wtP = c.protein?.wild?.value, mutP = c.protein?.mutant?.value;
