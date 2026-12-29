@@ -46,6 +46,14 @@ header.top .tagline { color: var(--ink-2); font-size: 14px; margin: 0; max-width
 }
 .notice strong { color: var(--ink); font-weight: 600; }
 
+/* ---------- walkthrough video ---------- */
+.walkthrough { margin-top: 10px; font-size: 14px; }
+.walkthrough summary { cursor: pointer; color: var(--accent); font-weight: 600; width: fit-content; }
+.walkthrough video {
+  display: block; width: 100%; height: auto; margin-top: 10px;
+  border: 1px solid var(--line); border-radius: 8px;
+}
+
 /* ---------- input ---------- */
 .controls {
   background: var(--surface); border: 1px solid var(--line); border-radius: 8px;

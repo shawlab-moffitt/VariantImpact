@@ -1,0 +1,79 @@
+WEBVTT
+
+00:00.400 --> 00:02.701
+What does a single mutation actually change?
+
+00:02.981 --> 00:06.012
+VariantImpact is an open-source tool from the Shaw
+
+00:06.012 --> 00:09.225
+Lab at Moffitt Cancer Center that helps you find out.
+
+00:10.100 --> 00:12.990
+It runs in your browser, so there's nothing to install.
+
+00:13.270 --> 00:17.447
+Type a variant, such as BRAF V600E, and click Analyse.
+
+00:18.300 --> 00:20.590
+It works through the transcript, the protein,
+
+00:20.590 --> 00:22.727
+the structure, and published variant data.
+
+00:23.600 --> 00:29.542
+Here, one base change in exon 15 swaps valine for glutamate at position 600.
+
+00:30.400 --> 00:33.168
+Residue 600 sits in the kinase domain.
+
+00:33.448 --> 00:36.236
+UniProt's curated record says this mutation
+
+00:36.236 --> 00:38.569
+leaves the kinase constantly active.
+
+00:39.433 --> 00:42.361
+For the structure, it looks for a real experiment first.
+
+00:42.641 --> 00:47.567
+Here is residue 600 in the normal protein, with its close neighbors in orange.
+
+00:48.433 --> 00:50.187
+The report explains that choice,
+
+00:50.187 --> 00:52.926
+and links to structures of the mutant protein too.
+
+00:53.800 --> 00:58.622
+As for splicing, this change is 57 bases from the nearest exon junction,
+
+00:58.622 --> 01:02.172
+so nearby splice signals are unlikely to be affected.
+
+01:03.033 --> 01:07.250
+AlphaMissense scores this change 0.99, likely pathogenic,
+
+01:07.250 --> 01:10.431
+but the report puts curated evidence first.
+
+01:11.300 --> 01:15.092
+In one cohort of almost eleven thousand tumor samples,
+
+01:15.092 --> 01:19.306
+residue 600 is the most frequently mutated position in BRAF.
+
+01:20.167 --> 01:23.369
+Every value carries a tag that shows where it came from.
+
+01:23.649 --> 01:25.769
+And when there's no trustworthy source,
+
+01:25.769 --> 01:29.247
+as with folding stability, the tool says so instead of guessing.
+
+01:30.100 --> 01:34.636
+VariantImpact is for research use only, not for clinical interpretation.
+
+01:34.916 --> 01:36.979
+Try your own variant at the link on screen.
