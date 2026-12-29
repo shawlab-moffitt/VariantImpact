@@ -155,17 +155,19 @@ export function domainTrack(features, proteinLength, position, { width = 760 } =
   const rows = GROUP_ORDER.filter((g) => features.some((f) => f.group === g));
   const rowH = 20, top = 26;
   const height = top + rows.length * rowH + 30;
-  const pad = 14, innerW = width - pad * 2;
-  const x = (p) => pad + ((p - 1) / Math.max(1, proteinLength - 1)) * innerW;
+  // The row names get a column of their own. Drawn over the track they had to
+  // be cut to four letters, and a band starting at residue 1 still hid them.
+  const gutter = 78, pad = 14, innerW = width - gutter - pad;
+  const x = (p) => gutter + ((p - 1) / Math.max(1, proteinLength - 1)) * innerW;
 
   const kids = [
-    svgEl('rect', { x: pad, y: top - 8, width: innerW, height: 6, rx: 3, class: 'backbone' }),
+    svgEl('rect', { x: gutter, y: top - 8, width: innerW, height: 6, rx: 3, class: 'backbone' }),
   ];
 
   rows.forEach((g, i) => {
     const y = top + i * rowH + 4;
     kids.push(svgEl('text', { x: 2, y: y + 9, class: 'group-label' },
-      document.createTextNode(g.slice(0, 4))));
+      document.createTextNode(g)));
     for (const f of features.filter((ff) => ff.group === g)) {
       const s = f.start ?? f.position, e2 = f.end ?? f.position;
       if (s === null || e2 === null) continue;
@@ -187,7 +189,7 @@ export function domainTrack(features, proteinLength, position, { width = 760 } =
     kids.push(svgEl('text', { x: vx, y: height - 10, class: 'axis', 'text-anchor': 'middle' },
       document.createTextNode(String(position))));
   }
-  kids.push(svgEl('text', { x: pad, y: height - 10, class: 'axis' }, document.createTextNode('1')));
+  kids.push(svgEl('text', { x: gutter, y: height - 10, class: 'axis' }, document.createTextNode('1')));
   kids.push(svgEl('text', { x: width - pad, y: height - 10, class: 'axis', 'text-anchor': 'end' },
     document.createTextNode(`${proteinLength} aa`)));
 

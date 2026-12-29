@@ -637,6 +637,20 @@ if (fail) process.exitCode = 1;
     if (bands.length !== 2) throw new Error(`${bands.length} bands drawn, expected 2`);
   });
 
+  t('names each row in full, clear of the bands', () => {
+    const svg = domainTrack([
+      { type: 'Region', group: 'domain', start: 1, end: 38, description: '' },
+      { type: 'Modified residue', group: 'modification', start: 2, end: 2, description: '' },
+    ], 766, 600);
+    const labels = [...svg.querySelectorAll('.group-label')];
+    const names = labels.map((l) => l.textContent).join();
+    if (names !== 'domain,modification') throw new Error(`got ${names}`);
+    // 9 px monospace runs to about 5.4 px a letter.
+    const right = Math.max(...labels.map((l) => Number(l.getAttribute('x')) + l.textContent.length * 5.5));
+    const left = Math.min(...[...svg.querySelectorAll('.feat')].map((b) => Number(b.getAttribute('x'))));
+    if (left < right) throw new Error(`a band starts at ${left}, under a label ending at ${right}`);
+  });
+
   t('highlights no band for a residue outside every feature', () => {
     const svg = domainTrack([p53[1]], 393, 50);   // 50 is outside 102-292
     if (svg.querySelectorAll('.feat-hit').length) throw new Error('50 is not in 102-292');
