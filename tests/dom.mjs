@@ -565,3 +565,80 @@ if (fail) process.exitCode = 1;
     if (!/none annotated/.test(featureList([]).textContent)) throw new Error('empty case');
   });
 }
+
+// ---- the domain the mutation sits in ---------------------------------
+{
+  const { featureList, domainTrack } = await import('../src/ui/render.js');
+  // TP53 R175, as the report shows it: everything listed contains 175, so
+  // span is what separates them.
+  const p53 = [
+    { type: 'CHAIN', group: 'chain', start: 1, end: 393, description: 'Cellular tumor antigen p53' },
+    { type: 'DNA BINDING', group: 'site', start: 102, end: 292, description: '',
+      hasExperimentalEvidence: true },
+    { type: 'REGION', group: 'domain', start: 113, end: 236, description: 'Required for interaction with FBXO42' },
+    { type: 'NATURAL VARIANT', group: 'variant', start: 175, end: 175,
+      description: 'in LFS; dbSNP:rs28934578' },
+  ];
+
+  t('puts the narrowest feature first', () => {
+    const rows = [...featureList(p53, { position: 175 }).querySelectorAll('.featrow')];
+    const types = rows.map((r) => r.querySelector('.feattype').textContent);
+    eqArr(types[0], 'NATURAL VARIANT');
+    eqArr(types[types.length - 1], 'CHAIN');
+    function eqArr(a, b) { if (a !== b) throw new Error(`${a} !== ${b}`); }
+  });
+
+  t('marks every feature the residue falls inside', () => {
+    const rows = featureList(p53, { position: 175 });
+    if (rows.querySelectorAll('.featrow.hit').length !== 4) {
+      throw new Error('all four contain residue 175');
+    }
+  });
+
+  t('shows where in a wide feature the residue lies', () => {
+    const rows = featureList(p53, { position: 175 });
+    const dna = [...rows.querySelectorAll('.featrow')]
+      .find((r) => r.querySelector('.feattype').textContent === 'DNA BINDING');
+    const pos = dna.querySelector('.featpos');
+    // 175 is the 74th residue of 102-292, which is 191 long.
+    if (pos.textContent !== '74/191') throw new Error(`got ${pos.textContent}`);
+    const mark = dna.querySelector('.featwhere-mark');
+    const pct = Number(/left:([\d.]+)%/.exec(mark.getAttribute('style'))[1]);
+    if (!(pct > 37 && pct < 40)) throw new Error(`mark at ${pct}%, expected ~38%`);
+  });
+
+  t('does not draw a position bar for a single-residue feature', () => {
+    const rows = featureList(p53, { position: 175 });
+    const nv = [...rows.querySelectorAll('.featrow')]
+      .find((r) => r.querySelector('.feattype').textContent === 'NATURAL VARIANT');
+    if (nv.querySelector('.featwhere')) throw new Error('175-175 has no inside to show');
+  });
+
+  t('marks nothing when no residue is given', () => {
+    const rows = featureList(p53);
+    if (rows.querySelectorAll('.featrow.hit').length) throw new Error('no position, no hit');
+  });
+
+  t('highlights the containing bands in the track too', () => {
+    // The track draws only domain, topology, site and modification groups,
+    // so of the four features here it shows two: DNA BINDING (site) and
+    // REGION (domain). CHAIN and NATURAL VARIANT are not drawn at all.
+    const svg = domainTrack(p53, 393, 175);
+    const hits = svg.querySelectorAll('.feat.feat-hit');
+    if (hits.length !== 2) throw new Error(`${hits.length} highlighted bands, expected 2`);
+  });
+
+  t('the track leaves out groups it does not draw', () => {
+    // Worth pinning: a reader comparing the track with the list below it
+    // will not find the NATURAL VARIANT rows there, and that is by design
+    // rather than a dropped feature.
+    const svg = domainTrack(p53, 393, 175);
+    const bands = svg.querySelectorAll('.feat');
+    if (bands.length !== 2) throw new Error(`${bands.length} bands drawn, expected 2`);
+  });
+
+  t('highlights no band for a residue outside every feature', () => {
+    const svg = domainTrack([p53[1]], 393, 50);   // 50 is outside 102-292
+    if (svg.querySelectorAll('.feat-hit').length) throw new Error('50 is not in 102-292');
+  });
+}

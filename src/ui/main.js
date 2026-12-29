@@ -208,7 +208,7 @@ function renderReport(r) {
     // paragraph of prose in which the reader had to find the range, the
     // description and the dbSNP id by eye.
     p2.push(evidenceRow('Features at this residue', r.stages.domains,
-      (v) => featureList(v)));
+      (v) => featureList(v, { position: c.proteinChange.detail.position })));
   }
   if (r.stages.allFeatures && r.uniprot && c?.proteinChange) {
     // Membrane topology first, when there is any: the flat feature track puts

@@ -172,7 +172,8 @@ export function domainTrack(features, proteinLength, position, { width = 760 } =
       const xa = x(s), xb = x(e2);
       kids.push(svgEl('rect', {
         x: xa, y, width: Math.max(2, xb - xa), height: 12, rx: 2,
-        class: `feat feat-${g}${f.hasExperimentalEvidence ? ' feat-exp' : ''}`,
+        class: `feat feat-${g}${f.hasExperimentalEvidence ? ' feat-exp' : ''}` +
+               `${position != null && position >= s && position <= e2 ? ' feat-hit' : ''}`,
       }, svgEl('title', {}, document.createTextNode(
         `${f.type} ${s}${e2 !== s ? '-' + e2 : ''}: ${f.description || '(no description)'}` +
         `${f.evidence ? `\nEvidence: ${f.evidence}` : ''}`))));
@@ -587,21 +588,53 @@ export function localizationFigure(locations, { width = 420 } = {}) {
 
 const DBSNP = /dbSNP:(rs\d+)/g;
 
-/** One row per feature: type and range, then description, then any rsIDs. */
-export function featureList(features) {
+/**
+ * One row per feature, narrowest first.
+ *
+ * Every feature listed contains the residue, so "contains the variant" marks
+ * nothing. What distinguishes them is span: CHAIN 1-393 contains residue 175
+ * trivially, DNA BINDING 102-292 says something. Ordering by width puts the
+ * informative features at the top, and each row says where in its range the
+ * residue falls, so the mutation's place inside the domain is visible rather
+ * than inferred from two numbers.
+ */
+export function featureList(features, { position = null } = {}) {
   if (!features || !features.length) {
     return el('div', { class: 'muted' }, 'none annotated at this residue');
   }
+  const span = (f) => (f.end ?? f.start) - (f.start ?? 0);
+  const ordered = [...features].sort((a, b) => span(a) - span(b));
+
   const wrap = el('div', { class: 'featlist' });
-  for (const f of features) {
-    const range = f.start === f.end ? `${f.start}` : `${f.start}\u2013${f.end}`;
+  for (const f of ordered) {
+    const start = f.start, end = f.end ?? f.start;
+    const range = start === end ? `${start}` : `${start}\u2013${end}`;
     const rsids = [...String(f.description || '').matchAll(DBSNP)].map((m) => m[1]);
     const text = String(f.description || '')
       .replace(/;?\s*dbSNP:rs\d+/g, '').replace(/\s+;/g, ';').trim();
-    const row = el('div', { class: `featrow feat-${f.group || 'other'}` },
+
+    const inside = position != null && start != null && position >= start && position <= end;
+    const wide = end > start;
+    const row = el('div', {
+      class: `featrow feat-${f.group || 'other'}${inside ? ' hit' : ''}` +
+             `${inside && wide ? ' hit-wide' : ''}`,
+    },
       el('span', { class: 'feattype' }, f.type),
       el('span', { class: 'featrange' }, range),
       el('span', { class: 'featdesc' }, text || '(no description)'));
+
+    // Where in the feature the residue lies, for a feature wide enough for
+    // that to mean anything. A bar is easier to read than two numbers.
+    if (inside && wide) {
+      const frac = (position - start) / (end - start);
+      const bar = el('span', { class: 'featwhere', title:
+        `residue ${position} of ${start}\u2013${end}` });
+      bar.appendChild(el('span', { class: 'featwhere-mark',
+        style: `left:${(frac * 100).toFixed(1)}%` }));
+      row.appendChild(bar);
+      row.appendChild(el('span', { class: 'featpos' },
+        `${position - start + 1}/${end - start + 1}`));
+    }
     for (const rs of rsids) row.appendChild(el('span', { class: 'featrs' }, rs));
     if (f.hasExperimentalEvidence) {
       row.appendChild(el('span', { class: 'featexp', title: f.evidence || '' }, 'experimental'));
