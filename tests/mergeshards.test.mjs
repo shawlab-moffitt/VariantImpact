@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, itAsync, eq, ok } from './harness.mjs';
 import { merge, entryFor } from '../tools/merge-shards.mjs';
+import { parseVariantId, parsePhenotypeId } from '../tools/build-sqtl-table.mjs';
 import { mkdtemp, mkdir, writeFile, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -141,5 +142,28 @@ describe('The index writer matches what the loader reads', () => {
     eq(missing.length, 0,
       `${missing.length} of ${names.length} index entries lack .file ` +
       `(first few: ${missing.slice(0, 5).join(', ')})`);
+  });
+});
+
+describe('GTEx sQTL identifiers', () => {
+  it('parses a GTEx variant id', () => {
+    const v = parseVariantId('chr19_51225221_C_T_b38');
+    eq(v.chrom, 'chr19'); eq(v.pos, 51225221); eq(v.ref, 'C'); eq(v.alt, 'T'); eq(v.build, 'b38');
+  });
+
+  it('refuses an id it cannot parse rather than guessing', () => {
+    eq(parseVariantId('rs12459419'), null);
+    eq(parseVariantId('chr19_notanumber_C_T'), null);
+  });
+
+  it('parses an intron phenotype id and its gene', () => {
+    const p = parsePhenotypeId('chr17:46010310:46010402:clu_123:ENSG00000186868.15');
+    eq(p.chrom, 'chr17'); eq(p.start, 46010310); eq(p.end, 46010402);
+    eq(p.gene, 'ENSG00000186868', 'the version suffix must be stripped for the join');
+  });
+
+  it('keeps an unparseable phenotype id intact', () => {
+    const p = parsePhenotypeId('something_else');
+    eq(p.gene, null); eq(p.raw, 'something_else');
   });
 });

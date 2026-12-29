@@ -11,3 +11,6 @@ version.json
 # Raw ENCODE eCLIP download: hundreds of files, ~9 GB. Processed into a
 # sparse table under data/rbp/; the raw set is never committed.
 data/eCLIP/
+
+# Raw GTEx sQTL download: multi-GB. Reduced into data/sqtl/; never committed.
+data/GTEx/
