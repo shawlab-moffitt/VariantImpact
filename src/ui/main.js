@@ -227,11 +227,19 @@ function renderReport(r) {
   }
   const st = r.stages.structure || {};
   if (st.available) p2.push(evidenceRow('Structure', st.available));
+  if (st.choice) p2.push(evidenceRow('Structure used', st.choice, (v, e) =>
+    el('div', {}, el('span', { class: 'val' }, v),
+      el('div', { class: 'reason' }, e.detail.caveat))));
   if (st.residue) p2.push(evidenceRow('Residue in structure', st.residue));
-  if (st.confidence) p2.push(evidenceRow('Model confidence', st.confidence, (v) =>
-    v.experimental ? `experimental structure (B-factor ${round(v.bFactor, 1)})`
-                   : `pLDDT ${round(v.plddt, 1)} — ${v.band}`));
-  if (st.contacts && !isUnavailable(st.contacts)) {
+  if (st.confidence) p2.push(evidenceRow(
+    st.confidence.value?.experimental ? 'Experiment' : 'Model confidence', st.confidence, (v) =>
+      v.experimental
+        ? [v.method, v.resolution ? `${v.resolution} \u00c5 resolution` : null,
+           `B-factor ${round(v.bFactor, 1)} at this residue`].filter(Boolean).join(', ')
+        : `pLDDT ${round(v.plddt, 1)} — ${v.band}`));
+  if (st.contacts && isUnavailable(st.contacts)) {
+    p2.push(evidenceRow('Contacts within 5 \u00c5', st.contacts));
+  } else if (st.contacts) {
     p2.push(evidenceRow('Contacts within 5 \u00c5', st.contacts, (v, e) =>
       `${v.length} residues (${e.detail.nonLocalCount} non-local, ` +
       `${e.detail.localCount} backbone-adjacent)`));
@@ -253,6 +261,11 @@ function renderReport(r) {
     }
   }
   if (st.neighbourCount) p2.push(evidenceRow('Neighbour count (10 \u00c5)', st.neighbourCount));
+  if (st.variantStructures) p2.push(evidenceRow('Structures of the variant', st.variantStructures, (v) =>
+    el('div', {}, v.slice(0, 8).map((x) =>
+      el('a', { href: `https://www.rcsb.org/structure/${x.id}`, target: '_blank', rel: 'noopener', class: 'val' },
+        `${x.id}${x.resolution ? ` (${x.resolution} \u00c5)` : ''}  `)),
+      v.length > 8 ? el('span', { class: 'muted' }, `and ${v.length - 8} more`) : null)));
   if (st.ddG) p2.push(evidenceRow('Folding stability \u0394\u0394G', st.ddG));
   if (st.surfaceExpression) p2.push(evidenceRow('Surface expression', st.surfaceExpression));
   if (r.structureText) {
@@ -280,7 +293,7 @@ function renderReport(r) {
           : 'Load 3D viewer (Mol*, ~3 MB)')));
   }
   out.append(section('Phase 2 — Protein domains and 3D structure',
-    'Annotations are copied from UniProt; geometry is measured on the loaded coordinates. Folding stability and surface expression are refused because no benchmarked predictor is bundled.',
+    'Annotations are copied from UniProt. Geometry is measured on an experimental structure when one resolves this residue, and on an AlphaFold prediction otherwise. Folding stability and surface expression are refused because no benchmarked predictor is bundled.',
     p2));
 
   // ---------- Phase 3 ----------
@@ -489,11 +502,32 @@ function renderReport(r) {
 
   // ---------- pathogenicity and curated knowledge ----------
   const p5a = [];
+  p5a.push(evidenceRow('Curated variants at this residue', r.stages.curatedVariants, (v, e) =>
+    el('div', {},
+      el('div', { class: 'method' }, e.detail.interpretation),
+      ...v.map((rec) => el('div', { class: 'seqcmp' },
+        el('div', {},
+          el('span', { class: 'val' },
+            `${rec.from}${rec.position}${rec.to.join('/')}`),
+          rec.isThisVariant
+            ? el('span', { class: 'chip chip-annotated' }, 'this variant') : null,
+          rec.dbSnp ? el('span', { class: 'method' }, ` ${rec.dbSnp}`) : null),
+        el('div', { class: 'reason' }, rec.description),
+        rec.citations.length
+          ? el('ul', { class: 'sources' }, rec.citations.map((c) =>
+              el('li', {}, el('a', { href: c.url, target: '_blank', rel: 'noopener' },
+                c.title ? `${c.title}` : `PMID ${c.pmid}`),
+                c.journal ? el('span', { class: 'muted' }, ` — ${c.journal}${c.year ? ' ' + c.year : ''}`) : null)))
+          : el('div', { class: 'muted' }, 'no citation recorded for this record'))))));
+
   p5a.push(evidenceRow('AlphaMissense score', r.stages.alphaMissense, (v, e) =>
     el('div', {},
       el('span', { class: `val ${v >= 0.564 ? 'neg' : 'pos'}` },
         `${round(v, 4)} — ${e.detail.classLabel}`),
       el('div', { class: 'method' }, e.detail.classNote),
+      r.stages.curatedVariants?.detail?.exactMatch
+        ? el('div', { class: 'reason' },
+            'UniProt curates this exact substitution above. Weigh that before this score.') : null,
       el('div', { class: 'reason' }, e.detail.caveat),
       el('div', { class: 'method' }, `Licence: ${e.detail.licence}`))));
 
@@ -568,24 +602,6 @@ function renderReport(r) {
       el('span', { class: 'val' }, e.detail.interpretation),
       el('div', { class: 'method' }, e.detail.scope))));
 
-  p5a.push(evidenceRow('Curated variants at this residue', r.stages.curatedVariants, (v, e) =>
-    el('div', {},
-      el('div', { class: 'method' }, e.detail.interpretation),
-      ...v.map((rec) => el('div', { class: 'seqcmp' },
-        el('div', {},
-          el('span', { class: 'val' },
-            `${rec.from}${rec.position}${rec.to.join('/')}`),
-          rec.isThisVariant
-            ? el('span', { class: 'chip chip-annotated' }, 'this variant') : null,
-          rec.dbSnp ? el('span', { class: 'method' }, ` ${rec.dbSnp}`) : null),
-        el('div', { class: 'reason' }, rec.description),
-        rec.citations.length
-          ? el('ul', { class: 'sources' }, rec.citations.map((c) =>
-              el('li', {}, el('a', { href: c.url, target: '_blank', rel: 'noopener' },
-                c.title ? `${c.title}` : `PMID ${c.pmid}`),
-                c.journal ? el('span', { class: 'muted' }, ` — ${c.journal}${c.year ? ' ' + c.year : ''}`) : null)))
-          : el('div', { class: 'muted' }, 'no citation recorded for this record'))))));
-
   if (r.stages.searchLinks) {
     p5a.push(evidenceRow('Look it up yourself', r.stages.searchLinks, (v, e) =>
       el('div', {},
@@ -595,7 +611,7 @@ function renderReport(r) {
   }
 
   out.append(section('Pathogenicity and published evidence',
-    'AlphaMissense is a benchmarked model and is reported as such. The curated variants below are UniProt\u2019s own annotations with the papers its curators cited \u2014 not a keyword search.',
+    'Curated evidence comes first: UniProt\u2019s own annotations with the papers its curators cited, not a keyword search. AlphaMissense is a benchmarked model and is reported as such.',
     p5a));
 
   // ---------- mutation landscape (third-party embed) ----------

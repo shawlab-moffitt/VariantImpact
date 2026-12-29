@@ -25,8 +25,9 @@
 
   <div class="notice">
     <strong>Reading this tool correctly.</strong>
-    Reference data is fetched live from Ensembl, UniProt and AlphaFold DB; nothing
-    biological is bundled with the page. Values are tagged <em>Computed</em> (deterministic),
+    Gene models come from this site's dated copy of Ensembl, or live from Ensembl for a
+    gene not in it. Protein annotation and structures are fetched live from UniProt, the
+    PDB and AlphaFold DB. Values are tagged <em>Computed</em> (deterministic),
     <em>Annotated</em> (copied from a database), <em>Motif match</em> (a sequence pattern only),
     <em>Derived model</em> (fitted here, from sites you can see) or <em>Model inference</em>
     (a pretrained model). Quantities with no trustworthy source — folding ΔΔG, surface
@@ -69,6 +70,7 @@
     <p>
       Data sources: <a href="https://rest.ensembl.org">Ensembl REST</a> (GRCh38 transcript
       models and sequence), <a href="https://rest.uniprot.org">UniProt</a> (protein features),
+      <a href="https://www.rcsb.org">RCSB PDB</a> (experimental structures),
       <a href="https://alphafold.ebi.ac.uk">AlphaFold DB</a> (predicted structures).
       Protein language model: ESM-2 (Meta AI, MIT licence) via
       <a href="https://huggingface.co/docs/transformers.js">Transformers.js</a>.

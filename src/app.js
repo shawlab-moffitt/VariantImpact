@@ -18,7 +18,8 @@ import {
   extractSpliceSites, MIN_TRAINING_SITES,
 } from './modules/splice.js';
 import { loadMotifRules, analysePTM } from './modules/ptm.js';
-import { analyseStructure } from './modules/structure.js';
+import * as rcsb from './data/rcsb.js';
+import { analyseStructure, structureChoice, variantStructures } from './modules/structure.js';
 import { scoreSubstitution } from './modules/esm.js';
 import * as alphamissense from './data/alphamissense.js';
 import { curatedVariants, searchLinks } from './modules/literature.js';
@@ -483,15 +484,38 @@ export class Pipeline {
     if (entry && change && report.sequenceReconciliation?.provenance !== 'unavailable') {
       try {
         this.step('structure', 'running', entry.accession);
-        const af = await structureData.fetchAlphaFoldMeta(entry.accession);
-        const pdbText = await structureData.fetchStructureText(af.pdbUrl);
-        report.structureMeta = af;
-        report.structureText = pdbText;
-        report.stages.structure = analyseStructure(pdbText, change,
-          { source: af.source, isPredicted: true });
+        // A measured structure first; the predicted model is the fallback.
+        let exp = null, expError = null;
+        try {
+          exp = await rcsb.chooseExperimental({
+            pdbRefs: entry.pdb, accession: entry.accession, sequence: entry.sequence, change,
+          });
+        } catch (e) { expError = e.message.replace(/(:| from)?\s*https?:\S+/g, ''); }
+
+        if (exp?.chosen) {
+          const c = exp.chosen;
+          report.structureMeta = { entryId: `${c.id} chain ${c.chain}`, source: c.source };
+          report.structureText = c.pdbText;
+          report.stages.structure = analyseStructure(c.pdbText, change, {
+            source: c.source, isPredicted: false,
+            experiment: { id: c.id, method: c.method, resolution: c.resolution, chain: c.chain },
+          });
+          report.stages.structure.choice = structureChoice(exp, null);
+        } else {
+          const af = await structureData.fetchAlphaFoldMeta(entry.accession);
+          const pdbText = await structureData.fetchStructureText(af.pdbUrl);
+          report.structureMeta = af;
+          report.structureText = pdbText;
+          report.stages.structure = analyseStructure(pdbText, change,
+            { source: af.source, isPredicted: true });
+          report.stages.structure.choice = structureChoice(exp, af, expError);
+        }
         const r = report.stages.structure;
+        if (exp && change.to && change.to !== '*') r.variantStructures = variantStructures(exp, change);
         this.step('structure', r.residue && !r.residue.reason ? 'ok' : 'warning',
-          r.residue?.reason || `${af.entryId}: ${r.contacts?.value?.length ?? 0} contacts within 5 \u00c5`);
+          r.residue?.reason || `${report.structureMeta.entryId}: ` + (r.contacts?.reason
+            ? 'contacts withheld, very low model confidence'
+            : `${r.contacts?.value?.length ?? 0} contacts within 5 \u00c5`));
       } catch (e) {
         report.stages.structure = { available: unavailable(`structure unavailable: ${e.message}`) };
         this.step('structure', 'failed', e.message);

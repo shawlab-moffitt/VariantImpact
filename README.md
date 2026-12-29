@@ -96,9 +96,26 @@ and asserts it reconstructs the *same* CDS and protein.
 ### Phase 2 — Domains and 3D structure
 
 UniProt features are grouped (domain / topology / site / modification) and drawn
-as a track; structures come from AlphaFold DB with per-residue pLDDT read from
-the B-factor column, banded at the published cut-points. Contacts within 5 Å and
-a 10 Å neighbour count are measured on the real coordinates.
+as a track. Contacts within 5 Å and a 10 Å neighbour count are measured on
+coordinates.
+
+**A measured structure is preferred to a predicted one.** `src/data/rcsb.js`
+asks the RCSB index about the protein's PDB entries, best resolution first, and
+uses one only if the residue was resolved, is wild type, and sits at 3.5 Å or
+better. Having entries is not enough: flexible loops are often missing from the
+coordinates, and many constructs are engineered. Among entries within 1 Å of the
+best resolution, the most complete one around the residue is used, then the one
+with the fewest substitutions. The chosen chain is renumbered
+to UniProt from its own DBREF records, shifted if UniProt has revised the
+sequence since (as it did for AR), and rejected if the result does not
+reproduce the UniProt sequence. Ligands, waters and partner chains are not
+counted, and the report says so. Entries that resolve the *variant* residue are
+listed with links.
+
+AlphaFold DB is the fallback, and the report states why it was needed. Its pLDDT
+is read from the B-factor column and banded at the published cut-points. **Below
+pLDDT 50 the contact list and neighbour count are withheld**, because the model
+does not claim to know where the residue is.
 
 **Numbering is cross-checked before any geometry is reported.** If residue *n*
 of the structure is not the residue the variant claims, every structural result
@@ -197,7 +214,8 @@ src/
     http.js           fetch with explicit failures + IndexedDB cache
     ensembl.js        transcript models and genomic sequence (GRCh38)
     uniprot.js        protein features, PDB cross-references
-    structure.js      AlphaFold/RCSB fetch, PDB parsing, contact geometry
+    rcsb.js           choice of experimental structure, UniProt renumbering
+    structure.js      AlphaFold fetch, PDB parsing, contact geometry
   modules/
     consequence.js    Phase 1
     structure.js      Phase 2
@@ -277,6 +295,7 @@ requested length, and the stored protein length must match. Loci above
 
 Reference data is fetched from [Ensembl REST](https://rest.ensembl.org),
 [UniProt](https://rest.uniprot.org) and
+[RCSB PDB](https://www.rcsb.org),
 [AlphaFold DB](https://alphafold.ebi.ac.uk) — all public, CORS-enabled and
 key-free. **Nothing biological is bundled with the page**, which is deliberate:
 bundling would have meant writing sequence data I could not verify. Responses
@@ -357,6 +376,9 @@ and is reported separately so it is not misread.
 - UniProt residue numbering follows the canonical isoform. If the chosen
   transcript translates to a different sequence, the app says so and withholds
   structural results rather than mapping across isoforms.
+- One structure is one state. A flexible loop can sit differently in another
+  entry, so contacts from a single experiment are not the only answer.
+- Entries too large for the PDB file format are skipped; mmCIF is not parsed.
 - Phases 5–7 of the original plan (membrane trafficking, intrinsic activity,
   integrated mechanistic interpretation) are **not implemented**, because they
   have no validated models behind them. The refusal fields in Phase 2 mark
@@ -374,7 +396,7 @@ terms it came with, and those terms are not all alike:
 | ESM-2 weights | MIT (Meta AI) — usable here |
 | AlphaMissense table | CC BY-NC-SA 4.0 — **non-commercial only** |
 | Illumina SpliceAI2 | restricts use in public prediction tools — which is why `scoreWithOnnxModel()` refuses rather than falling back |
-| Ensembl, UniProt, AlphaFold DB, gnomAD, cBioPortal | each source's own terms; records are cached verbatim, not modified |
+| Ensembl, UniProt, RCSB PDB, AlphaFold DB, gnomAD, cBioPortal | each source's own terms; records are cached verbatim, not modified |
 
 A permissive licence on this repository cannot relicense any of those, and
 the third BSD clause cuts the other way too: nothing here grants the right

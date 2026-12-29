@@ -10,6 +10,7 @@
 import { annotated, computed, unavailable } from '../core/evidence.js';
 import {
   parsePDBAtoms, plddtByResidue, plddtBand, residueContacts, neighbourCount,
+  MIN_PLDDT_FOR_GEOMETRY,
 } from '../data/structure.js';
 import { AA1_TO_3 } from '../core/seq.js';
 
@@ -22,7 +23,8 @@ const THREE_TO_ONE_LOCAL = {
 /**
  * @param {string} pdbText
  * @param {Object} change  { position, from, to }
- * @param {Object} meta    { source, isPredicted }
+ * @param {Object} meta    { source, isPredicted, experiment }
+ *   experiment { id, method, resolution, chain } when the structure is measured
  */
 export function analyseStructure(pdbText, change, meta = {}) {
   const out = {};
@@ -84,15 +86,27 @@ export function analyseStructure(pdbText, change, meta = {}) {
       : unavailable('no pLDDT value for this residue');
   } else {
     out.confidence = annotated(
-      { experimental: true, bFactor: plddt },
+      { experimental: true, bFactor: plddt, ...(meta.experiment || {}) },
       { source: meta.source || 'experimental structure',
-        method: 'B-factor of the CA atom (crystallographic, not a confidence score)' }
+        method: 'method and resolution as deposited. The B-factor is that of the CA ' +
+          'atom: it reflects how mobile or poorly ordered the atom is and is not a ' +
+          'confidence score' }
     );
   }
+  const scope = meta.experiment
+    ? '. Measured within one protein chain: ligands, waters and partner chains are not counted'
+    : '';
 
   // --- geometry ---
+  const tooUncertain = meta.isPredicted && Number.isFinite(plddt) && plddt < MIN_PLDDT_FOR_GEOMETRY
+    ? `withheld: AlphaFold's confidence at residue ${pos} is pLDDT ${plddt.toFixed(1)}, below ` +
+      `${MIN_PLDDT_FOR_GEOMETRY}. The model does not claim to know where this residue sits, so ` +
+      `distances measured from it would not be evidence of anything.`
+    : null;
   const contacts = residueContacts(atoms, pos, { cutoff: 5.0 });
-  if (contacts === null) {
+  if (tooUncertain) {
+    out.contacts = unavailable(tooUncertain);
+  } else if (contacts === null) {
     out.contacts = unavailable('no heavy atoms found for this residue');
   } else {
     const nonLocal = contacts.filter((c) => !c.isLocal);
@@ -100,7 +114,7 @@ export function analyseStructure(pdbText, change, meta = {}) {
       source: meta.source || 'loaded structure file',
       method:
         'residues with any heavy atom within 5.0 \u00c5 of any heavy atom of the ' +
-        'target residue',
+        'target residue' + scope,
       detail: {
         cutoffAngstrom: 5.0, count: contacts.length,
         localCount: contacts.length - nonLocal.length, nonLocalCount: nonLocal.length,
@@ -118,12 +132,12 @@ export function analyseStructure(pdbText, change, meta = {}) {
   }
 
   const nb = neighbourCount(atoms, pos, { radius: 10 });
-  out.neighbourCount = nb === null
+  out.neighbourCount = tooUncertain ? unavailable(tooUncertain) : nb === null
     ? unavailable('centroid could not be computed')
     : computed(nb, {
         units: 'residues',
         source: meta.source || 'loaded structure file',
-        method: 'residues with any atom within 10 \u00c5 of the target residue centroid',
+        method: 'residues with any atom within 10 \u00c5 of the target residue centroid' + scope,
         detail: {
           note:
             'A neighbour count is a crude burial proxy. It is not ' +
@@ -145,6 +159,76 @@ export function analyseStructure(pdbText, change, meta = {}) {
   );
 
   return out;
+}
+
+/** One line naming an experimental structure. */
+export const describeExperiment = (x) =>
+  `PDB ${x.id}, chain ${x.chain} (${x.method || 'method not stated'}` +
+  `${x.resolution ? `, ${x.resolution} \u00c5` : ''})`;
+
+/**
+ * Which structure was measured, and why that one.
+ * @param {Object|null} exp   result of chooseExperimental(), or null if the PDB
+ *                            could not be asked
+ * @param {Object|null} af    AlphaFold metadata when the prediction was used
+ * @param {string|null} error why the PDB could not be asked
+ */
+export function structureChoice(exp, af, error = null) {
+  if (exp?.chosen) {
+    const c = exp.chosen;
+    return annotated(describeExperiment(c), {
+      source: c.source,
+      method:
+        `chosen from ${exp.wildType} of the ${exp.checked} entries checked, those in which the ` +
+        `wild-type residue is resolved. Of those within 1 \u00c5 of the best resolution, the ` +
+        `one with the most complete surroundings and fewest substitutions is used. The PDB lists ${exp.total} entries for ` +
+        `this protein. Residues are renumbered to UniProt from the file's DBREF records` +
+        (c.shift
+          ? `, moved by ${c.shift > 0 ? '+' : ''}${c.shift} because the UniProt sequence has ` +
+            `been revised since the entry was deposited`
+          : ''),
+      detail: {
+        differences: c.differences,
+        caveat:
+          'One structure is one state of the protein. Flexible loops can sit ' +
+          'differently in other entries, with other ligands or partners bound.' +
+          (c.differences.length
+            ? ` This construct differs from UniProt at ${c.differences.length} modelled ` +
+              `position(s): ${c.differences.slice(0, 6).map((d) => `${d.from}${d.position}${d.to}`).join(', ')}` +
+              `${c.differences.length > 6 ? ', \u2026' : ''}.`
+            : '') +
+          (c.missingNearby.length
+            ? ` Residue(s) ${c.missingNearby.join(', ')} close by were not resolved, so the ` +
+              `contact list below may be incomplete.`
+            : ''),
+      },
+    });
+  }
+  return annotated(`${af.entryId} (AlphaFold prediction)`, {
+    source: af.source,
+    method: 'a predicted model of the wild-type protein, used only when no ' +
+      'suitable experimental structure of the residue is found',
+    detail: {
+      caveat: error
+        ? `Experimental structures could not be checked: ${error}`
+        : `Why not an experimental structure: ${exp.reason}.`,
+    },
+  });
+}
+
+/** Experimental structures that carry the substitution itself. */
+export function variantStructures(exp, change) {
+  const label = `${AA1_TO_3[change.to] || change.to}${change.position}`;
+  if (!exp.variantEntries.length) {
+    return unavailable(`none of the ${exp.checked} PDB entries checked resolves ${label}`);
+  }
+  return annotated(exp.variantEntries, {
+    source: 'RCSB PDB',
+    method:
+      `entries, of ${exp.checked} checked, in which ${label} is present and resolved. ` +
+      `Comparing one with a wild-type entry needs care: ligand, partner and crystal ` +
+      `form often differ too`,
+  });
 }
 
 /** Residues to highlight in the viewer: the variant plus its contact shell. */

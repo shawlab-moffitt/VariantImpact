@@ -20,6 +20,7 @@ const suites = [
   './evidence2.test.mjs',
   './recurrence.test.mjs',
   './structure.test.mjs',
+  './rcsb.test.mjs',
   './esm.test.mjs',
   './exonmap.test.mjs',
   './app.test.mjs',

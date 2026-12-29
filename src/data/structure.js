@@ -2,8 +2,8 @@
  * structure.js — experimental and predicted structures.
  *
  * AlphaFold DB: https://alphafold.ebi.ac.uk/api/prediction/{accession}
- * RCSB files:   https://files.rcsb.org/download/{id}.cif
- * Both are public and CORS-enabled.
+ * Public and CORS-enabled. Experimental entries are chosen in rcsb.js; the
+ * parser and geometry below serve both.
  *
  * AlphaFold models carry a per-residue pLDDT confidence. That number is
  * reported with every structural statement, because a contact computed from a
@@ -61,6 +61,7 @@ export function parsePDBAtoms(pdbText, { chain = null } = {}) {
       y: parseFloat(line.slice(38, 46)),
       z: parseFloat(line.slice(46, 54)),
       bFactor: parseFloat(line.slice(60, 66)),
+      element: line.slice(76, 78).trim() || null,
     });
   }
   return atoms;
@@ -74,6 +75,9 @@ export function plddtByResidue(atoms) {
   }
   return out;
 }
+
+/** Below this pLDDT the coordinates do not support measuring anything. */
+export const MIN_PLDDT_FOR_GEOMETRY = 50;
 
 export function plddtBand(v) {
   if (v === null || v === undefined || !Number.isFinite(v)) return null;
@@ -93,7 +97,7 @@ export function residueContacts(atoms, targetResSeq, { cutoff = 5.0 } = {}) {
   const c2 = cutoff * cutoff;
   const best = new Map();
   for (const a of atoms) {
-    if (a.resSeq === targetResSeq) continue;
+    if (a.resSeq === targetResSeq || a.element === 'H') continue;
     for (const t of target) {
       const dx = a.x - t.x, dy = a.y - t.y, dz = a.z - t.z;
       const d2 = dx * dx + dy * dy + dz * dz;
@@ -112,7 +116,6 @@ export function residueContacts(atoms, targetResSeq, { cutoff = 5.0 } = {}) {
             isLocal: separation <= 2,
           });
         }
-        break;
       }
     }
   }

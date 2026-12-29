@@ -117,7 +117,8 @@ async function brafV600E() {
     !isUnavailable(r.sequenceReconciliation),
     r.sequenceReconciliation?.reason || '');
   if (r.stages.structure?.residue && !isUnavailable(r.stages.structure.residue)) {
-    check('AlphaFold residue 600 is valine, confirming numbering',
+    console.log(`     \u00b7 structure used: ${r.stages.structure.choice?.value}`);
+    check('structure residue 600 is valine, confirming numbering',
       r.stages.structure.residue.value.startsWith('VAL'),
       `(got ${r.stages.structure.residue.value})`);
   } else {
