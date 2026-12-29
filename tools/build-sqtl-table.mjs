@@ -11,6 +11,10 @@
  * to causation. GTEx is also population-scale, so these are common variants;
  * a rare or novel variant will be absent, and absence is not reassurance.
  *
+ * Each sQTL is resolved to the exons its intron lies between, and to any
+ * exon the junction skips, using src/core/exonmap.js against the cached
+ * transcript. The resource names an intron; the reader wants an exon.
+ *
  * Run --inspect first. The column names and the variant_id format are read
  * from each file's own header rather than assumed, and --inspect prints what
  * it found so a format change is diagnosed instead of silently mis-parsed.
@@ -19,6 +23,8 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, createReadStream, 
 import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import { join, basename } from 'node:path';
+import { transcriptFromRecord } from '../src/data/genecache.js';
+import { intronToExons } from '../src/core/exonmap.js';
 
 /** chr1_917640_G_A_b38 -> {chrom:'chr1', pos:917640, ref:'G', alt:'A', build:'b38'} */
 export function parseVariantId(id) {
@@ -81,7 +87,20 @@ export async function build(dir, outDir, geneDir = 'data/genes') {
   if (!files.length) throw new Error(`no *signif*.txt(.gz) files in ${dir} — run --inspect`);
 
   const perGene = new Map();
-  let scanned = 0, kept = 0;
+  const txCache = new Map();
+  const txFor = (sym) => {
+    if (!txCache.has(sym)) {
+      let tx = null;
+      try {
+        const b = transcriptFromRecord(JSON.parse(
+          readFileSync(join(geneDir, `${sym}.json`), 'utf8')));
+        tx = b && (b.tx || b);
+      } catch { tx = null; }
+      txCache.set(sym, tx);
+    }
+    return txCache.get(sym);
+  };
+  let scanned = 0, kept = 0, exonNamed = 0;
   for (const f of files) {
     const tissue = tissueOf(f);
     let cols = null;
@@ -102,10 +121,23 @@ export async function build(dir, outDir, geneDir = 'data/genes') {
       if (!v) continue;
       const num = (k) => (cols[k] != null && c[cols[k]] !== '' ? Number(c[cols[k]]) : null);
       if (!perGene.has(sym)) perGene.set(sym, []);
+      // Name the exons, so the report can say "skips exon 10" instead of
+      // quoting intron coordinates nobody reads.
+      let exons = null;
+      const tx = txFor(sym);
+      if (tx && ph.start != null) {
+        const m = intronToExons(tx, ph.start, ph.end);
+        if (m.upstream != null || m.downstream != null) {
+          exons = { upstream: m.upstream, downstream: m.downstream,
+                    skipped: m.skipped, exact: m.exact };
+          exonNamed++;
+        }
+      }
       perGene.get(sym).push({
         pos: v.pos, ref: v.ref, alt: v.alt, chrom: v.chrom,
         tissue,
         intron: ph.start != null ? `${ph.chrom}:${ph.start}-${ph.end}` : ph.raw,
+        exons,
         slope: num('slope'), pval: num('pval_nominal'), maf: num('maf'),
       });
       kept++;
@@ -135,7 +167,7 @@ export async function build(dir, outDir, geneDir = 'data/genes') {
     };
   }
   writeFileSync(join(outDir, 'index.json'), JSON.stringify(index, null, 1));
-  return { files: files.length, scanned, kept, genes: perGene.size };
+  return { files: files.length, scanned, kept, exonNamed, genes: perGene.size };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -147,6 +179,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       console.log(`tissue files : ${r.files}`);
       console.log(`rows read    : ${r.scanned.toLocaleString()}`);
       console.log(`pairs kept   : ${r.kept.toLocaleString()} across ${r.genes} genes`);
+      console.log(`exons named  : ${r.exonNamed.toLocaleString()}` +
+        (r.kept ? ` (${(r.exonNamed / r.kept * 100).toFixed(1)}% of kept pairs)` : ''));
     }).catch((e) => { console.error(e.message); process.exit(1); });
   }
 }
