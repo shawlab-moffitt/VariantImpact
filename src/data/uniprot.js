@@ -106,6 +106,42 @@ export async function fetchEntry(accession) {
   };
 }
 
+/**
+ * Subcellular locations, from the entry's SUBCELLULAR LOCATION comments.
+ *
+ * These describe the protein, not the variant: a residue change does not
+ * move a protein unless something downstream says so. Evidence codes are
+ * kept because many of these are inferred by similarity, and a localisation
+ * asserted from homology should not read like one that was observed.
+ */
+export function subcellularLocations(entry) {
+  const comments = entry?.raw?.comments || [];
+  const out = [];
+  for (const c of comments) {
+    if (c.commentType !== 'SUBCELLULAR LOCATION') continue;
+    for (const sl of c.subcellularLocations || []) {
+      const ev = (sl.location?.evidences || []).map((e) => e.evidenceCode);
+      out.push({
+        location: sl.location?.value || null,
+        topology: sl.topology?.value || null,
+        note: (c.note?.texts || []).map((t) => t.value).join(' ') || '',
+        evidence: ev.join(','),
+        hasExperimentalEvidence: ev.some(
+          (e) => e === 'ECO:0000269' || e === 'ECO:0007744'),
+      });
+    }
+  }
+  // The same location can be listed under several isoforms or molecules.
+  const seen = new Set();
+  return out.filter((l) => {
+    if (!l.location) return false;
+    const k = `${l.location}|${l.topology || ''}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
 /** Features overlapping a residue position. */
 export function featuresAt(features, position, { window = 0 } = {}) {
   return features.filter((f) => {

@@ -483,3 +483,130 @@ export function membraneTopology(features, proteinLength, position, { width = 76
     `segment(s), ${topo.length} topological domain(s)`);
   return svg;
 }
+
+/* ------------------------------------------------------------------ */
+/* Subcellular localisation                                             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Which compartment of the schematic a UniProt location name belongs to.
+ * Returns null for a name the schematic does not draw, so it can be listed
+ * in words instead of being forced into the nearest box.
+ */
+export function compartmentOf(name = '') {
+  const n = String(name).toLowerCase();
+  if (/secreted|extracellular/.test(n)) return 'secreted';
+  if (/cell membrane|plasma membrane|cell surface|^membrane$/.test(n)) return 'plasmaMembrane';
+  if (/nucleus|nuclear|nucleoplasm|nucleolus/.test(n)) return 'nucleus';
+  if (/mitochond/.test(n)) return 'mitochondrion';
+  if (/endoplasmic reticulum|sarcoplasmic/.test(n)) return 'er';
+  if (/golgi/.test(n)) return 'golgi';
+  if (/cytoplasm|cytosol|cytoskeleton/.test(n)) return 'cytoplasm';
+  return null;
+}
+
+const COMPARTMENT_LABEL = {
+  secreted: 'secreted', plasmaMembrane: 'cell membrane', cytoplasm: 'cytoplasm',
+  nucleus: 'nucleus', mitochondrion: 'mitochondrion', er: 'ER', golgi: 'Golgi',
+};
+
+/**
+ * A schematic cell with the annotated compartments highlighted.
+ *
+ * This says where the PROTEIN is annotated to be, not where the variant puts
+ * it: a residue change does not relocate a protein unless something says so.
+ * The caption carries that, because a cell diagram beside a variant invites
+ * the opposite reading.
+ *
+ * Returns null when nothing is annotated, rather than an empty cell.
+ */
+export function localizationFigure(locations, { width = 420 } = {}) {
+  if (!locations || !locations.length) return null;
+  const hit = new Map();
+  const unplaced = [];
+  for (const l of locations) {
+    const c = compartmentOf(l.location);
+    if (c) { if (!hit.has(c) || l.hasExperimentalEvidence) hit.set(c, l); }
+    else unplaced.push(l);
+  }
+
+  const height = 240;
+  const on = (c) => (hit.has(c) ? ' on' : '');
+  const kids = [];
+  const cx = width / 2 - 10, cy = 112, rx = width / 2 - 70, ry = 80;
+
+  // Every compartment is labelled, whether or not it is annotated. Colour
+  // alone carried this before, which left the figure unreadable in grey and
+  // told a screen reader nothing.
+  const label = (x, y, text, c, anchor = 'middle') =>
+    kids.push(svgEl('text', { x, y, 'text-anchor': anchor,
+      class: `cell-name${on(c)}` }, document.createTextNode(text)));
+
+  kids.push(svgEl('rect', { x: 0, y: 0, width, height, class: `cell-outside${on('secreted')}` }));
+  kids.push(svgEl('ellipse', { cx, cy, rx, ry, class: `cell-body${on('cytoplasm')}` }));
+  kids.push(svgEl('ellipse', { cx, cy, rx, ry, fill: 'none',
+                               class: `cell-membrane${on('plasmaMembrane')}` }));
+  kids.push(svgEl('circle', { cx: cx - 18, cy, r: 34, class: `cell-organelle nucleus${on('nucleus')}` }));
+  kids.push(svgEl('ellipse', { cx: cx + 60, cy: cy - 40, rx: 22, ry: 11,
+                               class: `cell-organelle mito${on('mitochondrion')}` }));
+  kids.push(svgEl('path', { d: `M ${cx - 86} ${cy - 44} q 18 -12 36 0 q 18 12 36 0`,
+                            fill: 'none', class: `cell-organelle er${on('er')}` }));
+  kids.push(svgEl('path', { d: `M ${cx + 16} ${cy + 50} q 24 -9 48 0 M ${cx + 22} ${cy + 58} q 24 -9 48 0`,
+                            fill: 'none', class: `cell-organelle golgi${on('golgi')}` }));
+
+  label(cx - 18, cy + 4, 'nucleus', 'nucleus');
+  label(cx + 60, cy - 58, 'mitochondrion', 'mitochondrion');
+  label(cx - 50, cy - 54, 'ER', 'er');
+  label(cx + 40, cy + 76, 'Golgi', 'golgi');
+  label(cx - 18, cy + 64, 'cytoplasm', 'cytoplasm');
+  label(width - 6, 30, 'cell membrane', 'plasmaMembrane', 'end');
+  label(8, 18, 'extracellular', 'secreted', 'start');
+
+  const named = [...hit.keys()].map((c) => COMPARTMENT_LABEL[c]);
+  let ly = height - 10;
+  if (unplaced.length) {
+    kids.push(svgEl('text', { x: 8, y: ly, class: 'cell-caption muted' },
+      document.createTextNode(`not drawn: ${unplaced.map((l) => l.location).join(', ')}`)));
+    ly -= 13;
+  }
+  kids.push(svgEl('text', { x: 8, y: ly, class: 'cell-caption' },
+    document.createTextNode(named.length ? `annotated: ${named.join(', ')}`
+                                         : 'no drawn compartment is annotated')));
+
+  const svg = svgEl('svg', { viewBox: `0 0 ${width} ${height}`,
+                             class: 'track cell-track', role: 'img' }, kids);
+  svg.setAttribute('aria-label',
+    `Schematic cell. Annotated subcellular locations: ${named.join(', ') || 'none drawn'}` +
+    (unplaced.length ? `; also ${unplaced.map((l) => l.location).join(', ')}` : ''));
+  return svg;
+}
+
+/* ------------------------------------------------------------------ */
+/* Features at a residue, as rows rather than one run-on line           */
+/* ------------------------------------------------------------------ */
+
+const DBSNP = /dbSNP:(rs\d+)/g;
+
+/** One row per feature: type and range, then description, then any rsIDs. */
+export function featureList(features) {
+  if (!features || !features.length) {
+    return el('div', { class: 'muted' }, 'none annotated at this residue');
+  }
+  const wrap = el('div', { class: 'featlist' });
+  for (const f of features) {
+    const range = f.start === f.end ? `${f.start}` : `${f.start}\u2013${f.end}`;
+    const rsids = [...String(f.description || '').matchAll(DBSNP)].map((m) => m[1]);
+    const text = String(f.description || '')
+      .replace(/;?\s*dbSNP:rs\d+/g, '').replace(/\s+;/g, ';').trim();
+    const row = el('div', { class: `featrow feat-${f.group || 'other'}` },
+      el('span', { class: 'feattype' }, f.type),
+      el('span', { class: 'featrange' }, range),
+      el('span', { class: 'featdesc' }, text || '(no description)'));
+    for (const rs of rsids) row.appendChild(el('span', { class: 'featrs' }, rs));
+    if (f.hasExperimentalEvidence) {
+      row.appendChild(el('span', { class: 'featexp', title: f.evidence || '' }, 'experimental'));
+    }
+    wrap.appendChild(row);
+  }
+  return wrap;
+}

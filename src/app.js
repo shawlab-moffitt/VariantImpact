@@ -477,6 +477,16 @@ export class Pipeline {
         }
       );
       report.stages.allFeatures = entry.features;
+      // Where the protein is annotated to be. Not a property of the variant:
+      // a residue change does not relocate a protein unless something says
+      // so, and the figure's caption carries that.
+      const locs = uniprot.subcellularLocations(entry);
+      report.stages.localization = locs.length
+        ? annotated(locs, {
+            source: `UniProt ${entry.accession} subcellular location`,
+            method: 'SUBCELLULAR LOCATION comments of the entry, de-duplicated',
+          })
+        : unavailable('the UniProt entry annotates no subcellular location');
     } else {
       report.stages.domains = unavailable('no protein annotation or no protein-level change');
     }

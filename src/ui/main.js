@@ -6,6 +6,7 @@ import { Pipeline } from '../app.js';
 import { drawStructure, structureLegend } from './rnaplot.js';
 import {
   el, section, evidenceRow, provenanceChip, exonTrack, domainTrack, membraneTopology,
+  localizationFigure, featureList,
   sequenceLogo,
   seqCompare, renderStructure,
 } from './render.js';
@@ -203,15 +204,31 @@ function renderReport(r) {
   // ---------- Phase 2 ----------
   const p2 = [];
   if (r.stages.domains) {
-    p2.push(evidenceRow('Features at this residue', r.stages.domains, (v) =>
-      v.length ? v.map((f) => `${f.type} ${f.start}\u2013${f.end}: ${f.description || '(no description)'}`).join(' \u00b7 ')
-               : 'none annotated at this residue'));
+    // One row per feature. Joined into a single line these ran to a
+    // paragraph of prose in which the reader had to find the range, the
+    // description and the dbSNP id by eye.
+    p2.push(evidenceRow('Features at this residue', r.stages.domains,
+      (v) => featureList(v)));
   }
   if (r.stages.allFeatures && r.uniprot && c?.proteinChange) {
     // Membrane topology first, when there is any: the flat feature track puts
     // an extracellular loop, a cytoplasmic tail and a transmembrane helix in
     // one undifferentiated row, and which side of the membrane a residue sits
     // on is the whole question for an antibody or CAR epitope.
+    // Where the protein sits in the cell, beside where in the protein the
+    // variant sits.
+    if (r.stages.localization) {
+      p2.push(evidenceRow('Subcellular localisation', r.stages.localization, (v) => {
+        const fig = localizationFigure(v);
+        return el('div', {},
+          fig || el('div', { class: 'muted' }, 'no compartment to draw'),
+          el('div', { class: 'method' },
+            'Where UniProt annotates the protein, not where this variant puts ' +
+            'it: a residue change does not relocate a protein unless something ' +
+            'says so. Compartments marked "experimental" have observed ' +
+            'evidence; the rest are inferred.'));
+      }));
+    }
     const memFig = membraneTopology(r.stages.allFeatures, r.uniprot.length,
                                     c.proteinChange.detail.position);
     if (memFig) {

@@ -490,3 +490,78 @@ if (fail) process.exitCode = 1;
     if (!/not annotated/.test(svg.textContent)) throw new Error('the gap should be stated');
   });
 }
+
+// ---- subcellular localisation + feature rows --------------------------
+{
+  const { localizationFigure, compartmentOf, featureList } =
+    await import('../src/ui/render.js');
+  const { subcellularLocations } = await import('../src/data/uniprot.js');
+  const L = (location, topology = null, exp = false) =>
+    ({ location, topology, note: '', evidence: exp ? 'ECO:0000269' : 'ECO:0000250',
+       hasExperimentalEvidence: exp });
+
+  t('maps UniProt location names onto the schematic', () => {
+    for (const [n, want] of [['Cytoplasm', 'cytoplasm'], ['Nucleus', 'nucleus'],
+                             ['Cell membrane', 'plasmaMembrane'], ['Secreted', 'secreted'],
+                             ['Mitochondrion matrix', 'mitochondrion'],
+                             ['Endoplasmic reticulum', 'er'], ['Golgi apparatus', 'golgi'],
+                             ['Melanosome', null]]) {
+      if (compartmentOf(n) !== want) throw new Error(`${n} -> ${compartmentOf(n)}, want ${want}`);
+    }
+  });
+
+  t('draws nothing when nothing is annotated', () => {
+    if (localizationFigure([]) !== null) throw new Error('an empty cell asserts nothing known');
+    if (localizationFigure(null) !== null) throw new Error('null input');
+  });
+
+  t('highlights the annotated compartments only', () => {
+    // PTEN: cytoplasm and nucleus, not mitochondrion.
+    const svg = localizationFigure([L('Cytoplasm', null, true), L('Nucleus')]);
+    if (!svg.querySelector('.cell-body.on')) throw new Error('cytoplasm should be on');
+    if (!svg.querySelector('.nucleus.on')) throw new Error('nucleus should be on');
+    if (svg.querySelector('.mito.on')) throw new Error('mitochondrion must not be on');
+    if (!/annotated: cytoplasm, nucleus/.test(svg.textContent)) throw new Error(svg.textContent);
+  });
+
+  t('lists a compartment it cannot draw rather than forcing it', () => {
+    const svg = localizationFigure([L('Melanosome')]);
+    if (!/not drawn: Melanosome/.test(svg.textContent)) throw new Error(svg.textContent);
+  });
+
+  t('reads locations out of a UniProt entry, de-duplicated', () => {
+    const entry = { raw: { comments: [
+      { commentType: 'SUBCELLULAR LOCATION', subcellularLocations: [
+        { location: { value: 'Cytoplasm', evidences: [{ evidenceCode: 'ECO:0000269' }] } },
+        { location: { value: 'Nucleus', evidences: [{ evidenceCode: 'ECO:0000250' }] } },
+        { location: { value: 'Cytoplasm', evidences: [] } },
+      ] },
+      { commentType: 'FUNCTION', texts: [{ value: 'ignored' }] },
+    ] } };
+    const got = subcellularLocations(entry);
+    if (got.length !== 2) throw new Error(`${got.length} locations, expected 2 after dedupe`);
+    if (!got[0].hasExperimentalEvidence) throw new Error('ECO:0000269 is experimental');
+    if (got[1].hasExperimentalEvidence) throw new Error('ECO:0000250 is inferred, not experimental');
+  });
+
+  t('splits features into rows and pulls out the rsIDs', () => {
+    // The PTEN R130 case: a run-on line in which the rsID was buried.
+    const rows = featureList([
+      { type: 'DOMAIN', group: 'domain', start: 14, end: 185, description: 'Phosphatase tensin-type' },
+      { type: 'VARIANT', group: 'variant', start: 130, end: 130,
+        description: 'in CWS1; loss of phosphatase activity; dbSNP:rs121909224',
+        hasExperimentalEvidence: true, evidence: 'ECO:0000269' },
+    ]);
+    if (rows.querySelectorAll('.featrow').length !== 2) throw new Error('one row per feature');
+    const rs = rows.querySelector('.featrs');
+    if (!rs || rs.textContent !== 'rs121909224') throw new Error('the rsID should be its own token');
+    if (/dbSNP/.test(rows.querySelector('.featdesc + .featrs') ? '' : rows.textContent.split('rs121909224')[0])) {
+      throw new Error('the dbSNP prefix should not also remain in the description');
+    }
+    if (!rows.querySelector('.featexp')) throw new Error('experimental evidence should be marked');
+  });
+
+  t('says so when a residue has no features', () => {
+    if (!/none annotated/.test(featureList([]).textContent)) throw new Error('empty case');
+  });
+}
