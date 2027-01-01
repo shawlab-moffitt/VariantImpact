@@ -1,9 +1,9 @@
 {
  "schemaVersion": 2,
  "assembly": "GRCh38",
- "builtAt": "2026-12-28T10:23:41.298Z",
+ "builtAt": "2027-01-01T12:56:50.444Z",
  "note": "Derived from the record files present in this directory, not accumulated across runs.",
- "geneCount": 634,
+ "geneCount": 635,
  "pendingRefetch": [
   "AKT1",
   "ALK",
@@ -944,6 +944,18 @@
    "hasSequence": true,
    "storedNt": 11063,
    "proteinLength": 410
+  },
+  "CD19": {
+   "symbol": "CD19",
+   "file": "CD19.json",
+   "ensemblGene": "ENSG00000177455",
+   "chrom": "16",
+   "primary": "ENST00000538922",
+   "retrievedAt": "2027-01-01T12:56:07.088Z",
+   "schemaVersion": 2,
+   "hasSequence": true,
+   "storedNt": 9372,
+   "proteinLength": 556
   },
   "CD274": {
    "symbol": "CD274",
